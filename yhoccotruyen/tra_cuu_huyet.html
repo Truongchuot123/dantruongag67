@@ -1,295 +1,337 @@
-<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Hệ thống tra cứu huyệt</title>
-     <meta name="description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
+    <title>Hệ thống tra cứu huyệt - Y học cổ truyền</title>
+    <meta name="description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
     <meta property="og:description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
     <meta property="og:image" content="/hinhanh/logo_web.png">
     <meta property="og:url" content="https://dantruongag.id.vn">
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="icon" href="/hinhanh/logo_web.png" type="">
     <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/banner_trang_con.css">
+    
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
         tailwind.config = {
             theme: {
                 extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
                     colors: {
-                        brand: {
-                            50: '#f0fdf4',
-                            100: '#dcfce7',
-                            500: '#10b981',
-                            600: '#059669',
-                            700: '#047857',
-                            900: '#064e3b',
+                        emerald: {
+                            450: '#10b981',
+                            550: '#059669',
                         },
-                        dark: {
-                            50: '#f8fafc',
-                            800: '#1e293b',
-                            900: '#0f172a',
-                            950: '#020617',
+                        slate: {
+                            850: '#151e2e',
+                            925: '#0b111e',
+                            950: '#060911',
                         }
                     },
-                    animation: {
-                        'pulse-slow': 'pulse 3s cubic-bezier(0.4, 0, 0.6, 1) infinite',
-                        'spin-slow': 'spin 8s linear infinite',
+                    boxShadow: {
+                        'glow': '0 0 30px -5px rgba(16, 185, 129, 0.25)',
+                        'card': '0 10px 30px -10px rgba(0, 0, 0, 0.5)',
                     }
                 }
             }
         }
     </script>
 
-    <!-- Font Awesome & Google Fonts -->
+    <!-- Font Awesome & Google Fonts (Inter) -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <style>
-        body {
-            font-family: 'Plus Jakarta Sans', sans-serif;
-        }
-        .font-serif {
-            font-family: 'Plus Jakarta Sans', serif;
-        }
-        .glass {
-            background: rgba(15, 23, 42, 0.65);
-            backdrop-filter: blur(16px);
-            -webkit-backdrop-filter: blur(16px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .glass-light {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.05);
-        }
-        .glow-hover {
-            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-        }
-        .glow-hover:hover {
-            box-shadow: 0 0 25px rgba(16, 185, 129, 0.25);
-            border-color: rgba(16, 185, 129, 0.4);
-            transform: translateY(-4px);
-        }
-        /* Custom scrollbar */
+        /* Tùy chỉnh thanh cuộn tinh tế */
         ::-webkit-scrollbar {
             width: 6px;
             height: 6px;
         }
         ::-webkit-scrollbar-track {
-            background: #0f172a;
+            background: #060911;
         }
         ::-webkit-scrollbar-thumb {
-            background: #10b981;
+            background: #1e293b;
             border-radius: 9999px;
         }
-        .scrollbar-hide::-webkit-scrollbar {
+        ::-webkit-scrollbar-thumb:hover {
+            background: #10b981;
+        }
+        .no-scrollbar::-webkit-scrollbar {
             display: none;
         }
-        .scrollbar-hide {
+        .no-scrollbar {
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        /* Hiệu ứng nền lưới mờ */
+        .bg-grid-pattern {
+            background-image: radial-gradient(rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+            background-size: 24px 24px;
+        }
     </style>
 </head>
-<body class="bg-dark-950 text-slate-100 min-h-screen flex flex-col selection:bg-brand-500 selection:text-white overflow-x-hidden">
+<body class="bg-slate-950 text-slate-100 font-sans antialiased min-h-screen relative overflow-x-hidden selection:bg-emerald-500 selection:text-white bg-grid-pattern">
 
-    <!-- Top Glow Effect -->
-    <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-7xl h-[400px] bg-gradient-to-b from-brand-600/10 via-transparent to-transparent blur-[120px] pointer-events-none z-0"></div>
+        <!-- Header Placeholder -->
+    <div id="header-placeholder"></div>
+    <div id="search-placeholder"></div>
 
-    <!-- Hero Section (Chuyển đổi từ Header thành Section) -->
-    <section class="relative z-10 pt-16 pb-8 px-4 overflow-hidden">
-        <div class="max-w-6xl mx-auto text-center relative">
-            <!-- Animated Yin Yang Logo Icon -->
-            <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-br from-brand-500/20 to-teal-500/20 border border-brand-500/30 shadow-[0_0_30px_rgba(16,185,129,0.2)] mb-6 relative group cursor-pointer">
-                <svg class="w-10 h-10 text-brand-500 group-hover:rotate-180 transition-transform duration-700 ease-out" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
-                    <!-- Custom Lotus/Leaf SVG -->
-                    <path d="M12 2C12 2 17 7 17 11C17 15 12 22 12 22C12 22 7 15 7 11C7 7 12 2 12 2Z" />
-                    <path d="M12 6C12 6 15 9.5 15 11.5C15 13.5 12 17 12 17C12 17 9 13.5 9 11.5C9 9.5 12 6 12 6Z" fill="currentColor" fill-opacity="0.3" />
-                </svg>
-                <div class="absolute inset-0 rounded-full border border-teal-400/20 animate-ping opacity-75"></div>
-            </div>
-            
-            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight bg-clip-text text-transparent bg-gradient-to-r from-teal-300 via-brand-400 to-emerald-300 font-sans mb-4">
-                HỆ THỐNG TRA CỨU HUYỆT ĐẠO
-            </h1>
-            <p class="text-slate-400 text-sm md:text-base max-w-xl mx-auto font-medium leading-relaxed">
-                Hệ thống tra cứu kinh mạch, vị trí và chức năng của các huyệt vị trên cơ thể
-            </p>
-        </div>
-    </section>
+    <!-- Ánh sáng trang trí nền (Ambient Glow) -->
+    <div class="fixed top-0 left-1/2 -translate-x-1/2 w-[90vw] max-w-4xl h-72 bg-emerald-500/10 blur-[120px] rounded-full pointer-events-none z-0"></div>
+    <div class="fixed bottom-0 right-0 w-96 h-96 bg-teal-600/10 blur-[130px] rounded-full pointer-events-none z-0"></div>
 
-    <!-- Main Container -->
-    <main class="relative z-10 max-w-7xl mx-auto px-4 w-full flex-grow mb-16">
+    <!-- Khung chứa chính (Không dùng Header / Footer) -->
+    <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-10">
         
-        <!-- Control Center: Search & Filter Systems -->
-        <section class="glass rounded-3xl p-6 md:p-8 shadow-2xl mb-10 border border-white/10 relative overflow-hidden">
-            <div class="absolute top-0 right-0 w-64 h-64 bg-teal-500/5 rounded-full blur-[80px] pointer-events-none"></div>
-
-            <div class="flex flex-col gap-6">
-                <!-- Search Box Row -->
-                <div class="grid grid-cols-1 lg:grid-cols-4 gap-4 items-center">
-                    <div class="lg:col-span-3 relative group">
-                        <span class="absolute inset-y-0 left-0 pl-4 flex items-center text-slate-400 group-focus-within:text-brand-400 transition-colors">
-                            <i class="fas fa-search text-lg"></i>
-                        </span>
-                        <input 
-                            type="text" 
-                            id="searchInput"
-                            placeholder="Nhập tên huyệt, vị trí hoặc triệu chứng chỉ định..." 
-                            class="w-full pl-12 pr-12 py-4 rounded-2xl bg-dark-900/80 border border-slate-700 text-slate-100 placeholder-slate-500 focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/10 transition-all text-base font-medium shadow-inner"
-                        >
-                        <!-- Clear Button -->
-                        <button id="clearSearchBtn" class="absolute inset-y-0 right-0 pr-4 flex items-center text-slate-500 hover:text-slate-300 hidden">
-                            <i class="fas fa-times-circle"></i>
-                        </button>
-                    </div>
-
-                    <!-- Quick Stats Badges -->
-                    <div class="flex items-center gap-3 justify-between lg:justify-end">
-                        <div class="bg-brand-500/10 border border-brand-500/20 text-brand-400 px-4 py-3 rounded-2xl font-bold text-sm tracking-wide flex items-center gap-2 w-full lg:w-auto justify-center">
-                            <i class="fa-solid fa-leaf animate-bounce"></i>
-                            <span>Tổng: <span id="totalCount" class="text-emerald-300 text-base">0</span> huyệt</span>
-                        </div>
-                        <button onclick="toggleFavoriteFilter()" id="favToggleBtn" class="bg-rose-500/10 hover:bg-rose-500/20 border border-rose-500/20 text-rose-400 px-4 py-3 rounded-2xl font-bold text-sm flex items-center gap-2 transition-all">
-                            <i class="fa-solid fa-heart" id="favHeartIcon"></i>
-                            <span class="hidden sm:inline">Ưu thích</span>
-                        </button>
-                    </div>
+        <!-- Khu vực Tiêu đề & Giới thiệu (Thay thế Header truyền thống) -->
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-8 pb-6 border-b border-slate-800/80">
+            <div class="flex items-start sm:items-center gap-4">
+                <!-- Biểu tượng Y học cổ truyền cách điệu -->
+                <div class="w-14 h-14 sm:w-16 sm:h-16 rounded-2xl bg-gradient-to-br from-emerald-500/20 to-teal-500/10 border border-emerald-500/30 flex items-center justify-center shrink-0 shadow-glow">
+                    <svg class="w-8 h-8 text-emerald-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9z" />
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 3a4.5 4.5 0 0 1 0 9 4.5 4.5 0 0 0 0 9" />
+                        <circle cx="12" cy="7.5" r="1" fill="currentColor" />
+                        <circle cx="12" cy="16.5" r="1" fill="currentColor" />
+                    </svg>
                 </div>
-
-                <!-- Symptom Quick Filters -->
-                <div class="flex flex-col gap-2">
-                    <span class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                        <i class="fa-solid fa-stethoscope text-brand-400"></i> Tra cứu nhanh theo triệu chứng phổ biến
-                    </span>
-                    <div class="flex flex-wrap gap-2">
-                        <button onclick="searchSymptom('Đau đầu')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-dark-900 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-brand-400 transition-all">🤕 Đau đầu, chóng mặt</button>
-                        <button onclick="searchSymptom('Mất ngủ')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-dark-900 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-brand-400 transition-all">😴 Mất ngủ, suy nhược</button>
-                        <button onclick="searchSymptom('Đau lưng')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-dark-900 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-brand-400 transition-all">🧍 Đau lưng, cột sống</button>
-                        <button onclick="searchSymptom('Ho')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-dark-900 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-brand-400 transition-all">🗣️ Ho, hen suyễn</button>
-                        <button onclick="searchSymptom('Tiêu hóa')" class="px-4 py-2 rounded-xl text-xs font-semibold bg-dark-900 border border-slate-800 text-slate-300 hover:border-brand-500 hover:text-brand-400 transition-all">🍽️ Tiêu hoá, dạ dày</button>
-                    </div>
-                </div>
-
-                <!-- Divider -->
-                <div class="border-t border-slate-800 my-1"></div>
-
-                <!-- Meridians (Kinh Mạch) Filter Row -->
-                <div class="flex flex-col gap-3">
-                    <label class="text-xs font-bold text-slate-400 uppercase tracking-widest flex items-center gap-2">
-                        <i class="fas fa-network-wired text-brand-400"></i> Hệ thống kinh mạch
-                    </label>
-                    <div id="filterContainer" class="flex gap-2 overflow-x-auto pb-3 scrollbar-hide snap-x snap-mandatory">
-                        <!-- 'All' Button -->
-                        <button onclick="filterByKinh('All')" class="filter-btn active bg-gradient-to-r from-brand-600 to-emerald-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-md flex-shrink-0 snap-start">
-                            Tất cả kinh mạch
-                        </button>
-                    </div>
-                </div>
-            </div>
-        </section>
-
-        <!-- Status & Loader Message -->
-        <section id="statusMessage" class="text-center py-24 glass rounded-3xl border border-white/5 shadow-xl">
-            <div id="loader" class="relative inline-block w-16 h-16 mb-6">
-                <div class="absolute inset-0 rounded-full border-4 border-slate-800"></div>
-                <div class="absolute inset-0 rounded-full border-4 border-brand-500 border-t-transparent animate-spin"></div>
-                <i class="fa-solid fa-seedling text-brand-400 absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 text-xl animate-pulse"></i>
-            </div>
-            <p id="statusText" class="text-slate-400 font-semibold tracking-wide text-lg">Hệ thống đang lấy dữ liệu...</p>
-        </section>
-
-        <!-- Main Cards Grid View -->
-        <section id="gridView" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 hidden">
-            <!-- Cards injection dynamic -->
-        </section>
-    </main>
-
-    <!-- Detailed Acupoint Modal View -->
-    <div id="acupointModal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-dark-950/90 backdrop-blur-md hidden transition-all duration-300">
-        <div class="glass max-w-2xl w-full rounded-3xl border border-white/10 overflow-hidden shadow-2xl relative flex flex-col max-h-[90vh] animate-in fade-in zoom-in-95 duration-200">
-            <!-- Modal Header -->
-            <div class="bg-gradient-to-r from-brand-900/50 to-teal-900/50 p-6 border-b border-white/10 flex items-start justify-between">
                 <div>
-                    <span id="modalKinh" class="bg-brand-500/20 text-brand-300 text-xs font-bold px-3 py-1 rounded-full border border-brand-500/30 uppercase tracking-widest inline-block mb-2">KINH PHẾ</span>
-                    <h2 id="modalHuyet" class="text-2xl md:text-3xl font-bold text-slate-100 font-serif">Huyệt Thiếu Thương</h2>
+                    <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-xs font-semibold tracking-wide mb-2">
+                        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                        Y HỌC CỔ TRUYỀN
+                    </div>
+                    <h1 class="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight text-white">
+                        Tra Cứu <span class="text-transparent bg-clip-text bg-gradient-to-r from-emerald-400 to-teal-300">Huyệt Đạo</span>
+                    </h1>
+                    <p class="text-slate-400 text-xs sm:text-sm mt-1 max-w-xl">
+                        Tìm kiếm nhanh kinh mạch, vị trí giải phẫu và công năng chủ trị của hệ thống huyệt vị trên cơ thể.
+                    </p>
                 </div>
-                <button onclick="closeModal()" class="text-slate-400 hover:text-white p-2 rounded-xl hover:bg-white/15 transition-all">
-                    <i class="fa-solid fa-xmark text-xl"></i>
+            </div>
+
+            <!-- Thống kê nhanh & Bộ lọc Yêu thích -->
+            <div class="flex items-center gap-3 self-start md:self-auto w-full sm:w-auto">
+                <div class="flex-1 sm:flex-initial bg-slate-900/90 border border-slate-800 px-4 py-2.5 rounded-2xl flex items-center justify-center gap-2.5">
+                    <div class="w-8 h-8 rounded-xl bg-emerald-500/10 text-emerald-400 flex items-center justify-center">
+                        <i class="fa-solid fa-layer-group text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] text-slate-400 font-medium uppercase tracking-wider">Hiển thị</div>
+                        <div class="text-sm font-bold text-white"><span id="totalCount" class="text-emerald-400">0</span> huyệt</div>
+                    </div>
+                </div>
+
+                <button onclick="toggleFavoriteFilter()" id="favToggleBtn" class="flex-1 sm:flex-initial bg-slate-900/90 hover:bg-slate-800 border border-slate-800 text-slate-300 px-4 py-2.5 rounded-2xl flex items-center justify-center gap-2.5 transition-all cursor-pointer">
+                    <div id="favIconWrapper" class="w-8 h-8 rounded-xl bg-rose-500/10 text-rose-400 flex items-center justify-center transition-colors">
+                        <i class="fa-solid fa-heart text-sm" id="favHeartIcon"></i>
+                    </div>
+                    <div class="text-left">
+                        <div class="text-[11px] text-slate-400 font-medium uppercase tracking-wider">Danh sách</div>
+                        <div class="text-sm font-bold" id="favBtnLabel">Đã lưu (<span id="favCount">0</span>)</div>
+                    </div>
                 </button>
             </div>
+        </div>
+
+        <!-- Bảng Điều Khiển Tìm Kiếm & Lọc (Sticky trên màn hình lớn) -->
+        <div class="bg-slate-900/80 backdrop-blur-xl border border-slate-800/90 rounded-3xl p-4 sm:p-6 shadow-card mb-8">
+            <!-- Thanh tìm kiếm chính -->
+            <div class="relative flex items-center">
+                <i class="fa-solid fa-magnifying-glass absolute left-4 text-slate-400 text-base pointer-events-none"></i>
+                <input 
+                    type="text" 
+                    id="searchInput" 
+                    placeholder="Nhập tên huyệt (vd: Hợp Cốc), vị trí, hoặc triệu chứng (vd: đau đầu, mất ngủ)..." 
+                    class="w-full bg-slate-950/90 border border-slate-800 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-500/20 text-slate-100 placeholder-slate-500 text-sm sm:text-base rounded-2xl pl-11 pr-11 py-3.5 transition-all outline-none"
+                >
+                <button id="clearSearchBtn" class="hidden absolute right-3.5 w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors" title="Xóa tìm kiếm">
+                    <i class="fa-solid fa-xmark text-sm"></i>
+                </button>
+            </div>
+
+            <!-- Gợi ý triệu chứng nhanh -->
+            <div class="mt-4 flex flex-wrap items-center gap-2">
+                <span class="text-xs font-semibold text-slate-500 mr-1 flex items-center gap-1.5">
+                    <i class="fa-solid fa-bolt text-amber-400"></i> Bệnh lý:
+                </span>
+                <button onclick="searchSymptom('Đau đầu')" class="symptom-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-850 hover:bg-emerald-500/15 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/30 transition-all">
+                    Đau đầu, chóng mặt
+                </button>
+                <button onclick="searchSymptom('Mất ngủ')" class="symptom-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-850 hover:bg-emerald-500/15 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/30 transition-all">
+                    Mất ngủ, an thần
+                </button>
+                <button onclick="searchSymptom('Đau lưng')" class="symptom-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-850 hover:bg-emerald-500/15 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/30 transition-all">
+                    Đau lưng, cột sống
+                </button>
+                <button onclick="searchSymptom('Ho')" class="symptom-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-850 hover:bg-emerald-500/15 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/30 transition-all">
+                    Ho, viêm họng
+                </button>
+                <button onclick="searchSymptom('Dạ dày')" class="symptom-chip px-3 py-1.5 rounded-xl text-xs font-medium bg-slate-850 hover:bg-emerald-500/15 text-slate-300 hover:text-emerald-300 border border-slate-800 hover:border-emerald-500/30 transition-all">
+                    Tiêu hóa, dạ dày
+                </button>
+            </div>
+
+            <!-- Thanh chọn Hệ thống Kinh Mạch (Cuộn ngang mượt mà trên mobile) -->
+            <div class="mt-5 pt-4 border-t border-slate-800/80">
+                <div class="flex items-center justify-between mb-2.5">
+                    <span class="text-xs font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1.5">
+                        <i class="fa-solid fa-diagram-project text-emerald-400"></i> Kinh Mạch
+                    </span>
+                    <span class="text-[11px] text-slate-500 sm:hidden">Vuốt ngang để xem thêm &rarr;</span>
+                </div>
+                <div id="filterContainer" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar">
+                    <button onclick="filterByKinh('All')" class="filter-btn active bg-emerald-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition-all shadow-sm">
+                        Tất cả kinh mạch
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- Trạng thái Tải dữ liệu / Thông báo lỗi -->
+        <div id="statusMessage" class="bg-slate-900/60 border border-slate-800/80 rounded-3xl p-12 sm:p-20 text-center">
+            <div id="loader" class="inline-flex flex-col items-center">
+                <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex items-center justify-center mb-4">
+                    <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-400"></i>
+                </div>
+                <p id="statusText" class="text-slate-300 font-medium text-sm sm:text-base">Đang đồng bộ dữ liệu huyệt đạo...</p>
+                <p class="text-slate-500 text-xs mt-1">Vui lòng đợi trong giây lát</p>
+            </div>
+        </div>
+
+        <!-- Lưới hiển thị Danh sách Huyệt Đạo (Responsive Grid) -->
+        <div id="gridView" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 hidden">
+            <!-- Các thẻ huyệt đạo sẽ được render tự động tại đây -->
+        </div>
+
+        <!-- Nút cuộn nhanh lên đầu trang (Tiện ích thay thế Footer) -->
+        <button id="scrollTopBtn" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" class="fixed bottom-6 right-6 z-40 w-11 h-11 rounded-2xl bg-slate-800/90 hover:bg-emerald-500 text-slate-300 hover:text-slate-950 border border-slate-700 hover:border-emerald-400 shadow-lg backdrop-blur-md flex items-center justify-center transition-all opacity-0 pointer-events-none translate-y-4">
+            <i class="fa-solid fa-arrow-up text-sm"></i>
+        </button>
+    </div>
+
+    <!-- Cửa sổ Chi tiết Huyệt Đạo (Modal Responsive) -->
+    <div id="acupointModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center p-0 sm:p-4 bg-slate-950/80 backdrop-blur-sm transition-opacity">
+        <div class="bg-slate-900 border-t sm:border border-slate-800 w-full max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[88vh] animate-in slide-in-from-bottom-4 sm:zoom-in-95 duration-200">
             
-            <!-- Modal Scrollable Content -->
-            <div class="p-6 overflow-y-auto space-y-6 flex-grow">
-                <!-- Location Panel -->
-                <div class="space-y-2">
-                    <h4 class="text-xs font-extrabold text-brand-400 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-compass"></i> Vị trí
-                    </h4>
-                    <p id="modalVitri" class="text-slate-300 text-sm md:text-base leading-relaxed bg-white/5 p-4 rounded-2xl border border-white/5 font-medium"></p>
+            <!-- Thanh kéo trên Mobile -->
+            <div class="w-12 h-1.5 bg-slate-700 rounded-full mx-auto mt-3 sm:hidden"></div>
+
+            <!-- Tiêu đề Modal -->
+            <div class="px-6 py-5 border-b border-slate-800/80 flex items-start justify-between gap-4 bg-gradient-to-r from-slate-900 to-slate-850">
+                <div>
+                    <div class="flex items-center gap-2 mb-2">
+                        <span id="modalKinh" class="px-3 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/25 text-emerald-400 text-xs font-bold uppercase tracking-wider">
+                            KINH MẠCH
+                        </span>
+                        <span id="modalNoteBadge" class="hidden px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/25 text-amber-300 text-xs font-medium">
+                            <i class="fa-solid fa-note-sticky mr-1"></i>Có ghi chú
+                        </span>
+                    </div>
+                    <h2 id="modalHuyet" class="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+                        Tên Huyệt
+                    </h2>
+                </div>
+                <button onclick="closeModal()" class="w-10 h-10 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center shrink-0 transition-colors">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
+
+            <!-- Nội dung chi tiết có thể cuộn -->
+            <div class="p-6 overflow-y-auto space-y-5 flex-1">
+                
+                <!-- Khối Vị trí giải phẫu -->
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-bold text-emerald-400 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-location-crosshairs"></i> Vị trí giải phẫu
+                        </h3>
+                        <button onclick="copyFieldText('modalVitri', this)" class="text-xs text-slate-400 hover:text-emerald-400 flex items-center gap-1 transition-colors px-2 py-1 rounded-lg hover:bg-slate-800">
+                            <i class="fa-regular fa-copy"></i> <span>Sao chép</span>
+                        </button>
+                    </div>
+                    <p id="modalVitri" class="text-slate-200 text-sm sm:text-base leading-relaxed"></p>
                 </div>
 
-                <!-- Indications Panel -->
-                <div class="space-y-2">
-                    <h4 class="text-xs font-extrabold text-teal-400 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-kit-medical"></i> Chỉ định điều trị
-                    </h4>
-                    <p id="modalChidinh" class="text-teal-200 text-sm md:text-base leading-relaxed bg-teal-500/5 p-4 rounded-2xl border border-teal-500/10 font-semibold"></p>
+                <!-- Khối Công năng / Chỉ định -->
+                <div class="bg-slate-950/60 border border-slate-800/80 rounded-2xl p-4 sm:p-5">
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-bold text-teal-400 uppercase tracking-wider flex items-center gap-2">
+                            <i class="fa-solid fa-stethoscope"></i> Chủ trị & Chỉ định
+                        </h3>
+                        <button onclick="copyFieldText('modalChidinh', this)" class="text-xs text-slate-400 hover:text-teal-400 flex items-center gap-1 transition-colors px-2 py-1 rounded-lg hover:bg-slate-800">
+                            <i class="fa-regular fa-copy"></i> <span>Sao chép</span>
+                        </button>
+                    </div>
+                    <p id="modalChidinh" class="text-teal-100/90 text-sm sm:text-base leading-relaxed font-medium"></p>
                 </div>
 
-                <!-- Custom Personal Note Area (Persisted to LocalStorage) -->
-                <div class="space-y-2 border-t border-white/5 pt-4">
-                    <h4 class="text-xs font-extrabold text-amber-400 uppercase tracking-wider flex items-center gap-2">
-                        <i class="fa-solid fa-pen-to-square"></i> Ghi chú
-                    </h4>
+                <!-- Khối Ghi chú cá nhân -->
+                <div class="bg-amber-500/5 border border-amber-500/20 rounded-2xl p-4 sm:p-5">
+                    <label for="modalNote" class="text-xs font-bold text-amber-400 uppercase tracking-wider flex items-center justify-between mb-2.5">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-pen-to-square"></i> Ghi chú cá nhân (Tự động lưu)</span>
+                        <span id="noteSavedStatus" class="text-[11px] font-normal text-amber-300/70 opacity-0 transition-opacity">Đã lưu ghi chú</span>
+                    </label>
                     <textarea 
                         id="modalNote" 
-                        placeholder="Nhập ghi chú của bạn tại đây..." 
                         rows="3" 
-                        class="w-full bg-amber-500/5 hover:bg-amber-500/10 focus:bg-amber-500/10 border border-amber-500/10 focus:border-amber-500/30 text-amber-100 placeholder-slate-500 text-sm rounded-2xl p-4 focus:outline-none transition-all resize-none"
+                        placeholder="Thêm ghi chú kinh nghiệm châm cứu, bấm huyệt hoặc phối huyệt của riêng bạn..." 
+                        class="w-full bg-slate-950/80 border border-amber-500/20 focus:border-amber-400 rounded-xl p-3.5 text-sm text-amber-100 placeholder-slate-500 outline-none transition-all resize-none"
                     ></textarea>
                 </div>
             </div>
 
-            <!-- Modal Footer Controls -->
-            <div class="bg-dark-900/90 p-4 border-t border-white/10 flex justify-between items-center">
-                <button id="modalFavBtn" class="flex items-center gap-2 text-rose-400 hover:text-rose-300 text-sm font-semibold px-4 py-2 rounded-xl hover:bg-rose-500/10 transition-all">
-                    <i class="fa-regular fa-heart text-base" id="modalFavIcon"></i>
-                    <span>Thêm vào ưa thích</span>
+            <!-- Thanh tác vụ đáy Modal -->
+            <div class="px-6 py-4 bg-slate-950/90 border-t border-slate-800/80 flex items-center justify-between gap-3">
+                <button id="modalFavBtn" class="flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all border">
+                    <i class="fa-regular fa-heart" id="modalFavIcon"></i>
+                    <span>Lưu huyệt</span>
                 </button>
-                <button onclick="closeModal()" class="bg-brand-600 hover:bg-brand-500 text-white text-sm font-bold px-6 py-2.5 rounded-xl shadow-lg shadow-brand-600/25 transition-all">
-                    Thoát
+
+                <button onclick="closeModal()" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-sm px-6 py-2.5 rounded-xl transition-all shadow-lg shadow-emerald-500/20">
+                    Đóng lại
                 </button>
             </div>
         </div>
     </div>
 
-    <!-- Logic Scripting -->
+    <!-- Toast Thông báo nhỏ góc màn hình -->
+    <div id="toastNotification" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 bg-slate-800 text-white border border-slate-700 px-4 py-2.5 rounded-2xl shadow-2xl text-xs sm:text-sm font-medium flex items-center gap-2 opacity-0 pointer-events-none transition-all duration-300 translate-y-2">
+        <i class="fa-solid fa-circle-check text-emerald-400"></i>
+        <span id="toastText">Đã sao chép nội dung</span>
+    </div>
+
     <script>
-        // Google Sheet CSV configuration
+        // Cấu hình nguồn dữ liệu Google Sheet CSV
         const sheetID = '10oHOyDLFBa8CaluW9O5As1R6EVJO8Cwnloa0BU-4m90'; 
         const sheetName = 'HUYET'; 
         const csvUrl = `https://docs.google.com/spreadsheets/d/${sheetID}/gviz/tq?tqx=out:csv&sheet=${sheetName}`;
 
+        // Trạng thái ứng dụng
         let allAcupoints = [];
         let favorites = JSON.parse(localStorage.getItem('acupoint_favorites') || '[]');
         let customNotes = JSON.parse(localStorage.getItem('acupoint_notes') || '{}');
         
         let currentFilter = 'All';
         let isOnlyFavorites = false;
-        let selectedAcupoint = null; // tracking for notes
+        let selectedAcupoint = null;
 
-        // DOM elements
+        // Tham chiếu DOM
         const searchInput = document.getElementById('searchInput');
         const clearSearchBtn = document.getElementById('clearSearchBtn');
         const totalCount = document.getElementById('totalCount');
+        const favCount = document.getElementById('favCount');
         const gridView = document.getElementById('gridView');
         const statusMessage = document.getElementById('statusMessage');
         const statusText = document.getElementById('statusText');
         const loader = document.getElementById('loader');
+        const scrollTopBtn = document.getElementById('scrollTopBtn');
 
-        // Modal Elements
+        // Tham chiếu Modal
         const acupointModal = document.getElementById('acupointModal');
         const modalKinh = document.getElementById('modalKinh');
         const modalHuyet = document.getElementById('modalHuyet');
@@ -298,41 +340,59 @@
         const modalNote = document.getElementById('modalNote');
         const modalFavBtn = document.getElementById('modalFavBtn');
         const modalFavIcon = document.getElementById('modalFavIcon');
+        const modalNoteBadge = document.getElementById('modalNoteBadge');
 
-        // Initialization
-        window.onload = fetchData;
+        // Khởi chạy khi tải trang
+        window.addEventListener('DOMContentLoaded', () => {
+            updateFavCountUI();
+            fetchData();
+        });
 
+        // Hiển thị nút cuộn lên đầu trang khi cuộn xuống
+        window.addEventListener('scroll', () => {
+            if (window.scrollY > 400) {
+                scrollTopBtn.classList.remove('opacity-0', 'pointer-events-none', 'translate-y-4');
+            } else {
+                scrollTopBtn.classList.add('opacity-0', 'pointer-events-none', 'translate-y-4');
+            }
+        });
+
+        // Tải và phân tích dữ liệu từ Google Sheets
         async function fetchData() {
             statusMessage.classList.remove('hidden');
-            loader.classList.remove('hidden');
-            statusText.innerText = "Hệ thống đang lấy dữ liệu...";
             gridView.classList.add('hidden');
 
             try {
                 const response = await fetch(csvUrl);
-                if (!response.ok) throw new Error('Hệ thống không thể kết nối để lấy dữ liệu');
+                if (!response.ok) throw new Error('Không thể kết nối đến máy chủ dữ liệu.');
                 
                 const data = await response.text();
                 allAcupoints = parseCSV(data);
                 
                 if (allAcupoints.length === 0) {
-                    statusText.innerText = "Hệ thống không tìm thấy dữ liệu";
-                    loader.classList.add('hidden');
+                    loader.innerHTML = `<i class="fa-solid fa-database text-3xl text-slate-600 mb-3"></i><p class="text-slate-400">Chưa có dữ liệu huyệt đạo nào.</p>`;
                     return;
                 }
 
                 renderFilters();
                 renderAll(allAcupoints);
-                
                 statusMessage.classList.add('hidden');
             } catch (error) {
                 console.error(error);
-                loader.classList.add('hidden');
-                statusText.innerHTML = `<span class="text-red-500 font-bold">Lỗi kết nối:</span> ${error.message}`;
+                loader.innerHTML = `
+                    <div class="w-12 h-12 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex items-center justify-center mb-3">
+                        <i class="fa-solid fa-triangle-exclamation text-xl text-rose-400"></i>
+                    </div>
+                    <p class="text-rose-400 font-semibold mb-1">Lỗi tải dữ liệu</p>
+                    <p class="text-slate-400 text-xs sm:text-sm mb-4">${error.message}</p>
+                    <button onclick="location.reload()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-white transition-colors">
+                        Thử tải lại trang
+                    </button>
+                `;
             }
         }
 
-        // CSV parsing with standard regex
+        // Phân tích chuỗi CSV chuẩn (hỗ trợ dấu phẩy trong ngoặc kép)
         function parseCSV(csv) {
             const lines = csv.split('\n');
             if (lines.length < 2) return [];
@@ -343,67 +403,65 @@
 
                 return {
                     id: `acupoint-${idx}`,
-                    kinh: clean(columns[0]) || 'Khác',
-                    huyet: clean(columns[1]),
-                    vitri: clean(columns[2]),
-                    chidinh: clean(columns[3])
+                    kinh: cleanStr(columns[0]) || 'Kinh khác',
+                    huyet: cleanStr(columns[1]),
+                    vitri: cleanStr(columns[2]),
+                    chidinh: cleanStr(columns[3])
                 };
             }).filter(item => item && item.huyet);
         }
 
-        function clean(str) {
+        function cleanStr(str) {
             if (!str) return '';
             return str.replace(/^"|"$/g, '').trim();
         }
 
-        // Render Kinh Mach Filters
+        // Tạo danh sách nút lọc Kinh Mạch
         function renderFilters() {
             const filterContainer = document.getElementById('filterContainer');
             const kinhList = [...new Set(allAcupoints.map(item => item.kinh))].sort();
             
-            // Re-render, preserve "Tất cả"
             filterContainer.innerHTML = `
-                <button onclick="filterByKinh('All')" class="filter-btn active bg-gradient-to-r from-brand-600 to-emerald-600 text-white px-5 py-2.5 rounded-xl text-sm font-semibold transition-all shadow-md flex-shrink-0 snap-start">
-                    Tất cả kinh mạch
+                <button onclick="filterByKinh('All')" class="filter-btn active bg-emerald-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition-all shadow-sm">
+                    Tất cả (${allAcupoints.length})
                 </button>
             `;
 
             kinhList.forEach(kinh => {
+                const count = allAcupoints.filter(i => i.kinh === kinh).length;
                 const btn = document.createElement('button');
                 btn.onclick = () => filterByKinh(kinh);
-                btn.className = "filter-btn bg-white/5 hover:bg-white/10 text-slate-300 border border-white/5 px-5 py-2.5 rounded-xl text-sm font-semibold transition-all flex-shrink-0 snap-start";
-                btn.innerText = kinh;
+                btn.dataset.kinh = kinh;
+                btn.className = "filter-btn bg-slate-950/70 hover:bg-slate-800 text-slate-300 border border-slate-800 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all";
+                btn.innerHTML = `${kinh} <span class="text-[11px] opacity-60 ml-1">(${count})</span>`;
                 filterContainer.appendChild(btn);
             });
         }
 
-        // Filter Action
+        // Xử lý chọn Kinh Mạch
         function filterByKinh(kinh) {
             currentFilter = kinh;
             const buttons = document.querySelectorAll('.filter-btn');
             buttons.forEach(btn => {
-                if (btn.innerText === kinh || (kinh === 'All' && btn.innerText.includes('Tất cả'))) {
-                    btn.classList.add('bg-gradient-to-r', 'from-brand-600', 'to-emerald-600', 'text-white', 'active');
-                    btn.classList.remove('bg-white/5', 'text-slate-300', 'border-white/5');
+                const isAllBtn = kinh === 'All' && btn.innerText.startsWith('Tất cả');
+                const isTargetBtn = btn.dataset.kinh === kinh;
+
+                if (isAllBtn || isTargetBtn) {
+                    btn.className = "filter-btn active bg-emerald-500 text-slate-950 font-bold px-4 py-2 rounded-xl text-xs sm:text-sm whitespace-nowrap transition-all shadow-sm";
                 } else {
-                    btn.classList.remove('bg-gradient-to-r', 'from-brand-600', 'to-emerald-600', 'text-white', 'active');
-                    btn.classList.add('bg-white/5', 'text-slate-300', 'border-white/5');
+                    btn.className = "filter-btn bg-slate-950/70 hover:bg-slate-800 text-slate-300 border border-slate-800 px-3.5 py-2 rounded-xl text-xs sm:text-sm font-medium whitespace-nowrap transition-all";
                 }
             });
             applySearchAndFilter();
         }
 
-        // Handle Search Terms Inputs
+        // Lắng nghe nhập liệu tìm kiếm
         searchInput.addEventListener('input', () => {
-            if (searchInput.value) {
-                clearSearchBtn.classList.remove('hidden');
-            } else {
-                clearSearchBtn.classList.add('hidden');
-            }
+            clearSearchBtn.classList.toggle('hidden', !searchInput.value);
             applySearchAndFilter();
         });
 
-        // Clear Search Box Button
+        // Xóa ô tìm kiếm
         clearSearchBtn.addEventListener('click', () => {
             searchInput.value = '';
             clearSearchBtn.classList.add('hidden');
@@ -411,69 +469,76 @@
             searchInput.focus();
         });
 
-        // Filter symptoms from Quick Actions
+        // Tìm nhanh theo từ khóa gợi ý
         function searchSymptom(term) {
             searchInput.value = term;
             clearSearchBtn.classList.remove('hidden');
             applySearchAndFilter();
         }
 
-        // Toggle Favorites State
+        // Bật/Tắt chế độ xem danh sách Đã lưu
         function toggleFavoriteFilter() {
             isOnlyFavorites = !isOnlyFavorites;
             const favBtn = document.getElementById('favToggleBtn');
-            const favHeart = document.getElementById('favHeartIcon');
+            const favIconWrapper = document.getElementById('favIconWrapper');
             
             if (isOnlyFavorites) {
-                favBtn.classList.add('bg-rose-500', 'text-white');
-                favBtn.classList.remove('bg-rose-500/10', 'text-rose-400');
-                favHeart.className = "fa-solid fa-heart animate-pulse";
+                favBtn.classList.add('border-rose-500/50', 'bg-rose-500/10', 'text-white');
+                favBtn.classList.remove('border-slate-800', 'bg-slate-900/90', 'text-slate-300');
+                favIconWrapper.classList.add('bg-rose-500', 'text-white');
+                favIconWrapper.classList.remove('bg-rose-500/10', 'text-rose-400');
             } else {
-                favBtn.classList.remove('bg-rose-500', 'text-white');
-                favBtn.classList.add('bg-rose-500/10', 'text-rose-400');
-                favHeart.className = "fa-solid fa-heart";
+                favBtn.classList.remove('border-rose-500/50', 'bg-rose-500/10', 'text-white');
+                favBtn.classList.add('border-slate-800', 'bg-slate-900/90', 'text-slate-300');
+                favIconWrapper.classList.remove('bg-rose-500', 'text-white');
+                favIconWrapper.classList.add('bg-rose-500/10', 'text-rose-400');
             }
             applySearchAndFilter();
         }
 
-        // Heart Click Handler (inside Card or Modal)
+        // Cập nhật số lượng huyệt đã lưu trên giao diện
+        function updateFavCountUI() {
+            favCount.innerText = favorites.length;
+        }
+
+        // Thêm / Bỏ lưu huyệt yêu thích
         function toggleFavorite(id, event) {
-            if (event) event.stopPropagation(); // prevent opening details
+            if (event) event.stopPropagation();
             const index = favorites.indexOf(id);
             if (index > -1) {
                 favorites.splice(index, 1);
+                showToast('Đã bỏ khỏi danh sách lưu');
             } else {
                 favorites.push(id);
+                showToast('Đã lưu huyệt vào danh sách');
             }
             localStorage.setItem('acupoint_favorites', JSON.stringify(favorites));
+            updateFavCountUI();
             
-            // Update UI card hearts & modal hearts
-            const cardIcons = document.querySelectorAll(`[data-id="${id}"]`);
-            cardIcons.forEach(icon => {
+            // Cập nhật biểu tượng trái tim trên thẻ
+            document.querySelectorAll(`[data-heart-id="${id}"]`).forEach(icon => {
                 if (favorites.includes(id)) {
-                    icon.className = "fa-solid fa-heart text-rose-500 scale-125 transition-transform duration-200";
+                    icon.className = "fa-solid fa-heart text-rose-500 transition-transform scale-110";
                 } else {
-                    icon.className = "fa-regular fa-heart text-slate-500 hover:text-rose-400 transition-colors";
+                    icon.className = "fa-regular fa-heart text-slate-500 group-hover/btn:text-rose-400 transition-colors";
                 }
             });
 
-            // Update modal favorite button state if current
             if (selectedAcupoint && selectedAcupoint.id === id) {
                 updateModalFavoriteState();
             }
 
-            // Re-filter immediately if we're inside favorite-only view
             if (isOnlyFavorites) {
                 applySearchAndFilter();
             }
         }
 
-        // Big Master Filter
+        // Bộ lọc tổng hợp (Kinh mạch + Từ khóa + Yêu thích)
         function applySearchAndFilter() {
             const searchTerm = searchInput.value.toLowerCase().trim();
             const filtered = allAcupoints.filter(item => {
                 const matchesKinh = currentFilter === 'All' || item.kinh === currentFilter;
-                const matchesSearch = 
+                const matchesSearch = !searchTerm || 
                     item.huyet.toLowerCase().includes(searchTerm) ||
                     item.vitri.toLowerCase().includes(searchTerm) ||
                     item.chidinh.toLowerCase().includes(searchTerm) ||
@@ -485,144 +550,223 @@
             renderAll(filtered);
         }
 
-        // Render grid list
+        // Hiển thị danh sách thẻ huyệt đạo
         function renderAll(data) {
             gridView.innerHTML = '';
             totalCount.innerText = data.length;
 
             if (data.length === 0) {
                 gridView.innerHTML = `
-                    <div class="col-span-full py-20 text-center glass rounded-3xl border border-white/5 shadow-xl">
-                        <i class="fa-solid fa-magnifying-glass-minus text-4xl text-slate-600 mb-4 animate-bounce"></i>
-                        <h3 class="text-slate-300 font-bold text-lg mb-1">Không tìm thấy huyệt vị nào</h3>
-                        <p class="text-slate-500 text-sm">Thử kiểm tra lại từ khóa hoặc chuyển đổi kinh mạch khác nhé.</p>
+                    <div class="col-span-full bg-slate-900/60 border border-slate-800/80 rounded-3xl p-12 text-center">
+                        <div class="w-14 h-14 rounded-2xl bg-slate-800/80 text-slate-500 flex items-center justify-center mx-auto mb-4">
+                            <i class="fa-solid fa-magnifying-glass text-xl"></i>
+                        </div>
+                        <h3 class="text-slate-200 font-bold text-base sm:text-lg mb-1">Không tìm thấy kết quả phù hợp</h3>
+                        <p class="text-slate-500 text-xs sm:text-sm max-w-md mx-auto mb-5">
+                            Không có huyệt đạo nào khớp với điều kiện lọc hiện tại. Hãy thử từ khóa khác hoặc đặt lại bộ lọc.
+                        </p>
+                        <button onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-400 border border-emerald-500/30 text-xs sm:text-sm font-semibold transition-all">
+                            Đặt lại tất cả bộ lọc
+                        </button>
                     </div>
                 `;
                 gridView.classList.remove('hidden');
                 return;
             }
 
+            const fragment = document.createDocumentFragment();
+
             data.forEach(item => {
                 const isFavorite = favorites.includes(item.id);
-                const favoriteIconClass = isFavorite ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-slate-500 hover:text-rose-400';
-                
-                // Crop and style indication text safely
-                let choppedChiDinh = item.chidinh || '';
-                if (choppedChiDinh.length > 95) {
-                    choppedChiDinh = choppedChiDinh.substring(0, 95) + '...';
-                }
+                const hasNote = Boolean(customNotes[item.id]);
+                const heartClass = isFavorite ? 'fa-solid fa-heart text-rose-500' : 'fa-regular fa-heart text-slate-500 group-hover/btn:text-rose-400';
 
                 const card = document.createElement('div');
-                card.className = "glass-light p-6 rounded-2xl border border-white/5 glow-hover flex flex-col h-full cursor-pointer relative group";
+                card.className = "group bg-slate-900/80 hover:bg-slate-850/95 border border-slate-800/90 hover:border-emerald-500/40 rounded-3xl p-5 sm:p-6 transition-all duration-300 flex flex-col justify-between cursor-pointer hover:-translate-y-1 hover:shadow-glow relative";
                 card.onclick = () => openModal(item);
                 
                 card.innerHTML = `
-                    <div class="flex justify-between items-start mb-4">
-                        <span class="bg-brand-500/15 text-brand-300 text-[11px] font-bold px-3 py-1.5 rounded-lg border border-brand-500/20 uppercase tracking-widest">
-                            ${item.kinh}
-                        </span>
-                        <button onclick="toggleFavorite('${item.id}', event)" class="p-2 -mr-2 rounded-lg hover:bg-white/5 transition-all">
-                            <i data-id="${item.id}" class="${favoriteIconClass}"></i>
-                        </button>
-                    </div>
-                    
-                    <h3 class="text-xl font-bold text-slate-100 group-hover:text-brand-400 transition-colors mb-3 flex items-center gap-2">
-                        <i class="fa-solid fa-circle-dot text-[10px] text-brand-500 group-hover:scale-125 transition-transform duration-300"></i>
-                        ${item.huyet}
-                    </h3>
-                    
-                    <div class="space-y-4 flex-grow">
-                        <div>
-                            <span class="text-[10px] font-extrabold text-slate-500 uppercase tracking-wider block mb-1">Vị trí</span>
-                            <p class="text-slate-400 text-xs md:text-sm leading-relaxed line-clamp-3">${item.vitri || 'Chưa cập nhật vị trí giải phẫu'}</p>
+                    <div>
+                        <!-- Hàng đầu: Nhãn Kinh mạch & Nút Lưu -->
+                        <div class="flex items-center justify-between gap-2 mb-3.5">
+                            <span class="inline-flex items-center px-2.5 py-1 rounded-lg bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-bold uppercase tracking-wider truncate max-w-[75%]">
+                                ${item.kinh}
+                            </span>
+                            <div class="flex items-center gap-1">
+                                ${hasNote ? `<span class="w-7 h-7 rounded-lg bg-amber-500/10 text-amber-400 flex items-center justify-center text-xs" title="Có ghi chú cá nhân"><i class="fa-solid fa-note-sticky"></i></span>` : ''}
+                                <button onclick="toggleFavorite('${item.id}', event)" class="group/btn w-8 h-8 rounded-xl hover:bg-slate-800 flex items-center justify-center transition-colors" title="Lưu huyệt">
+                                    <i data-heart-id="${item.id}" class="${heartClass}"></i>
+                                </button>
+                            </div>
                         </div>
-                        <div class="border-t border-slate-900/40 pt-3">
-                            <span class="text-[10px] font-extrabold text-teal-500 uppercase tracking-wider block mb-1">Chủ trị</span>
-                            <p class="text-teal-300/90 text-xs md:text-sm font-semibold leading-relaxed line-clamp-2">${choppedChiDinh || 'Liên hệ thầy thuốc hỗ trợ'}</p>
+
+                        <!-- Tên Huyệt -->
+                        <h3 class="text-lg sm:text-xl font-bold text-white group-hover:text-emerald-400 transition-colors mb-4 flex items-center gap-2">
+                            <span>${item.huyet}</span>
+                        </h3>
+
+                        <!-- Thông tin tóm tắt -->
+                        <div class="space-y-3">
+                            <div class="bg-slate-950/50 rounded-2xl p-3 border border-slate-800/60">
+                                <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-location-dot text-emerald-500/80"></i> Vị trí
+                                </div>
+                                <p class="text-slate-300 text-xs sm:text-sm leading-relaxed line-clamp-2">
+                                    ${item.vitri || 'Đang cập nhật vị trí giải phẫu...'}
+                                </p>
+                            </div>
+
+                            <div class="bg-slate-950/50 rounded-2xl p-3 border border-slate-800/60">
+                                <div class="text-[11px] font-semibold text-slate-500 uppercase tracking-wider mb-1 flex items-center gap-1.5">
+                                    <i class="fa-solid fa-notes-medical text-teal-400/80"></i> Chủ trị
+                                </div>
+                                <p class="text-teal-200/90 text-xs sm:text-sm font-medium leading-relaxed line-clamp-2">
+                                    ${item.chidinh || 'Đang cập nhật công năng chủ trị...'}
+                                </p>
+                            </div>
                         </div>
                     </div>
 
-                    <!-- Inner Card Neon Gradient line on hover -->
-                    <div class="absolute bottom-0 left-1/2 -translate-x-1/2 w-0 h-[2px] bg-gradient-to-r from-brand-500 to-teal-400 group-hover:w-4/5 transition-all duration-300 rounded-full"></div>
+                    <!-- Chân thẻ: Gợi ý xem chi tiết -->
+                    <div class="mt-4 pt-3 border-t border-slate-800/60 flex items-center justify-between text-xs font-medium text-slate-400 group-hover:text-emerald-400 transition-colors">
+                        <span>Xem chi tiết & ghi chú</span>
+                        <i class="fa-solid fa-arrow-right text-[11px] group-hover:translate-x-1 transition-transform"></i>
+                    </div>
                 `;
-                gridView.appendChild(card);
+                fragment.appendChild(card);
             });
-            
+
+            gridView.appendChild(fragment);
             gridView.classList.remove('hidden');
         }
 
-        // Modal Controls
+        // Đặt lại toàn bộ bộ lọc
+        function resetAllFilters() {
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            isOnlyFavorites = false;
+            const favBtn = document.getElementById('favToggleBtn');
+            const favIconWrapper = document.getElementById('favIconWrapper');
+            favBtn.classList.remove('border-rose-500/50', 'bg-rose-500/10', 'text-white');
+            favBtn.classList.add('border-slate-800', 'bg-slate-900/90', 'text-slate-300');
+            favIconWrapper.classList.remove('bg-rose-500', 'text-white');
+            favIconWrapper.classList.add('bg-rose-500/10', 'text-rose-400');
+            filterByKinh('All');
+        }
+
+        // Mở Modal chi tiết
         function openModal(item) {
             selectedAcupoint = item;
             
             modalKinh.innerText = item.kinh;
             modalHuyet.innerText = item.huyet;
-            modalVitri.innerText = item.vitri || 'Chưa có dữ liệu vị trí giải phẫu chuẩn.';
-            modalChidinh.innerText = item.chidinh || 'Đang chờ cập nhật bổ sung bài thuốc tương ứng.';
+            modalVitri.innerText = item.vitri || 'Chưa có dữ liệu vị trí giải phẫu.';
+            modalChidinh.innerText = item.chidinh || 'Chưa có dữ liệu công năng chủ trị.';
             
-            // Set Notes from LocalStorage
-            modalNote.value = customNotes[item.id] || '';
+            const savedNote = customNotes[item.id] || '';
+            modalNote.value = savedNote;
+            modalNoteBadge.classList.toggle('hidden', !savedNote);
             
             updateModalFavoriteState();
             
-            // Show modal with animation
             acupointModal.classList.remove('hidden');
             acupointModal.classList.add('flex');
-            document.body.style.overflow = 'hidden'; // Lock scrolling
+            document.body.style.overflow = 'hidden';
         }
 
-        function closeModal() {
-            // Save personal notes to LocalStorage before exit
-            if (selectedAcupoint) {
-                const noteVal = modalNote.value.trim();
-                if (noteVal) {
-                    customNotes[selectedAcupoint.id] = noteVal;
-                } else {
-                    delete customNotes[selectedAcupoint.id];
-                }
-                localStorage.setItem('acupoint_notes', JSON.stringify(customNotes));
+        // Tự động lưu ghi chú khi gõ
+        modalNote.addEventListener('input', () => {
+            if (!selectedAcupoint) return;
+            const noteVal = modalNote.value.trim();
+            if (noteVal) {
+                customNotes[selectedAcupoint.id] = noteVal;
+            } else {
+                delete customNotes[selectedAcupoint.id];
             }
+            localStorage.setItem('acupoint_notes', JSON.stringify(customNotes));
+            modalNoteBadge.classList.toggle('hidden', !noteVal);
 
+            // Hiển thị chữ "Đã lưu ghi chú" nhẹ nhàng
+            const statusEl = document.getElementById('noteSavedStatus');
+            statusEl.classList.remove('opacity-0');
+            clearTimeout(window.noteTimeout);
+            window.noteTimeout = setTimeout(() => {
+                statusEl.classList.add('opacity-0');
+            }, 1500);
+        });
+
+        // Đóng Modal
+        function closeModal() {
             acupointModal.classList.add('hidden');
             acupointModal.classList.remove('flex');
-            document.body.style.overflow = ''; // Unlock scrolling
+            document.body.style.overflow = '';
             selectedAcupoint = null;
+            // Cập nhật lại lưới để hiển thị icon ghi chú nếu có thay đổi
+            applySearchAndFilter();
         }
 
+        // Cập nhật trạng thái nút Lưu trong Modal
         function updateModalFavoriteState() {
             if (!selectedAcupoint) return;
             const isFav = favorites.includes(selectedAcupoint.id);
             if (isFav) {
-                modalFavIcon.className = "fa-solid fa-heart text-rose-500 scale-110";
-                modalFavBtn.querySelector('span').innerText = "Đã lưu vào danh sách";
-                modalFavBtn.className = "flex items-center gap-2 text-rose-400 bg-rose-500/10 px-4 py-2 rounded-xl border border-rose-500/20 text-sm font-semibold transition-all";
+                modalFavIcon.className = "fa-solid fa-heart text-rose-500";
+                modalFavBtn.querySelector('span').innerText = "Đã lưu huyệt";
+                modalFavBtn.className = "flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-rose-500/15 text-rose-400 border border-rose-500/30";
             } else {
                 modalFavIcon.className = "fa-regular fa-heart";
-                modalFavBtn.querySelector('span').innerText = "Thêm vào danh sách";
-                modalFavBtn.className = "flex items-center gap-2 text-slate-400 hover:text-rose-400 bg-white/5 hover:bg-rose-500/5 px-4 py-2 rounded-xl text-sm font-semibold transition-all";
+                modalFavBtn.querySelector('span').innerText = "Lưu huyệt này";
+                modalFavBtn.className = "flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold transition-all bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700";
             }
         }
 
-        // Assign modal button favorite triggers
         modalFavBtn.onclick = () => {
-            if (selectedAcupoint) {
-                toggleFavorite(selectedAcupoint.id);
-            }
+            if (selectedAcupoint) toggleFavorite(selectedAcupoint.id);
         };
 
-        // Close Modal if Clicked Outside Content
+        // Đóng Modal khi nhấn ra vùng tối bên ngoài
         acupointModal.addEventListener('click', (e) => {
-            if (e.target === acupointModal) {
-                closeModal();
-            }
+            if (e.target === acupointModal) closeModal();
         });
 
-        // Key Escape support to close Modal
+        // Đóng Modal bằng phím ESC
         document.addEventListener('keydown', (e) => {
             if (e.key === 'Escape' && !acupointModal.classList.contains('hidden')) {
                 closeModal();
             }
         });
+
+        // Sao chép nội dung văn bản (tương thích iFrame)
+        function copyFieldText(elementId, btnEl) {
+            const textToCopy = document.getElementById(elementId).innerText;
+            const tempTextarea = document.createElement('textarea');
+            tempTextarea.value = textToCopy;
+            document.body.appendChild(tempTextarea);
+            tempTextarea.select();
+            try {
+                document.execCommand('copy');
+                showToast('Đã sao chép vào bộ nhớ tạm');
+            } catch (err) {
+                showToast('Không thể sao chép văn bản');
+            }
+            document.body.removeChild(tempTextarea);
+        }
+
+        // Hiển thị thông báo Toast
+        function showToast(message) {
+            const toast = document.getElementById('toastNotification');
+            document.getElementById('toastText').innerText = message;
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(window.toastTimer);
+            window.toastTimer = setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+            }, 2200);
+        }
     </script>
+    
+    <div id="footer-placeholder"></div>
+
+    <script type="module" src="/script.js"></script>
+</body>
 </body>
 </html>

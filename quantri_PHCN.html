@@ -1,11 +1,17 @@
-<!DOCTYPE html>
-<html lang="vi" class="dark scroll-smooth">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Quản Trị Chuyên Khoa PHCN</title>
-    <meta name="description" content="Hệ thống điều khiển dữ liệu Phục Hồi Chức Năng tốc độ cao">
-    <link rel="icon" href="/hinhanh/logo_web.png" onerror="this.href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏥</text></svg>'">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSDL - PHỤC HỒI CHỨC NĂNG</title>
+     <meta name="description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
+    <meta property="og:description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
+    <meta property="og:image" content="/hinhanh/logo_web.png">
+    <meta property="og:url" content="https://dantruongag.id.vn">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="/hinhanh/logo_web.png" type="">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/banner_trang_con.css">
+    
     
     <script src="https://cdn.tailwindcss.com"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
@@ -318,6 +324,11 @@
                         <span class="text-[10px] px-2 py-0.5 rounded-md bg-rose-500/15 text-rose-400 font-mono" id="badge-ngon_ngu_tl">0</span>
                     </button>
 
+                    <button onclick="switchDiscipline('PHCNDVCD')" id="nav-PHCNDVCD" 
+                            class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:bg-slate-500/10 shrink-0 min-w-[155px] lg:min-w-0 lg:w-full">
+                        <span class="flex items-center gap-2"><i class="fa-solid fa-child-reaching w-4 text-center"></i> PHCN dựa vào cộng đồng</span>
+                        <span class="text-[10px] px-2 py-0.5 rounded-md bg-yellow-500/15 text-yellow-400 font-mono" id="badge-PHCNDVCD">0</span>
+                    </button>
                     <button onclick="switchDiscipline('vltl_benh_ly')" id="nav-vltl_benh_ly" 
                             class="flex items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl text-xs font-bold transition-all text-slate-400 hover:bg-slate-500/10 shrink-0 min-w-[165px] lg:min-w-0 lg:w-full">
                         <span class="flex items-center gap-2"><i class="fa-solid fa-heart-pulse w-4 text-center"></i> VLTL - Bệnh lý</span>
@@ -339,7 +350,7 @@
                                     <!-- Dynamic Title -->
                                 </h2>
                                 <p class="text-xs text-slate-400 mt-1">
-                                    Hiển thị <span id="stat-counter" class="text-cyan-400 font-extrabold">0</span> kỹ thuật • Tự động sắp xếp theo thứ tự từng vùng: Chi trên → Chi dưới → Lưng → Ngực - Bụng → Cổ
+                                    Hiển thị <span id="stat-counter" class="text-cyan-400 font-extrabold">0</span> kỹ thuật
                                 </p>
                             </div>
 
@@ -449,6 +460,7 @@
                                         <option value="dien_tri_lieu">Điện Trị Liệu</option>
                                         <option value="hoat_dong_tl">Hoạt Động Trị Liệu (OT)</option>
                                         <option value="ngon_ngu_tl">Ngôn Ngữ Trị Liệu (ST)</option>
+                                        <option value="PHCNDVCD">PHCN dựa vào cộng đồng</option>
                                         <option value="vltl_benh_ly">Vận Động Trị Liệu - Bệnh Lý</option>
                                     </select>
                                 </div>
@@ -801,6 +813,8 @@
                         <option value="dien_tri_lieu">Điện Trị Liệu</option>
                         <option value="hoat_dong_tl">Hoạt Động Trị Liệu (OT)</option>
                         <option value="ngon_ngu_tl">Ngôn Ngữ Trị Liệu (ST)</option>
+                        <option value="thu_co">Thử cơ</option>
+                        <option value="PHCNDVCD">PHCN dựa vào cộng đồng</option>
                         <option value="vltl_benh_ly">Vận Động Trị Liệu - Bệnh Lý</option>
                     </select>
                 </div>
@@ -925,6 +939,7 @@
             đo_tam_van_dong: { title: 'Đo Tầm Vận Động', icon: 'fa-solid fa-ruler-combined', color: 'emerald', colorHex: '#10b981', categories: {} },
             hoat_dong_tl: { title: 'Hoạt Động Trị Liệu', icon: 'fa-solid fa-puzzle-piece', color: 'indigo', colorHex: '#6366f1', categories: {} },
             ngon_ngu_tl: { title: 'Ngôn Ngữ Trị Liệu', icon: 'fa-solid fa-comments', color: 'rose', colorHex: '#f43f5e', categories: {} },
+            PHCNDVCD: { title: 'PHCN dựa vào cộng đồng', icon: 'fa-solid fa-users', color: 'blue', colorHex: '#3b82f6', categories: {} },
             vltl_benh_ly: { title: 'VLTL - Bệnh Lý', icon: 'fa-solid fa-heart-pulse', color: 'green', colorHex: '#10b981', categories: {} }
         };
 
@@ -957,6 +972,10 @@
             ngon_ngu_tl: [
                 { key: 'st_1', name: 'Trị liệu Nuốt & Cơ miệng' }, { key: 'st_2', name: 'Phát âm & Sửa ngọng' },
                 { key: 'st_3', name: 'Giao tiếp thay thế (AAC)' }, { key: 'st_4', name: 'Ngôn ngữ Tiếp thu & Diễn đạt' }
+            ],
+            PHCNDVCD: [
+                { key: 'phcndvcd_1', name: 'Chung' }, { key: 'phcndvcd_2', name: 'Trẻ em' },
+                { key: 'phcndvcd_3', name: 'Người lớn' }
             ],
             vltl_benh_ly: [
                 { key: 'vltl_benh_ly_1', name: 'Vẹo cột sống' }, { key: 'vltl_benh_ly_2', name: 'Thoát vị đĩa đệm' },
@@ -1227,6 +1246,7 @@
             if (ck.startsWith('dt_')) return 'đo_tam_van_dong';
             if (ck.startsWith('ot_')) return 'hoat_dong_tl';
             if (ck.startsWith('st_')) return 'ngon_ngu_tl';
+            if (ck.startsWith('phcn_dvcd_')) return 'PHCNDVCD';
             if (ck.startsWith('vltl_benh_ly_')) return 'vltl_benh_ly';
             return 'vdtl';
         }

@@ -1,30 +1,53 @@
-// ================= GOOGLE APPS SCRIPT CONFIGURATION =================
-const GOOGLE_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbxPan-KQDfgVodlpBL06ZjkSrIKUTgS3syVxJCZ67JhJaMktXfjz_99c6WptPuzjzLN_g/exec";
+// ================= FIREBASE REALTIME DATABASE CONFIGURATION =================
+const FIREBASE_RTDB_URL = "https://dulieuweb-6541e-default-rtdb.firebaseio.com";
 
-const allExternalLinks = [
-    "/so_cuu_di_vat_duong_tho.html",
-    "/giai_phau/csdl_giai_phau.html",
-    "/giai_phau/giai_phau.co2.html",
-    "/dulieu_nghiem_phap.html",
-    "/giai_phau.html",
-    "/đo_huyet_ap.html",
-    "/rua_tay.html",
-    "/hoi_suc_tim_phoi_co_ban.html",
-    "/tienganh/IPA.html",
-    "/PHCN/HĐTL/dung_cu_vltl.html",
-    "/yhoccotruyen/tra_cuu_huyet.html",
-    "/phong_luyen_thi_trac_nghiem.html",
-    "/LearmAptis.html"
+// Danh sách toàn bộ thẻ chuyên đề học tập chuẩn của hệ thống
+const ALL_STUDY_TOPICS = [
+    {
+        key: "NGOẠI NGỮ",
+        title: "NGOẠI NGỮ",
+        img: "/hinhanh/Trang chủ/tienganh.png",
+        link: "/tienganh/tienganh.html",
+        icon: "fa-language"
+    },
+    {
+        key: "GIẢI PHẪU",
+        title: "GIẢI PHẪU",
+        img: "/hinhanh/Trang chủ/GPSL.png",
+        link: "/giai_phau/giai_phau.html",
+        icon: "fa-dna"
+    },
+    {
+        key: "BỆNH HỌC",
+        title: "BỆNH HỌC",
+        img: "/hinhanh/Trang chủ/benhhoc.png",
+        link: "/benhhoc/benhhoc.html",
+        icon: "fa-stethoscope"
+    },
+    {
+        key: "HÓA HỌC",
+        title: "HÓA HỌC",
+        img: "/hinhanh/Trang chủ/hoahoc.png",
+        link: "/hoahoc/hoahoc.html",
+        icon: "fa-flask"
+    },
+    {
+        key: "Y HỌC CỔ TRUYỀN",
+        title: "Y HỌC CỔ TRUYỀN",
+        img: "/hinhanh/Trang chủ/yhoccotruyen.png",
+        link: "/yhoccotruyen/yhoccotruyen.html",
+        icon: "fa-leaf"
+    },
+    {
+        key: "PHỤC HỒI CHỨC NĂNG",
+        title: "PHỤC HỒI CHỨC NĂNG",
+        img: "/hinhanh/Trang chủ/phcn.png",
+        link: "/PHCN/phuc_hoi_chuc_nang.html",
+        icon: "fa-wheelchair"
+    }
 ];
 
 let articlesDb = [];
-
-// Dữ liệu dự phòng
-const fallbackArticlesDb = [
-    { title: "Đo Huyết Áp Lâm Sàng", desc: "Hướng dẫn thực hành kỹ năng đo huyết áp đúng quy trình lâm sàng.", tag: "Bệnh Học", date: "Mới cập nhật", link: "/đo_huyet_ap.html" },
-    { title: "Kỹ Thuật Rửa Tay Thường Quy", desc: "Quy trình vệ sinh tay 6 bước chuẩn y khoa chống khuẩn bệnh viện.", tag: "Bệnh Học", date: "Mới cập nhật", link: "/rua_tay.html" },
-    { title: "Hồi Sức Tim Phổi Cơ Bản (CPR)", desc: "Các bước xử trí ép tim ngoài lồng ngực và thổi ngạt khân cấp.", tag: "Bệnh Học", date: "Mới cập nhật", link: "/hoi_suc_tim_phoi_co_ban.html" }
-];
 
 // Trạng thái Gamification của người dùng lưu trong localStorage
 let userStats = {
@@ -35,18 +58,37 @@ let userStats = {
     unlockedBadges: ['Newbie']
 };
 
-// Trạng thái thông tin cá nhân của người dùng
+// Trạng thái thông tin cá nhân & quyền hạn của người dùng
 let userProfile = {
+    id: "",
+    username: "",
     name: "DanTruong",
+    role: "user",
     phone: "",
     birthday: "",
     email: "",
-    avatar: "https://placehold.co/150x150/4f46e5/ffffff?text=Dan+Truong"
+    avatar: "https://placehold.co/150x150/4f46e5/ffffff?text=Dan+Truong",
+    permissions: {
+        allowedTopics: ALL_STUDY_TOPICS.map(t => t.key),
+        articlesMode: "all",
+        allowedArticles: []
+    }
 };
+
+// --- LẤY DANH SÁCH THẺ CHUYÊN ĐỀ ĐƯỢC PHÉP XEM ---
+function getPermittedTopics() {
+    if (userProfile.role === 'admin') {
+        return ALL_STUDY_TOPICS;
+    }
+    const allowedKeys = userProfile.permissions?.allowedTopics;
+    if (!Array.isArray(allowedKeys)) {
+        return ALL_STUDY_TOPICS;
+    }
+    return ALL_STUDY_TOPICS.filter(topic => allowedKeys.includes(topic.key));
+}
 
 // --- KHỞI TẠO ĐỘNG CÁC PHẦN TỬ GIAO DIỆN ---
 function renderDynamicElements() {
-    // 0. Đảm bảo SweetAlert2 luôn hiển thị trên các modal có z-index cao (như z-[1200])
     if (!document.getElementById('swal-zindex-fix')) {
         const styleEl = document.createElement('style');
         styleEl.id = 'swal-zindex-fix';
@@ -54,7 +96,6 @@ function renderDynamicElements() {
         document.head.appendChild(styleEl);
     }
 
-    // 1. Tạo Mascot Linh vật nếu chưa tồn tại
     if (!document.getElementById('website-mascot')) {
         const mascotDiv = document.createElement('div');
         mascotDiv.id = 'website-mascot';
@@ -70,7 +111,6 @@ function renderDynamicElements() {
         document.body.appendChild(mascotDiv);
     }
 
-    // 2. Tạo Backdrop cho Side Nav nếu chưa tồn tại
     if (!document.getElementById('side-nav-backdrop')) {
         const backdrop = document.createElement('div');
         backdrop.id = 'side-nav-backdrop';
@@ -78,7 +118,6 @@ function renderDynamicElements() {
         document.body.appendChild(backdrop);
     }
 
-    // 3. Tạo Panel Cài đặt hệ thống nếu chưa tồn tại
     if (!document.getElementById('settings-overlay')) {
         const settingsOverlay = document.createElement('div');
         settingsOverlay.id = 'settings-overlay';
@@ -200,7 +239,6 @@ function renderDynamicElements() {
         document.body.appendChild(settingsOverlay);
     }
 
-    // 4. Tạo Modal Sổ tay ghi chú lâm sàng (ĐÃ BỎ SAO LƯU & KHÔI PHỤC, NÂNG CẤP CSS ĐỊNH DẠNG)
     if (!document.getElementById('notes-modal-overlay')) {
         const notesOverlay = document.createElement('div');
         notesOverlay.id = 'notes-modal-overlay';
@@ -208,7 +246,6 @@ function renderDynamicElements() {
         notesOverlay.innerHTML = `
             <div class="bg-gradient-to-b from-[#0f172a] via-[#0b0f19] to-[#080b12] border border-white/15 shadow-[0_0_50px_rgba(99,102,241,0.15)] rounded-3xl w-full max-w-6xl h-[90vh] max-h-[820px] flex flex-col overflow-hidden transform transition-all duration-300">
                 
-                <!-- HEADER -->
                 <div class="px-6 py-4 border-b border-white/10 flex flex-wrap justify-between items-center gap-4 bg-white/[0.03] shrink-0">
                     <div class="flex items-center gap-3.5">
                         <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 text-white flex items-center justify-center text-xl shadow-lg shadow-indigo-500/30">
@@ -224,7 +261,6 @@ function renderDynamicElements() {
                     </div>
 
                     <div class="flex items-center gap-2.5">
-                        <!-- Thanh tìm kiếm nhanh -->
                         <div class="relative hidden sm:block">
                             <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
                             <input type="text" id="notes-search-input" oninput="handleNotesSearch(this.value)" placeholder="Tìm tiêu đề, nội dung..." class="pl-8 pr-3 py-1.5 w-48 lg:w-64 rounded-xl bg-slate-800/80 border border-white/10 text-xs text-white placeholder-gray-500 focus:border-indigo-500 outline-none transition">
@@ -236,10 +272,7 @@ function renderDynamicElements() {
                     </div>
                 </div>
 
-                <!-- BODY CHÍNH (2 CỘT) -->
                 <div class="flex-1 grid grid-cols-1 lg:grid-cols-12 overflow-hidden">
-                    
-                    <!-- CỘT TRÁI: TRÌNH SOẠN THẢO & TÙY CHỈNH CSS / HÌNH ẢNH -->
                     <div class="lg:col-span-5 border-b lg:border-b-0 lg:border-r border-white/10 p-5 overflow-y-auto bg-black/20 flex flex-col gap-4 custom-scrollbar">
                         <div class="flex items-center justify-between border-b border-white/10 pb-2.5">
                             <h3 id="editor-form-title" class="text-sm font-bold text-white flex items-center gap-2">
@@ -252,7 +285,6 @@ function renderDynamicElements() {
 
                         <input type="hidden" id="note-edit-id" value="">
 
-                        <!-- Chủ đề & Tiêu đề -->
                         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
                             <div class="sm:col-span-1">
                                 <label class="block text-[10px] uppercase font-bold text-gray-400 mb-1">Chủ đề</label>
@@ -271,7 +303,6 @@ function renderDynamicElements() {
                             </div>
                         </div>
 
-                        <!-- Thanh công cụ định dạng CSS Nội dung (In đậm, In nghiêng, Gạch chân, Tô sáng chọn màu) -->
                         <div class="bg-slate-900/90 border border-white/10 rounded-2xl p-3 space-y-3">
                             <div class="flex items-center justify-between border-b border-white/5 pb-2">
                                 <span class="text-[10px] font-bold uppercase tracking-wider text-indigo-300 flex items-center gap-1.5">
@@ -280,16 +311,13 @@ function renderDynamicElements() {
                                 <span class="text-[9px] text-gray-400 italic">Bôi đen chữ hoặc nhấn nút định dạng</span>
                             </div>
 
-                            <!-- Hàng 1: In đậm, In nghiêng, Gạch chân & Tô sáng chọn màu -->
                             <div class="flex flex-wrap items-center gap-2">
-                                <!-- Nhóm định dạng kiểu chữ -->
                                 <div class="flex items-center bg-slate-800/90 p-1 rounded-xl border border-white/10 gap-1">
                                     <button type="button" id="btn-format-bold" onclick="toggleGlobalOrSelectionFormat('bold')" title="In đậm (Bold)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-indigo-600 text-gray-200 hover:text-white text-xs font-black transition flex items-center justify-center">B</button>
                                     <button type="button" id="btn-format-italic" onclick="toggleGlobalOrSelectionFormat('italic')" title="In nghiêng (Italic)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-indigo-600 text-gray-200 hover:text-white text-xs italic font-serif transition flex items-center justify-center">I</button>
                                     <button type="button" id="btn-format-underline" onclick="toggleGlobalOrSelectionFormat('underline')" title="Gạch chân (Underline)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-indigo-600 text-gray-200 hover:text-white text-xs underline transition flex items-center justify-center">U</button>
                                 </div>
 
-                                <!-- Nhóm Tô sáng chọn màu (Highlight Palette + Color Picker) -->
                                 <div class="flex items-center bg-slate-800/90 px-2 py-1 rounded-xl border border-white/10 gap-1.5 flex-1 justify-between">
                                     <span class="text-[10px] font-semibold text-gray-300 flex items-center gap-1">
                                         <i class="fas fa-highlighter text-yellow-400"></i> Tô sáng:
@@ -306,7 +334,6 @@ function renderDynamicElements() {
                                 </div>
                             </div>
 
-                            <!-- Hàng 2: Màu chữ, Cỡ chữ, Nền khung -->
                             <div class="grid grid-cols-3 gap-2">
                                 <div>
                                     <label class="block text-[9px] text-gray-400 mb-0.5">Màu chữ</label>
@@ -336,7 +363,6 @@ function renderDynamicElements() {
                                 </div>
                             </div>
 
-                            <!-- Custom CSS nâng cao -->
                             <div>
                                 <div class="flex justify-between items-center mb-0.5">
                                     <label class="text-[9px] text-gray-400 flex items-center gap-1"><i class="fas fa-code text-indigo-400"></i> Custom CSS (Tùy chọn nâng cao)</label>
@@ -345,13 +371,11 @@ function renderDynamicElements() {
                             </div>
                         </div>
 
-                        <!-- Nội dung ghi chú -->
                         <div>
                             <label class="block text-[10px] uppercase font-bold text-gray-400 mb-1">Nội dung ghi chú <span class="text-red-400">*</span></label>
                             <textarea id="note-content" rows="4" placeholder="Nhập nội dung kiến thức... Bôi đen đoạn chữ và nhấn B, I, U hoặc chọn màu tô sáng ở trên!" class="w-full p-3 rounded-xl bg-slate-800/90 text-white border border-white/10 outline-none focus:border-indigo-500 text-xs leading-relaxed resize-y transition-all"></textarea>
                         </div>
 
-                        <!-- Thêm hình ảnh (Upload File hoặc Dán Link URL) -->
                         <div class="bg-slate-900/60 border border-dashed border-white/15 rounded-2xl p-3">
                             <div class="flex items-center justify-between mb-2">
                                 <label class="text-[10px] uppercase font-bold text-gray-300 flex items-center gap-1.5">
@@ -364,7 +388,6 @@ function renderDynamicElements() {
                             </div>
                             <input type="text" id="note-image-url" oninput="previewNoteImageFromUrl(this.value)" placeholder="Hoặc dán đường dẫn URL hình ảnh (https://...) tại đây" class="w-full p-2 rounded-lg bg-slate-800/80 text-white border border-white/10 outline-none focus:border-emerald-500 text-[11px]">
                             
-                            <!-- Khung xem trước ảnh -->
                             <div id="note-image-preview-box" class="hidden mt-2.5 relative rounded-xl overflow-hidden border border-white/10 bg-black/40 max-h-36 flex items-center justify-center">
                                 <img id="note-image-preview" src="" alt="Preview" class="max-h-36 object-contain">
                                 <button type="button" onclick="clearNoteImage()" class="absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-red-600/90 text-white text-xs flex items-center justify-center hover:bg-red-500 shadow">
@@ -373,36 +396,25 @@ function renderDynamicElements() {
                             </div>
                         </div>
 
-                        <!-- Nút Lưu -->
                         <button id="save-note-btn" onclick="saveNewNote()" class="w-full py-3 rounded-xl bg-gradient-to-r from-violet-600 via-indigo-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white font-bold text-xs uppercase tracking-wider transition shadow-lg shadow-indigo-500/25 flex items-center justify-center gap-2 shrink-0">
                             <i class="fas fa-save"></i> <span>Lưu Vào Sổ Tay</span>
                         </button>
                     </div>
 
-                    <!-- CỘT PHẢI: THẺ CARD CHỦ ĐỀ -> DANH SÁCH TIÊU ĐỀ -> ĐỌC CHI TIẾT -->
                     <div class="lg:col-span-7 p-5 overflow-y-auto flex flex-col bg-[#0b0f19] custom-scrollbar">
-                        
-                        <!-- Thanh tìm kiếm trên mobile -->
                         <div class="sm:hidden mb-3 relative">
                             <i class="fas fa-search absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 text-xs"></i>
                             <input type="text" oninput="handleNotesSearch(this.value)" placeholder="Tìm tiêu đề, nội dung..." class="w-full pl-8 pr-3 py-2 rounded-xl bg-slate-800/80 border border-white/10 text-xs text-white outline-none">
                         </div>
 
-                        <!-- Điều hướng Breadcrumb -->
                         <div class="flex items-center justify-between mb-4 pb-2.5 border-b border-white/10 shrink-0">
-                            <div id="notes-breadcrumb" class="flex items-center gap-2 text-xs font-bold text-gray-300">
-                                <!-- Render động qua JS -->
-                            </div>
+                            <div id="notes-breadcrumb" class="flex items-center gap-2 text-xs font-bold text-gray-300"></div>
                             <div class="text-xs text-indigo-300 font-bold bg-indigo-500/10 px-2.5 py-1 rounded-lg border border-indigo-500/20" id="notes-counter">
                                 0 ghi chú
                             </div>
                         </div>
 
-                        <!-- VÙNG HIỂN THỊ ĐỘNG (THẺ CHỦ ĐỀ / DANH SÁCH TIÊU ĐỀ / TRÌNH ĐỌC CHI TIẾT) -->
-                        <div id="notes-dynamic-view" class="flex-1">
-                            <!-- Nội dung thay đổi linh hoạt theo trạng thái chọn -->
-                        </div>
-
+                        <div id="notes-dynamic-view" class="flex-1"></div>
                     </div>
                 </div>
             </div>
@@ -410,7 +422,6 @@ function renderDynamicElements() {
         document.body.appendChild(notesOverlay);
     }
 
-    // 5. Tạo Thanh điều hướng dưới Mobile nếu chưa tồn tại
     if (!document.querySelector('.mobile-bottom-nav')) {
         const mobileNav = document.createElement('div');
         mobileNav.className = 'mobile-bottom-nav';
@@ -438,7 +449,6 @@ function renderDynamicElements() {
     }
 }
 
-// Giao diện đổi màu chủ đề (Accent Theme Customizer)
 function changeAccentTheme(themeName) {
     document.body.className = document.body.className.replace(/\btheme-\w+/g, '');
     document.body.classList.add(`theme-${themeName}`);
@@ -455,7 +465,6 @@ function changeAccentTheme(themeName) {
     triggerNiceSound();
 }
 
-// --- ÂM THANH THÔNG BÁO WEB AUDIO API ---
 function triggerNiceSound() {
     try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -482,16 +491,15 @@ function triggerNiceSound() {
         }
 
         const now = ctx.currentTime;
-        playTone(523.25, now, 0.12);      // C5
-        playTone(659.25, now + 0.08, 0.12); // E5
-        playTone(783.99, now + 0.16, 0.15); // G5
+        playTone(523.25, now, 0.12);
+        playTone(659.25, now + 0.08, 0.12);
+        playTone(783.99, now + 0.16, 0.15);
 
     } catch (e) {
         console.log("Audio not supported.");
     }
 }
 
-// Khởi tạo Canvas hạt bụi lung linh ở phông nền Hero Banner
 function initAmbientCanvas() {
     const canvas = document.getElementById('ambient-canvas');
     if (!canvas) return;
@@ -549,7 +557,7 @@ function initAmbientCanvas() {
     animate();
 }
 
-// --- HÀM GÓP Ý YÊU CẦU ---
+// --- HÀM GÓP Ý YÊU CẦU (LƯU LÊN FIREBASE REALTIME DB) ---
 function showFeedback() {
     let container = document.getElementById('feedback-modal-container');
     if (!container) {
@@ -590,10 +598,7 @@ function showFeedback() {
     `;
 
     const overlay = document.getElementById('fb-modal-overlay');
-
-    requestAnimationFrame(() => {
-        overlay.classList.add('active');
-    });
+    requestAnimationFrame(() => overlay.classList.add('active'));
 
     overlay.onclick = function(e) {
         if (e.target === overlay) closeFeedback();
@@ -614,25 +619,21 @@ function showFeedback() {
         btnText.style.display = "none";
         loader.style.display = "inline-block";
 
-        const fullFeedbackMsg = `[GÓP Ý - LIÊN HỆ] Người gửi: ${nameVal} (${emailVal}) | Nội dung: ${feedbackVal}`;
-        const formData = new URLSearchParams();
-        formData.append('wish', fullFeedbackMsg);
-
-        fetch(GOOGLE_APPS_SCRIPT_URL, {
+        fetch(`${FIREBASE_RTDB_URL}/feedbacks.json`, {
             method: 'POST',
-            headers: {
-                'Content-Type': 'application/x-www-form-urlencoded'
-            },
-            body: formData
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+                name: nameVal,
+                email: emailVal,
+                feedback: feedbackVal,
+                createdAt: new Date().toLocaleString('vi-VN')
+            })
         })
-        .then(response => {
-            return response.json().catch(() => ({ success: true, message: "Đã gửi lời chúc!" }));
-        })
-        .then(data => {
+        .then(() => {
             closeFeedback();
             Swal.fire({
                 title: "Thành công",
-                text: "Góp ý đã được gửi thành công! Cảm ơn bạn đã đóng góp ý kiến.",
+                text: "Góp ý đã được lưu vào hệ thống! Cảm ơn bạn đã đóng góp ý kiến.",
                 icon: "success",
                 background: "#0f172a",
                 color: "#fff",
@@ -640,16 +641,14 @@ function showFeedback() {
                 customClass: { popup: 'rounded-3xl border border-white/10' }
             });
         })
-        .catch(err => {
+        .catch(() => {
             closeFeedback();
             Swal.fire({
-                title: "Thành công",
-                text: "Góp ý đã được gửi thành công! Cảm ơn bạn đã đóng góp ý kiến.",
-                icon: "success",
+                title: "Thông báo",
+                text: "Không thể gửi góp ý lúc này. Vui lòng thử lại sau!",
+                icon: "error",
                 background: "#0f172a",
-                color: "#fff",
-                confirmButtonColor: "var(--nut, #6366f1)",
-                customClass: { popup: 'rounded-3xl border border-white/10' }
+                color: "#fff"
             });
         });
     };
@@ -671,59 +670,21 @@ function showContact() {
         title: 'KẾT NỐI VỚI ĐAN TRƯỜNG',
         html: `
             <style>
-                .contact-grid {
-                    display: grid;
-                    grid-template-columns: 1fr 1fr;
-                    gap: 16px;
-                    margin-top: 20px;
-                }
-                .contact-card {
-                    display: flex;
-                    flex-direction: column;
-                    align-items: center;
-                    justify-content: center;
-                    padding: 20px 15px;
-                    border-radius: 16px;
-                    background: rgba(255, 255, 255, 0.03);
-                    border: 1px solid rgba(255, 255, 255, 0.06);
-                    color: #cbd5e1;
-                    text-decoration: none;
-                    transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1);
-                }
-                .contact-card i {
-                    font-size: 2.25rem;
-                    margin-bottom: 12px;
-                    transition: transform 0.3s;
-                }
+                .contact-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-top: 20px; }
+                .contact-card { display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 20px 15px; border-radius: 16px; background: rgba(255, 255, 255, 0.03); border: 1px solid rgba(255, 255, 255, 0.06); color: #cbd5e1; text-decoration: none; transition: all 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
+                .contact-card i { font-size: 2.25rem; margin-bottom: 12px; transition: transform 0.3s; }
                 .contact-card span { font-size: 0.9rem; font-weight: 700; }
-                .contact-card:hover {
-                    background: rgba(99, 102, 241, 0.1);
-                    border-color: var(--nut, #6366f1);
-                    color: #fff;
-                    transform: translateY(-5px);
-                }
+                .contact-card:hover { background: rgba(99, 102, 241, 0.1); border-color: var(--nut, #6366f1); color: #fff; transform: translateY(-5px); }
                 .c-fb i { color: #1877f2; }
                 .c-ins i { color: #e1306c; }
                 .c-tt i { color: #fff; }
                 .c-gm i { color: #ea4335; }
             </style>
             <div class="contact-grid">
-                <a href="https://web.facebook.com/dantruongag/" target="_blank" class="contact-card c-fb">
-                    <i class="fab fa-facebook-f"></i>
-                    <span>Facebook</span>
-                </a>
-                <a href="https://www.instagram.com/dantruongag/" target="_blank" class="contact-card c-ins">
-                    <i class="fab fa-instagram"></i>
-                    <span>Instagram</span>
-                </a>
-                <a href="https://www.tiktok.com/@dantruongag" target="_blank" class="contact-card c-tt">
-                    <i class="fab fa-tiktok"></i>
-                    <span>TikTok</span>
-                </a>
-                <a href="javascript:void(0);" onclick="copyEmail()" class="contact-card c-gm">
-                    <i class="fas fa-envelope"></i>
-                    <span>Sao chép Gmail</span>
-                </a>
+                <a href="https://web.facebook.com/dantruongag/" target="_blank" class="contact-card c-fb"><i class="fab fa-facebook-f"></i><span>Facebook</span></a>
+                <a href="https://www.instagram.com/dantruongag/" target="_blank" class="contact-card c-ins"><i class="fab fa-instagram"></i><span>Instagram</span></a>
+                <a href="https://www.tiktok.com/@dantruongag" target="_blank" class="contact-card c-tt"><i class="fab fa-tiktok"></i><span>TikTok</span></a>
+                <a href="javascript:void(0);" onclick="copyEmail()" class="contact-card c-gm"><i class="fas fa-envelope"></i><span>Sao chép Gmail</span></a>
             </div>
         `,
         showConfirmButton: false,
@@ -735,17 +696,12 @@ function showContact() {
 }
 window.showContact = showContact;
 
-// --- SAO CHÉP EMAIL ---
 function copyEmail() {
     const emailStr = "dantruongag.phcn@gmail.com";
     if (navigator.clipboard && navigator.clipboard.writeText) {
         navigator.clipboard.writeText(emailStr)
-            .then(() => {
-                showCopySuccessToast(emailStr);
-            })
-            .catch(() => {
-                fallbackCopyMethod(emailStr);
-            });
+            .then(() => showCopySuccessToast(emailStr))
+            .catch(() => fallbackCopyMethod(emailStr));
     } else {
         fallbackCopyMethod(emailStr);
     }
@@ -763,20 +719,14 @@ function fallbackCopyMethod(text) {
         document.body.appendChild(el);
         el.focus();
         el.select();
-        
         const success = document.execCommand('copy');
         document.body.removeChild(el);
-
-        if (success) {
-            showCopySuccessToast(text);
-        } else {
-            throw new Error("Không thể thực thi lệnh copy");
-        }
+        if (success) showCopySuccessToast(text);
     } catch (err) {
         Swal.fire({
             icon: 'error',
             title: 'Lỗi sao chép tự động',
-            text: `Cậu vui lòng tự sao chép Gmail: ${text}`,
+            text: `Bạn vui lòng tự sao chép Gmail: ${text}`,
             background: '#111827',
             color: '#fff'
         });
@@ -795,27 +745,40 @@ function showCopySuccessToast(email) {
     });
 }
 
+// --- RENDER HEADER / FOOTER CÓ ÁP DỤNG PHÂN QUYỀN MÔN HỌC ---
 function loadComponents() {
     const headerPlaceholder = document.getElementById('header-placeholder');
     const searchPlaceholder = document.getElementById('search-placeholder');
     const footerPlaceholder = document.getElementById('footer-placeholder');
 
     const isLoggedIn = !!localStorage.getItem('loggedInUser');
+    const permittedTopics = isLoggedIn ? getPermittedTopics() : [];
 
-    const dropdownMenuHTML = isLoggedIn ? `
+    const desktopTopicLinks = permittedTopics.map(t => `
+        <a href="${t.link}" class="nav-dropdown-item"><i class="fas ${t.icon}"></i> ${t.title}</a>
+    `).join('');
+
+    const dropdownMenuHTML = (isLoggedIn && permittedTopics.length > 0) ? `
         <div class="nav-dropdown-wrapper">
             <a href="javascript:void(0);" class="desktop-nav-link text-white font-bold flex items-center gap-1.5">
                 MÔN HỌC <i class="fas fa-chevron-down text-xs"></i>
             </a>
             <div class="nav-dropdown-menu">
-                <a href="/tienganh/tienganh.html" class="nav-dropdown-item"><i class="fas fa-language"></i> Ngoại ngữ</a>
-                <a href="/giai_phau/giai_phau.html" class="nav-dropdown-item"><i class="fas fa-dna"></i> Giải Phẫu</a>
-                <a href="/benhhoc/benhhoc.html" class="nav-dropdown-item"><i class="fas fa-stethoscope"></i> Bệnh Học</a>
-                <a href="/hoahoc/hoahoc.html" class="nav-dropdown-item"><i class="fas fa-flask"></i> Hóa Học</a>
-                <a href="/yhoccotruyen/yhoccotruyen.html" class="nav-dropdown-item"><i class="fas fa-leaf"></i> Y Học Cổ Truyền</a>
-                <a href="/PHCN/phuc_hoi_chuc_nang.html" class="nav-dropdown-item"><i class="fas fa-wheelchair"></i> Phục Hồi Chức Năng</a>
+                ${desktopTopicLinks}
             </div>
         </div>
+    ` : '';
+
+    const mobileTopicLinks = permittedTopics.map(t => `
+        <a href="${t.link}"><i class="fas ${t.icon}"></i> ${t.title}</a>
+    `).join('');
+
+    const adminManageLinkDesktop = (isLoggedIn && userProfile.role === 'admin') ? `
+        <a href="/quan_ly.html" class="desktop-nav-link text-amber-300 font-bold flex items-center gap-1.5"><i class="fas fa-shield-alt"></i> QUẢN TRỊ</a>
+    ` : '';
+
+    const adminManageLinkMobile = (isLoggedIn && userProfile.role === 'admin') ? `
+        <a href="/quan_ly.html" class="text-amber-300"><i class="fas fa-shield-alt"></i> Trang Quản Trị</a>
     ` : '';
 
     const headerHTML = `
@@ -827,17 +790,18 @@ function loadComponents() {
                            <img src="/hinhanh/logo_web.png" alt="Logo" onerror="this.onerror=null; this.src='https://placehold.co/150x150/4f46e5/ffffff?text=DT'">
                         </a>
                     </div>
-                    <nav class="hidden md:flex items-center space-x-8">
+                    <nav class="hidden md:flex items-center space-x-7">
                         <a href="/index.html" class="desktop-nav-link text-white font-bold">TRANG CHỦ</a>
                         ${dropdownMenuHTML}
                         ${isLoggedIn ? `
                             <a href="javascript:void(0);" onclick="openNotesModal()" class="desktop-nav-link text-white font-bold flex items-center gap-1.5">SỔ TAY GHI CHÚ</a>
                             <a href="javascript:void(0);" onclick="openSettings()" class="desktop-nav-link text-white font-bold flex items-center gap-1.5"><i class="fas fa-cog"></i> CÀI ĐẶT</a>
+                            ${adminManageLinkDesktop}
                         ` : ''}
                         <a href="javascript:void(0);" onclick="showContact()" class="desktop-nav-link text-white font-bold">LIÊN HỆ</a>
                         <a href="javascript:void(0);" onclick="showFeedback()" class="desktop-nav-link text-white font-bold">GÓP Ý</a>
                         
-                        <div id="desktop-login-btn" class="pl-4"></div>
+                        <div id="desktop-login-btn" class="pl-2"></div>
                         <div class="search-icon cursor-pointer text-white text-xl hover:text-yellow-300 transition-all duration-300 transform hover:scale-110" onclick="handleSearchClick()">
                             <i class="fas fa-search"></i>
                         </div>
@@ -860,12 +824,12 @@ function loadComponents() {
             <div id="login-btn" class="w-full mt-8 mb-4 px-6 border-b border-gray-800 pb-4"></div>
             <a href="/index.html"><i class="fas fa-home"></i> TRANG CHỦ</a>
             ${isLoggedIn ? `
-                <div class="px-6 py-2 text-xs font-bold text-gray-500 uppercase tracking-widest">Môn Học nổi bật</div>
-                <a href="/tienganh/tienganh.html"><i class="fas fa-language"></i> Ngoại ngữ</a>
-                <a href="/giai_phau/giai_phau.html"><i class="fas fa-dna"></i> Giải Phẫu</a>
-                <a href="/benhhoc/benhhoc.html"><i class="fas fa-stethoscope"></i> Bệnh Học</a>
-                <a href="/PHCN/phuc_hoi_chuc_nang.html"><i class="fas fa-stethoscope"></i> Phục Hồi Chức Năng</a>
+                ${permittedTopics.length > 0 ? `
+                    <div class="px-6 py-2 text-xs font-bold text-gray-500 uppercase tracking-widest">Chuyên đề được cấp quyền</div>
+                    ${mobileTopicLinks}
+                ` : ''}
                 <div class="px-6 py-2 text-xs font-bold text-gray-500 uppercase tracking-widest">Công cụ</div>
+                ${adminManageLinkMobile}
                 <a href="javascript:void(0);" onclick="openNotesModal()"><i class="fas fa-notes-medical"></i> Sổ tay ghi chú</a>
                 <a href="/yhoccotruyen/tra_cuu_huyet.html"><i class="fas fa-hand-sparkles"></i> Hệ thống tra cứu huyệt</a>
                 <a href="/tienganh/vocab_notebook.html"><i class="fas fa-hand-paper"></i> Hệ thống học từ vựng</a>
@@ -936,7 +900,6 @@ function loadComponents() {
     setupNavigationEvents();
 }
 
-// --- HÀM ẨN/HIỆN FORM GỬI LỜI CHÚC ---
 function toggleWishForm() {
     const form = document.getElementById('form_gui_loi_chuc');
     if (form) {
@@ -952,7 +915,6 @@ function toggleWishForm() {
 }
 window.toggleWishForm = toggleWishForm;
 
-// --- BANNER CHỦ ĐỘNG ---
 function showMasterBanner() {
     const heroBg = document.getElementById('hero-bg');
     const heroTitle = document.getElementById('hero-title');
@@ -984,25 +946,57 @@ function showMasterBanner() {
         <button onclick="showFeedback()" class="w-full sm:w-auto px-8 py-4 rounded-full bg-gradient-to-r from-violet-600 to-indigo-600 hover:from-violet-500 hover:to-indigo-500 font-bold text-white shadow-lg shadow-indigo-500/20 hover:shadow-indigo-500/40 transform hover:-translate-y-1 transition duration-300 flex items-center justify-center gap-2">
             <i class="fas fa-paper-plane"></i> GỬI ĐÓNG GÓP Ý KIẾN
         </button>
-        <button onclick="document.getElementById('guest-landing-info').scrollIntoView({ behavior: 'smooth' })" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 font-bold text-white transform hover:-translate-y-1 transition duration-300 flex items-center justify-center gap-2">
+        <button onclick="document.getElementById('guest-landing-info')?.scrollIntoView({ behavior: 'smooth' })" class="w-full sm:w-auto px-8 py-4 rounded-full bg-white/10 hover:bg-white/15 border border-white/20 font-bold text-white transform hover:-translate-y-1 transition duration-300 flex items-center justify-center gap-2">
             <i class="fas fa-book-reader"></i> KHÁM PHÁ NGAY
         </button>
     `;
 }
 
-// --- HỆ THỐNG ĐĂNG NHẬP & GAMIFICATION ---
-function checkLoginStatus() {
+// --- ĐỒNG BỘ LẠI QUYỀN MỚI NHẤT TỪ FIREBASE REALTIME DB ---
+async function syncUserPermissionsFromFirebase() {
+    if (!userProfile.id) return;
+    try {
+        const res = await fetch(`${FIREBASE_RTDB_URL}/accounts/${userProfile.id}.json`);
+        if (!res.ok) return;
+        const freshAccount = await res.json();
+        if (!freshAccount) {
+            // Tài khoản đã bị xóa trên trang quản lý -> Tự động đăng xuất
+            localStorage.removeItem('loggedInUser');
+            localStorage.removeItem('userProfile');
+            checkLoginStatus();
+            return;
+        }
+
+        userProfile.name = freshAccount.displayName || userProfile.name;
+        userProfile.role = freshAccount.role || 'user';
+        userProfile.avatar = freshAccount.avatar || userProfile.avatar;
+        userProfile.permissions = freshAccount.permissions || {
+            allowedTopics: ALL_STUDY_TOPICS.map(t => t.key),
+            articlesMode: "all",
+            allowedArticles: []
+        };
+
+        localStorage.setItem('loggedInUser', userProfile.name);
+        localStorage.setItem('userProfile', JSON.stringify(userProfile));
+    } catch (e) {
+        console.warn("Không thể đồng bộ lại quyền từ Firebase:", e);
+    }
+}
+
+// --- HỆ THỐNG ĐĂNG NHẬP & KIỂM TRA TRẠNG THÁI ---
+async function checkLoginStatus() {
     const savedName = localStorage.getItem('loggedInUser');
     const guestLanding = document.getElementById('guest-landing-info');
 
     const savedProfile = localStorage.getItem('userProfile');
     if (savedProfile) {
-        userProfile = JSON.parse(savedProfile);
+        userProfile = { ...userProfile, ...JSON.parse(savedProfile) };
     } else if (savedName) {
         userProfile.name = savedName;
     }
 
     if (savedName) {
+        await syncUserPermissionsFromFirebase();
         loadComponents();
         updateLoginUI();
         showProtectedContent();
@@ -1017,13 +1011,18 @@ function checkLoginStatus() {
 function updateLoginUI() {
     const mobileLoginBtn = document.getElementById('login-btn');
     const desktopLoginBtn = document.getElementById('desktop-login-btn');
+    const roleBadge = userProfile.role === 'admin' 
+        ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-bold uppercase">Admin</span>' 
+        : (userProfile.role === 'vip' ? '<span class="text-[9px] px-1.5 py-0.5 rounded bg-amber-500/20 text-amber-300 font-bold uppercase">VIP</span>' : '');
+
     const loggedInHTML = `
         <div class="user-info text-white p-2 text-center md:text-left flex flex-col items-center md:items-start">
             <div class="user-details flex items-center gap-2">
-                <div class="w-8 h-8 rounded-full overflow-hidden border border-indigo-500 shadow animate-bounce">
+                <div class="w-8 h-8 rounded-full overflow-hidden border border-indigo-500 shadow">
                     <img src="${userProfile.avatar}" alt="Avatar" class="w-full h-full object-cover">
                 </div>
                 <span class="username font-semibold text-sm text-slate-200">${userProfile.name}</span>
+                ${roleBadge}
             </div>
             <a class="logout-btn text-xs text-amber-400 hover:text-red-400 cursor-pointer block mt-1.5 transition" onclick="logout()">Đăng xuất</a>
         </div>`;
@@ -1044,6 +1043,7 @@ function resetLoginUI() {
 
 function logout() {
     localStorage.removeItem('loggedInUser');
+    localStorage.removeItem('userProfile');
     Swal.fire({
         title: 'Đã đăng xuất!',
         text: 'Chúc bạn một ngày vui vẻ. Hẹn gặp lại!',
@@ -1066,65 +1066,66 @@ function updateDashboardUI() {
     }
 }
 
-// --- TẢI FILE HTML TỰ ĐỘNG ---
-async function fetchAndParseArticle(url) {
-    try {
-        const fullUrl = url.startsWith('/') ? window.location.origin + url : url;
-        const response = await fetch(fullUrl);
-        if (!response.ok) throw new Error(`HTTP Error: ${response.status}`);
-        const htmlText = await response.text();
-        
-        const parser = new DOMParser();
-        const doc = parser.parseFromString(htmlText, 'text/html');
-        
-        let title = doc.querySelector('title')?.textContent || "Bài giảng chi tiết";
-        title = title.replace(" - Nguyễn Mai Đan Trường", "").trim();
-
-        let desc = doc.querySelector('meta[name="description"]')?.getAttribute('content') || 
-                   doc.querySelector('meta[property="og:description"]')?.getAttribute('content') ||
-                   "Khám phá tài liệu hướng dẫn lâm sàng chi tiết thuộc kho bài giảng của Đan Trường.";
-        
-        let tag = "Tài Liệu";
-        if (url.includes("/tienganh/")) tag = "Tiếng Anh";
-        else if (url.includes("/PHCN/")) tag = "PHCN";
-        else if (url.includes("/yhoccotruyen/")) tag = "Y Học";
-        else if (url.includes("đo_huyet_ap") || url.includes("rua_tay") || url.includes("tim_phoi")) tag = "Bệnh Học";
-
-        return {
-            title,
-            desc,
-            tag,
-            date: "Vừa cập nhật",
-            link: url
-        };
-    } catch (err) {
-        return null;
-    }
-}
-
-async function loadAllArticles() {
+// --- TẢI BÀI VIẾT NỔI BẬT TỪ FIREBASE REALTIME DB & LỌC THEO PHÂN QUYỀN ---
+async function loadFeaturedArticlesFromFirebase() {
     const container = document.getElementById('articles-container');
-    if (container) {
+    if (!container) return;
+
+    const perms = userProfile.permissions || {};
+    const articlesMode = userProfile.role === 'admin' ? 'all' : (perms.articlesMode || 'all');
+
+    // Nếu tài khoản bị cấu hình ẩn toàn bộ bài viết nổi bật
+    if (articlesMode === 'none') {
+        articlesDb = [];
         container.innerHTML = `
-            <div class="col-span-full text-center py-12">
-                <div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-indigo-500 border-r-2 mb-4"></div>
-                <p class="text-gray-400 text-sm">Đang tải & tự động đồng bộ tài liệu giảng dạy...</p>
+            <div class="p-8 rounded-2xl bg-white/5 border border-white/10 text-center">
+                <i class="fas fa-eye-slash text-2xl text-amber-400 mb-2"></i>
+                <p class="text-gray-300 text-sm font-semibold">Tài khoản của bạn hiện chưa được cấp quyền xem mục Bài Viết Nổi Bật.</p>
             </div>
         `;
+        return;
     }
 
-    const promises = allExternalLinks.map(url => fetchAndParseArticle(url));
-    const results = await Promise.all(promises);
-    
-    const validArticles = results.filter(item => item !== null);
+    container.innerHTML = `
+        <div class="col-span-full text-center py-12">
+            <div class="inline-block animate-spin rounded-full h-8 w-8 border-t-2 border-indigo-500 border-r-2 mb-4"></div>
+            <p class="text-gray-400 text-sm">Đang tải bài viết nổi bật từ hệ thống quản trị...</p>
+        </div>
+    `;
 
-    if (validArticles.length > 0) {
-        articlesDb = validArticles;
-    } else {
-        articlesDb = fallbackArticlesDb;
+    try {
+        const response = await fetch(`${FIREBASE_RTDB_URL}/featured_articles.json`);
+        if (!response.ok) throw new Error("Không thể kết nối Firebase");
+        const data = await response.json();
+
+        if (!data) {
+            articlesDb = [];
+            renderArticles();
+            return;
+        }
+
+        const allowedArticleIds = Array.isArray(perms.allowedArticles) ? perms.allowedArticles : [];
+        const allItems = Object.keys(data).reverse().map(id => ({
+            id,
+            title: data[id].title || "Bài viết nổi bật",
+            desc: data[id].note || data[id].desc || "",
+            tag: data[id].tag || "Tài Liệu",
+            date: data[id].date || "Mới cập nhật",
+            image: data[id].image || "",
+            link: data[id].link || "#"
+        }));
+
+        // Lọc bài viết theo quyền chỉ định
+        if (articlesMode === 'specific') {
+            articlesDb = allItems.filter(item => allowedArticleIds.includes(item.id));
+        } else {
+            articlesDb = allItems;
+        }
+
+        renderArticles();
+    } catch (err) {
+        container.innerHTML = `<p class="text-red-400 text-center text-sm py-8">Lỗi tải dữ liệu bài viết: ${err.message}</p>`;
     }
-
-    renderArticles();
 }
 
 // --- TRÌNH CHUYỂN SLIDE ĐIỀU HƯỚNG TRƠN TRU ---
@@ -1293,24 +1294,22 @@ function initSlider() {
 }
 
 // =========================================================================
-// --- SỔ TAY GHI CHÚ THÔNG MINH (ĐÃ SỬA LỖI XÓA & NÂNG CẤP ĐỊNH DẠNG CSS) ---
+// --- SỔ TAY GHI CHÚ THÔNG MINH ---
 // =========================================================================
 let clinicalNotes = [];
 let noteNavState = {
-    view: 'topics',     // 'topics' | 'titles' | 'detail'
+    view: 'topics',
     selectedTopic: null,
     selectedNoteId: null,
     searchQuery: ''
 };
 
-// Trạng thái định dạng CSS toàn khung cho ghi chú đang soạn
 let activeEditorFormats = {
     bold: false,
     italic: false,
     underline: false
 };
 
-// Cấu hình giao diện màu sắc & icon cho từng Card Chủ Đề
 const TOPIC_STYLES = {
     "Bệnh Học": { icon: "fa-stethoscope", gradient: "from-rose-600/20 to-red-900/20", border: "border-rose-500/30 hover:border-rose-400", badge: "bg-rose-500/20 text-rose-300", iconColor: "text-rose-400" },
     "Ngoại Ngữ": { icon: "fa-language", gradient: "from-sky-600/20 to-blue-900/20", border: "border-sky-500/30 hover:border-sky-400", badge: "bg-sky-500/20 text-sky-300", iconColor: "text-sky-400" },
@@ -1347,9 +1346,7 @@ window.openNotesModal = openNotesModal;
 
 function closeNotesModal() {
     const modal = document.getElementById('notes-modal-overlay');
-    if (modal) {
-        modal.classList.add('hidden');
-    }
+    if (modal) modal.classList.add('hidden');
 }
 window.closeNotesModal = closeNotesModal;
 
@@ -1383,7 +1380,6 @@ function loadClinicalNotes() {
     renderNotesExplorer();
 }
 
-// Chèn thẻ định dạng HTML nhanh vào vị trí con trỏ trong textarea
 function insertFormatTag(openTag, closeTag) {
     const textarea = document.getElementById('note-content');
     if (!textarea) return;
@@ -1399,7 +1395,6 @@ function insertFormatTag(openTag, closeTag) {
 }
 window.insertFormatTag = insertFormatTag;
 
-// Áp dụng In đậm / In nghiêng / Gạch chân (cho vùng bôi đen hoặc toàn bộ khung CSS)
 function toggleGlobalOrSelectionFormat(type) {
     const textarea = document.getElementById('note-content');
     if (!textarea) return;
@@ -1407,7 +1402,6 @@ function toggleGlobalOrSelectionFormat(type) {
     const start = textarea.selectionStart;
     const end = textarea.selectionEnd;
 
-    // Nếu người dùng đang bôi đen một đoạn chữ -> bọc thẻ HTML định dạng CSS cho đoạn chữ đó
     if (start !== end) {
         const tagMap = {
             bold: ['<span style="font-weight: 800;">', '</span>'],
@@ -1419,7 +1413,6 @@ function toggleGlobalOrSelectionFormat(type) {
         return;
     }
 
-    // Nếu không bôi đen chữ -> bật/tắt thuộc tính CSS cho toàn bộ nội dung ghi chú
     activeEditorFormats[type] = !activeEditorFormats[type];
     const btn = document.getElementById(`btn-format-${type}`);
     if (btn) {
@@ -1436,7 +1429,6 @@ function toggleGlobalOrSelectionFormat(type) {
 }
 window.toggleGlobalOrSelectionFormat = toggleGlobalOrSelectionFormat;
 
-// Áp dụng Tô sáng chọn màu (Highlight)
 function applyHighlightColor(bgColor, textColor = '#0f172a') {
     const openTag = `<mark style="background-color:${bgColor};color:${textColor};padding:1px 6px;border-radius:4px;font-weight:600;">`;
     const closeTag = `</mark>`;
@@ -1445,7 +1437,6 @@ function applyHighlightColor(bgColor, textColor = '#0f172a') {
 }
 window.applyHighlightColor = applyHighlightColor;
 
-// Xử lý tải ảnh từ máy tính (nén nhẹ bằng Canvas để không vượt quá giới hạn localStorage)
 function handleNoteImageUpload(input) {
     if (input.files && input.files[0]) {
         const file = input.files[0];
@@ -1479,11 +1470,8 @@ function handleNoteImageUpload(input) {
 window.handleNoteImageUpload = handleNoteImageUpload;
 
 function previewNoteImageFromUrl(url) {
-    if (url && url.trim() !== '') {
-        showNoteImagePreview(url.trim());
-    } else {
-        clearNoteImage();
-    }
+    if (url && url.trim() !== '') showNoteImagePreview(url.trim());
+    else clearNoteImage();
 }
 window.previewNoteImageFromUrl = previewNoteImageFromUrl;
 
@@ -1521,7 +1509,6 @@ function updateNotePreviewStyle() {
 }
 window.updateNotePreviewStyle = updateNotePreviewStyle;
 
-// Lưu hoặc Cập nhật ghi chú
 function saveNewNote() {
     const editId = document.getElementById('note-edit-id')?.value;
     const titleInput = document.getElementById('note-title');
@@ -1581,14 +1568,13 @@ function saveNewNote() {
         Swal.fire({
             icon: 'error',
             title: 'Bộ nhớ đầy',
-            text: 'Hình ảnh quá lớn vượt quá bộ nhớ trình duyệt. Hãy thử dùng ảnh nhẹ hơn hoặc dán link URL ảnh.',
+            text: 'Hình ảnh quá lớn vượt quá bộ nhớ trình duyệt.',
             background: '#111827',
             color: '#fff'
         });
         return;
     }
 
-    // Chuyển thẳng đến bài vừa tạo/sửa để xem kết quả
     noteNavState.view = 'detail';
     noteNavState.selectedTopic = noteData.tag;
     noteNavState.selectedNoteId = noteData.id;
@@ -1644,7 +1630,6 @@ function resetNoteForm() {
 }
 window.resetNoteForm = resetNoteForm;
 
-// Nạp dữ liệu ghi chú lên form để chỉnh sửa
 function editClinicalNote(id) {
     const note = clinicalNotes.find(n => String(n.id) === String(id));
     if (!note) return;
@@ -1695,7 +1680,6 @@ function editClinicalNote(id) {
 }
 window.editClinicalNote = editClinicalNote;
 
-// Ghim / Bỏ ghim ghi chú lên đầu
 function togglePinNote(id, event) {
     if (event) event.stopPropagation();
     const note = clinicalNotes.find(n => String(n.id) === String(id));
@@ -1708,7 +1692,6 @@ function togglePinNote(id, event) {
 }
 window.togglePinNote = togglePinNote;
 
-// Điều hướng giữa các cấp: Card Chủ Đề -> Danh Sách Tiêu Đề -> Đọc Chi Tiết
 function navigateNotesView(view, topic = null, noteId = null) {
     noteNavState.view = view;
     if (topic !== null) noteNavState.selectedTopic = topic;
@@ -1724,7 +1707,6 @@ function handleNotesSearch(query) {
 }
 window.handleNotesSearch = handleNotesSearch;
 
-// --- RENDER GIAO DIỆN EXPLORER BÊN PHẢI ---
 function renderNotesExplorer() {
     const viewContainer = document.getElementById('notes-dynamic-view');
     const breadcrumb = document.getElementById('notes-breadcrumb');
@@ -1733,7 +1715,6 @@ function renderNotesExplorer() {
     if (!viewContainer || !breadcrumb) return;
     if (counter) counter.textContent = `${clinicalNotes.length} ghi chú`;
 
-    // 1. NẾU ĐANG TÌM KIẾM TỪ KHÓA
     if (noteNavState.searchQuery) {
         breadcrumb.innerHTML = `
             <button onclick="navigateNotesView('topics')" class="text-indigo-400 hover:underline flex items-center gap-1">
@@ -1753,7 +1734,6 @@ function renderNotesExplorer() {
         return;
     }
 
-    // 2. CẤP 1: HIỂN THỊ DANH SÁCH THẺ CARD CHỦ ĐỀ
     if (noteNavState.view === 'topics') {
         breadcrumb.innerHTML = `
             <span class="text-white flex items-center gap-2">
@@ -1776,7 +1756,6 @@ function renderNotesExplorer() {
             return `
                 <div onclick="navigateNotesView('titles', '${topicName}')" 
                      class="group relative p-5 rounded-2xl bg-gradient-to-br ${style.gradient} border ${style.border} cursor-pointer transition-all duration-300 hover:-translate-y-1 hover:shadow-xl flex flex-col justify-between overflow-hidden">
-                    
                     <div class="flex items-start justify-between mb-4">
                         <div class="w-12 h-12 rounded-2xl bg-black/40 border border-white/10 flex items-center justify-center text-xl ${style.iconColor} group-hover:scale-110 transition-transform">
                             <i class="fas ${style.icon}"></i>
@@ -1785,14 +1764,12 @@ function renderNotesExplorer() {
                             ${notesInTopic.length} bài
                         </span>
                     </div>
-
                     <div>
                         <h4 class="text-base font-extrabold text-white group-hover:text-indigo-200 transition">${topicName}</h4>
                         <p class="text-[11px] text-gray-400 mt-1 truncate">
                             ${notesInTopic.length > 0 ? `<i class="fas fa-file-alt mr-1 opacity-70"></i>Mới nhất: ${latestTitle}` : 'Nhấn để xem hoặc thêm mới'}
                         </p>
                     </div>
-
                     <div class="mt-4 pt-3 border-t border-white/10 flex items-center justify-between text-[11px] font-bold text-gray-300 group-hover:text-white">
                         <span>Xem danh sách tiêu đề</span>
                         <i class="fas fa-arrow-right transform group-hover:translate-x-1 transition-transform"></i>
@@ -1801,15 +1778,10 @@ function renderNotesExplorer() {
             `;
         }).join('');
 
-        viewContainer.innerHTML = `
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                ${cardsHTML}
-            </div>
-        `;
+        viewContainer.innerHTML = `<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">${cardsHTML}</div>`;
         return;
     }
 
-    // 3. CẤP 2: HIỂN THỊ DANH SÁCH TIÊU ĐỀ KHI CHỌN MỘT THẺ CHỦ ĐỀ
     if (noteNavState.view === 'titles') {
         const topic = noteNavState.selectedTopic;
         breadcrumb.innerHTML = `
@@ -1824,11 +1796,10 @@ function renderNotesExplorer() {
             .filter(n => n.tag === topic)
             .sort((a, b) => (b.pinned ? 1 : 0) - (a.pinned ? 1 : 0));
 
-        renderTitlesListHTML(viewContainer, notesInTopic, `Chủ đề "${topic}" hiện chưa có ghi chú nào. Hãy tạo ghi chú mới ở cột bên trái!`);
+        renderTitlesListHTML(viewContainer, notesInTopic, `Chủ đề "${topic}" hiện chưa có ghi chú nào.`);
         return;
     }
 
-    // 4. CẤP 3: ĐỌC CHI TIẾT NỘI DUNG GHI CHÚ KHI NHẤP VÀO TIÊU ĐỀ
     if (noteNavState.view === 'detail') {
         const note = clinicalNotes.find(n => String(n.id) === String(noteNavState.selectedNoteId));
         if (!note) {
@@ -1860,7 +1831,6 @@ function renderNotesExplorer() {
 
         viewContainer.innerHTML = `
             <div class="rounded-2xl border border-white/10 bg-slate-900/60 overflow-hidden shadow-2xl animate-fadeIn">
-                <!-- Thanh công cụ bài đọc -->
                 <div class="px-5 py-3.5 bg-white/[0.03] border-b border-white/10 flex flex-wrap items-center justify-between gap-2">
                     <button onclick="navigateNotesView('titles', '${note.tag}')" class="px-3 py-1.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-gray-300 hover:text-white transition flex items-center gap-1.5">
                         <i class="fas fa-arrow-left"></i> Quay lại danh sách
@@ -1882,7 +1852,6 @@ function renderNotesExplorer() {
                     </div>
                 </div>
 
-                <!-- Nội dung chi tiết bài ghi chú -->
                 <div class="p-6 space-y-5">
                     <div>
                         <div class="flex items-center gap-2.5 mb-2">
@@ -1900,7 +1869,6 @@ function renderNotesExplorer() {
                         </div>
                     ` : ''}
 
-                    <!-- Khung nội dung áp dụng CSS tùy chỉnh của người dùng -->
                     <div class="p-5 rounded-2xl border border-white/10 leading-relaxed break-words" style="${inlineCss}">
                         ${formattedContent}
                     </div>
@@ -1910,7 +1878,6 @@ function renderNotesExplorer() {
     }
 }
 
-// Hàm phụ trợ render danh sách tiêu đề (bổ sung nút Xóa trực tiếp trên từng dòng)
 function renderTitlesListHTML(container, notesList, emptyMessage) {
     if (notesList.length === 0) {
         container.innerHTML = `
@@ -1935,9 +1902,7 @@ function renderTitlesListHTML(container, notesList, emptyMessage) {
                             ${n.pinned ? '<i class="fas fa-thumbtack"></i>' : (idx + 1)}
                         </div>
                         <div class="min-w-0">
-                            <h4 class="text-sm font-bold text-white group-hover:text-indigo-200 truncate transition">
-                                ${n.title}
-                            </h4>
+                            <h4 class="text-sm font-bold text-white group-hover:text-indigo-200 truncate transition">${n.title}</h4>
                             <div class="flex items-center gap-3 mt-1 text-[11px] text-gray-400">
                                 <span><i class="far fa-calendar-alt mr-1"></i>${n.createdAt || 'Mới'}</span>
                                 ${n.image ? '<span class="text-emerald-400"><i class="fas fa-image mr-1"></i>Có hình ảnh</span>' : ''}
@@ -1986,16 +1951,13 @@ function copyNoteContent(text) {
                     color: '#fff'
                 });
             })
-            .catch(() => {
-                fallbackCopyMethod(text);
-            });
+            .catch(() => fallbackCopyMethod(text));
     } else {
         fallbackCopyMethod(text);
     }
 }
 window.copyNoteContent = copyNoteContent;
 
-// Hàm Xóa Ghi Chú đã được sửa lỗi z-index & so sánh ID an toàn
 function deleteClinicalNote(id, event) {
     if (event) event.stopPropagation();
 
@@ -2004,11 +1966,8 @@ function deleteClinicalNote(id, event) {
         clinicalNotes = clinicalNotes.filter(n => String(n.id) !== String(id));
         localStorage.setItem('clinicalNotes', JSON.stringify(clinicalNotes));
         
-        // Nếu đang sửa đúng bài viết vừa xóa thì reset form
         const currentEditId = document.getElementById('note-edit-id')?.value;
-        if (currentEditId && String(currentEditId) === String(id)) {
-            resetNoteForm();
-        }
+        if (currentEditId && String(currentEditId) === String(id)) resetNoteForm();
 
         if (noteNavState.view === 'detail') {
             noteNavState.view = 'titles';
@@ -2069,20 +2028,18 @@ function openSettings() {
     const modal = document.getElementById('settings-overlay');
     if (modal) {
         modal.classList.remove('hidden');
-        
         document.getElementById('settings-name-input').value = userProfile.name;
         document.getElementById('settings-phone-input').value = userProfile.phone || "";
         document.getElementById('settings-birthday-input').value = userProfile.birthday || "";
         document.getElementById('settings-email-input').value = userProfile.email || "";
         document.getElementById('settings-avatar-preview').src = userProfile.avatar;
-
         switchSettingsTab('profile');
         triggerNiceSound();
     }
 }
 window.openSettings = openSettings;
 
-// --- XỬ LÝ GỬI LỜI CHÚC (doPost) ---
+// --- XỬ LÝ GỬI LỜI CHÚC (LƯU LÊN FIREBASE REALTIME DB) ---
 function sendWish() {
     const textarea = document.querySelector('#form_gui_loi_chuc textarea');
     if (!textarea || !textarea.value.trim()) {
@@ -2102,52 +2059,35 @@ function sendWish() {
     sendBtn.disabled = true;
     sendBtn.innerHTML = `Đang gửi... <i class="fas fa-spinner animate-spin ml-1"></i>`;
 
-    const formData = new URLSearchParams();
-    formData.append('wish', wishContent);
-
-    fetch(GOOGLE_APPS_SCRIPT_URL, {
+    fetch(`${FIREBASE_RTDB_URL}/wishes.json`, {
         method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded'
-        },
-        body: formData
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+            wish: wishContent,
+            sender: userProfile.name || "Khách",
+            createdAt: new Date().toLocaleString('vi-VN')
+        })
     })
-    .then(response => {
-        return response.json().catch(() => ({ success: true, message: "Đã gửi lời chúc!" }));
-    })
-    .then(data => {
-        if (data.success) {
-            Swal.fire({
-                icon: 'success',
-                title: 'Gửi Thành Công! 🎉',
-                text: 'Cảm ơn bạn rất nhiều vì lời chúc sinh nhật!',
-                background: '#111827',
-                color: '#fff',
-                confirmButtonColor: 'var(--nut, #6366f1)'
-            });
-            textarea.value = '';
-            toggleWishForm();
-        } else {
-            Swal.fire({
-                icon: 'error',
-                title: 'Gửi Thất Bại!',
-                text: data.message || 'Xin lỗi, đã xảy ra sự cố khi gửi lời chúc. Vui lòng thử lại sau.',
-                background: '#111827',
-                color: '#fff'
-            });
-        }
-    })
-    .catch(err => {
+    .then(() => {
         Swal.fire({
             icon: 'success',
-            title: 'Đã gửi lời chúc! 🎉',
-            text: 'Cảm ơn bạn đã chúc mừng sinh nhật cho mình!',
+            title: 'Gửi Thành Công! 🎉',
+            text: 'Cảm ơn bạn rất nhiều vì lời chúc sinh nhật!',
             background: '#111827',
             color: '#fff',
             confirmButtonColor: 'var(--nut, #6366f1)'
         });
         textarea.value = '';
         toggleWishForm();
+    })
+    .catch(() => {
+        Swal.fire({
+            icon: 'error',
+            title: 'Gửi Thất Bại!',
+            text: 'Đã xảy ra sự cố kết nối. Vui lòng thử lại sau.',
+            background: '#111827',
+            color: '#fff'
+        });
     })
     .finally(() => {
         sendBtn.disabled = false;
@@ -2158,9 +2098,7 @@ window.sendWish = sendWish;
 
 function closeSettings() {
     const modal = document.getElementById('settings-overlay');
-    if (modal) {
-        modal.classList.add('hidden');
-    }
+    if (modal) modal.classList.add('hidden');
 }
 window.closeSettings = closeSettings;
 
@@ -2205,7 +2143,7 @@ function selectPresetAvatar(url) {
 }
 window.selectPresetAvatar = selectPresetAvatar;
 
-function saveSettings() {
+async function saveSettings() {
     const nameVal = document.getElementById('settings-name-input').value.trim();
     const phoneVal = document.getElementById('settings-phone-input').value.trim();
     const birthdayVal = document.getElementById('settings-birthday-input').value;
@@ -2244,6 +2182,22 @@ function saveSettings() {
     userProfile.email = emailVal;
     userProfile.avatar = avatarSrc;
 
+    // Đồng bộ tên hiển thị và avatar ngược lại lên tài khoản Firebase nếu có ID
+    if (userProfile.id) {
+        try {
+            await fetch(`${FIREBASE_RTDB_URL}/accounts/${userProfile.id}.json`, {
+                method: 'PATCH',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    displayName: nameVal,
+                    avatar: avatarSrc
+                })
+            });
+        } catch (e) {
+            console.warn("Lỗi đồng bộ hồ sơ lên Firebase:", e);
+        }
+    }
+
     localStorage.setItem('userProfile', JSON.stringify(userProfile));
     localStorage.setItem('loggedInUser', nameVal); 
 
@@ -2262,28 +2216,14 @@ function saveSettings() {
 }
 window.saveSettings = saveSettings;
 
-// --- HIỂN THỊ NỘI DUNG CHUYÊN BIỆT SAU ĐĂNG NHẬP ---
+// --- HIỂN THỊ NỘI DUNG CHUYÊN BIỆT SAU ĐĂNG NHẬP (ÁP DỤNG PHÂN QUYỀN THẺ CHUYÊN ĐỀ) ---
 function showProtectedContent() {
     const el = document.getElementById('protected-content');
     if (el) {
         el.style.display = 'block';
-        el.innerHTML = `
-            <!-- WELCOME HEADER -->
-            <section class="max-w-5xl mx-auto px-4 pt-12">
-                <div class="p-6 rounded-3xl bg-gradient-to-r from-[#1e1b4b]/80 to-[#0f172a]/95 border border-indigo-500/20 shadow-2xl relative overflow-hidden flex items-center gap-4">
-                    <div class="absolute inset-0 bg-grid-pattern opacity-10 pointer-events-none"></div>
-                    
-                    <div class="w-16 h-16 rounded-2xl overflow-hidden border border-indigo-500/40 bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg relative z-10 animate-pulse">
-                        <img id="dashboard-avatar" src="${userProfile.avatar}" alt="Avatar" class="w-full h-full object-cover">
-                    </div>
-                    <div class="relative z-10">
-                        <h3 class="text-xl font-bold text-white">Xin chào, ${userProfile.name}!</h3>
-                        <p class="text-xs text-gray-400 mt-1">Chúc bạn một ngày vui vẻ và có những trải nghiệm tốt nhất</p>
-                    </div>
-                </div>
-            </section>
+        const permittedTopics = getPermittedTopics();
 
-            <!-- CAROUSEL SLIDER NỔI BẬT -->
+        const topicsSectionHTML = permittedTopics.length > 0 ? `
             <section class="noidung-noibat">
                 <div class="text-center mb-10">
                     <h2 class="text-3xl md:text-5xl font-extrabold text-white mt-4">CHUYÊN ĐỀ HỌC TẬP</h2>
@@ -2294,56 +2234,56 @@ function showProtectedContent() {
                     <button class="prev-btn"><i class="fas fa-chevron-left"></i></button>
                     <div class="slider-container">
                         <div class="noidung-noibat-row">
-                            <div class="noidung-noibat-iten">
-                                <div class="noidung-noibat-ing"><img src="/hinhanh/Trang chủ/tienganh.png" alt="Tiếng Anh"></div>
-                                <div class="noidung-noibat-text">
-                                    <h2>NGOẠI NGỮ</h2>
-                                    <button onclick="window.location.href='/tienganh/tienganh.html'">KHÁM PHÁ</button>
+                            ${permittedTopics.map(topic => `
+                                <div class="noidung-noibat-iten">
+                                    <div class="noidung-noibat-ing"><img src="${topic.img}" alt="${topic.title}"></div>
+                                    <div class="noidung-noibat-text">
+                                        <h2>${topic.title}</h2>
+                                        <button onclick="window.location.href='${topic.link}'">KHÁM PHÁ</button>
+                                    </div>
                                 </div>
-                            </div>
-                            <div class="noidung-noibat-iten">
-                                <div class="noidung-noibat-ing"><img src="/hinhanh/Trang chủ/GPSL.png" alt="Giải Phẫu"></div>
-                                <div class="noidung-noibat-text">
-                                    <h2>GIẢI PHẪU</h2>
-                                    <button onclick="window.location.href='/giai_phau/giai_phau.html'">KHÁM PHÁ</button>
-                                </div>
-                            </div>
-                            <div class="noidung-noibat-iten">
-                                <div class="noidung-noibat-ing"><img src="/hinhanh/Trang chủ/benhhoc.png" alt="Bệnh Học"></div>
-                                <div class="noidung-noibat-text">
-                                    <h2>BỆNH HỌC</h2>
-                                    <button onclick="window.location.href='/benhhoc/benhhoc.html'">KHÁM PHÁ</button>
-                                </div>
-                            </div>
-                            <div class="noidung-noibat-iten">
-                                <div class="noidung-noibat-ing"><img src="/hinhanh/Trang chủ/hoahoc.png" alt="Hóa học"></div>
-                                <div class="noidung-noibat-text">
-                                    <h2>HÓA HỌC</h2>
-                                    <button onclick="window.location.href='/hoahoc/hoahoc.html'">KHÁM PHÁ</button>
-                                </div>
-                            </div>
-                            <div class="noidung-noibat-iten">
-                                <div class="noidung-noibat-ing"><img src="/hinhanh/Trang chủ/yhoccotruyen.png" alt="Y học cổ truyền"></div>
-                                <div class="noidung-noibat-text">
-                                    <h2>Y HỌC CỔ TRUYỀN</h2>
-                                    <button onclick="window.location.href='/yhoccotruyen/yhoccotruyen.html'">KHÁM PHÁ</button>
-                                </div>
-                            </div>
-                            <div class="noidung-noibat-iten">
-                                <div class="noidung-noibat-ing"><img src="/hinhanh/Trang chủ/phcn.png" alt="Phục Hồi Chức Năng"></div>
-                                <div class="noidung-noibat-text">
-                                    <h2>PHỤC HỒI CHỨC NĂNG</h2>
-                                    <button onclick="window.location.href='/PHCN/phuc_hoi_chuc_nang.html'">KHÁM PHÁ</button>
-                                </div>
-                            </div>
+                            `).join('')}
                         </div>
                     </div>
                     <button class="next-btn"><i class="fas fa-chevron-right"></i></button>
                 </div>
                 <div class="slider-dots"></div>
             </section>
+        ` : `
+            <section class="max-w-4xl mx-auto px-4 pt-12">
+                <div class="p-8 rounded-3xl bg-white/5 border border-white/10 text-center">
+                    <i class="fas fa-lock text-2xl text-amber-400 mb-2"></i>
+                    <h3 class="text-base font-bold text-white">Chưa có thẻ chuyên đề học tập</h3>
+                    <p class="text-xs text-gray-400 mt-1">Tài khoản của bạn hiện chưa được cấp quyền truy cập các thẻ chuyên đề học tập.</p>
+                </div>
+            </section>
+        `;
 
-            <!-- DANH SÁCH BÀI VIẾT NỔI BẬT DỰA TRÊN DỮ LIỆU HTML THỰC TẾ -->
+        el.innerHTML = `
+            <!-- WELCOME HEADER -->
+            <section class="max-w-5xl mx-auto px-4 pt-12">
+                <div class="p-6 rounded-3xl bg-gradient-to-r from-[#1e1b4b]/80 to-[#0f172a]/95 border border-indigo-500/20 shadow-2xl relative overflow-hidden flex flex-wrap items-center justify-between gap-4">
+                    <div class="flex items-center gap-4 relative z-10">
+                        <div class="w-16 h-16 rounded-2xl overflow-hidden border border-indigo-500/40 bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center shadow-lg">
+                            <img id="dashboard-avatar" src="${userProfile.avatar}" alt="Avatar" class="w-full h-full object-cover">
+                        </div>
+                        <div>
+                            <h3 class="text-xl font-bold text-white">Xin chào, ${userProfile.name}!</h3>
+                            <p class="text-xs text-gray-400 mt-1">Chúc bạn một ngày vui vẻ và có những trải nghiệm tốt nhất</p>
+                        </div>
+                    </div>
+                    ${userProfile.role === 'admin' ? `
+                        <a href="/quan_ly.html" class="relative z-10 px-4 py-2.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/30 text-amber-300 text-xs font-bold transition flex items-center gap-2">
+                            <i class="fas fa-users-cog"></i> Quản Lý Phân Quyền
+                        </a>
+                    ` : ''}
+                </div>
+            </section>
+
+            <!-- CAROUSEL SLIDER CHUYÊN ĐỀ HỌC TẬP THEO QUYỀN -->
+            ${topicsSectionHTML}
+
+            <!-- DANH SÁCH BÀI VIẾT NỔI BẬT TỪ FIREBASE THEO QUYỀN -->
             <section class="py-16 px-4 md:px-8 bg-[#090d1a]">
                 <div class="max-w-4xl mx-auto">
                     <div class="text-center mb-12">
@@ -2355,9 +2295,11 @@ function showProtectedContent() {
             </section>
         `;
         
-        initSlider();
+        if (permittedTopics.length > 0) {
+            initSlider();
+        }
         updateDashboardUI();
-        loadAllArticles();
+        loadFeaturedArticlesFromFirebase();
     }
 }
 
@@ -2365,17 +2307,24 @@ function renderArticles() {
     const container = document.getElementById('articles-container');
     if (container) {
         if (articlesDb.length === 0) {
-            container.innerHTML = '<p class="text-gray-400 text-center text-sm py-8">Chưa có bài giảng nào được tải lên.</p>';
+            container.innerHTML = '<p class="text-gray-400 text-center text-sm py-8">Chưa có bài viết nổi bật nào được hiển thị cho tài khoản của bạn.</p>';
             return;
         }
         container.innerHTML = articlesDb.map(x => `
-            <div class="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-indigo-500/50 transition-all duration-300 hover:-translate-y-1 cursor-pointer" onclick="window.location.href='${x.link || '#'}';">
-                <div class="flex items-center gap-3 mb-2">
-                    <span class="text-[10px] uppercase font-bold px-2.5 py-1 bg-indigo-600/30 text-indigo-300 rounded-full border border-indigo-500/20">${x.tag}</span>
-                    <span class="text-xs text-gray-400">${x.date}</span>
+            <div class="p-6 rounded-2xl bg-white/5 border border-white/10 hover:border-indigo-500/50 transition-all duration-300 hover:-translate-y-1 cursor-pointer flex flex-col sm:flex-row gap-5 items-start" onclick="window.location.href='${x.link || '#'}';">
+                ${x.image ? `
+                    <div class="w-full sm:w-44 h-28 rounded-xl overflow-hidden border border-white/10 bg-slate-800 shrink-0">
+                        <img src="${x.image}" alt="${x.title}" onerror="this.style.display='none'" class="w-full h-full object-cover">
+                    </div>
+                ` : ''}
+                <div class="flex-1 min-w-0">
+                    <div class="flex items-center gap-3 mb-2">
+                        <span class="text-[10px] uppercase font-bold px-2.5 py-1 bg-indigo-600/30 text-indigo-300 rounded-full border border-indigo-500/20">${x.tag}</span>
+                        <span class="text-xs text-gray-400">${x.date}</span>
+                    </div>
+                    <h3 class="text-lg md:text-xl font-bold text-white mb-2">${x.title}</h3>
+                    <p class="text-gray-400 text-sm line-clamp-2">${x.desc}</p>
                 </div>
-                <h3 class="text-lg md:text-xl font-bold text-white mb-2">${x.title}</h3>
-                <p class="text-gray-400 text-sm">${x.desc}</p>
             </div>
         `).join('');
     }
@@ -2407,7 +2356,7 @@ function hideProtectedContent() {
     clearInterval(sliderInterval);
 }
 
-// --- XỬ LÝ ĐĂNG NHẬP QUA GOOGLE APPS SCRIPT ---
+// --- XỬ LÝ ĐĂNG NHẬP TRỰC TIẾP TỪ DỮ LIỆU TRANG quan_ly.html (FIREBASE REALTIME DB) ---
 function showLoginForm() {
     Swal.fire({
         title: 'ĐĂNG NHẬP HỆ THỐNG',
@@ -2452,62 +2401,91 @@ function showLoginForm() {
                 });
             }
         }
-    }).then((result) => {
+    }).then(async (result) => {
         if (result.isConfirmed) {
             const { username, password } = result.value;
 
             Swal.fire({
                 title: 'Hệ thống đang xác thực...',
-                text: 'Vui lòng chờ trong giây lát',
+                text: 'Đang kiểm tra tài khoản từ cơ sở dữ liệu quản trị',
                 allowOutsideClick: false,
                 background: '#111827',
                 color: '#fff',
-                didOpen: () => {
-                    Swal.showLoading();
-                }
+                didOpen: () => Swal.showLoading()
             });
 
-            const url = `${GOOGLE_APPS_SCRIPT_URL}?username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`;
-            
-            fetch(url)
-                .then(res => res.json())
-                .then(data => {
-                    if (data.success) {
-                        localStorage.setItem('loggedInUser', data.name);
-                        userProfile.name = data.name;
-                        localStorage.setItem('userProfile', JSON.stringify(userProfile));
+            try {
+                const res = await fetch(`${FIREBASE_RTDB_URL}/accounts.json`);
+                if (!res.ok) throw new Error("Lỗi kết nối máy chủ Firebase");
+                const accountsObj = await res.json();
 
-                        Swal.fire({
-                            icon: 'success',
-                            title: 'Đăng Nhập Thành Công!',
-                            text: `Chào mừng ${data.name} đến với website! Bạn đã đăng nhập thành công và có thể truy cập các nội dung.`,
-                            background: '#111827',
-                            color: '#fff',
-                            confirmButtonColor: 'var(--nut, #6366f1)'
-                        }).then(() => {
-                            loadComponents();
-                            checkLoginStatus();
-                            initAdvancedSearchEngine();
-                        });
-                    } else {
-                        Swal.fire({
-                            icon: 'error',
-                            title: 'Xác Thực Thất Bại!',
-                            text: data.message || 'Tài khoản hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại!',
-                            background: '#111827',
-                            color: '#fff'
-                        });
+                let matchedAccount = null;
+                let matchedId = null;
+
+                if (accountsObj) {
+                    for (const id of Object.keys(accountsObj)) {
+                        const acc = accountsObj[id];
+                        if (
+                            acc &&
+                            String(acc.username).trim().toLowerCase() === username.toLowerCase() &&
+                            String(acc.password) === String(password)
+                        ) {
+                            matchedAccount = acc;
+                            matchedId = id;
+                            break;
+                        }
                     }
-                })
-                .catch(err => {
+                }
+
+                if (matchedAccount) {
+                    const displayName = matchedAccount.displayName || matchedAccount.username;
+                    userProfile = {
+                        ...userProfile,
+                        id: matchedId,
+                        username: matchedAccount.username,
+                        name: displayName,
+                        role: matchedAccount.role || 'user',
+                        avatar: matchedAccount.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayName)}&background=4f46e5&color=fff`,
+                        permissions: matchedAccount.permissions || {
+                            allowedTopics: ALL_STUDY_TOPICS.map(t => t.key),
+                            articlesMode: "all",
+                            allowedArticles: []
+                        }
+                    };
+
+                    localStorage.setItem('loggedInUser', displayName);
+                    localStorage.setItem('userProfile', JSON.stringify(userProfile));
+
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Đăng Nhập Thành Công!',
+                        text: `Chào mừng ${displayName} đến với website! Hệ thống đã tải quyền truy cập của bạn.`,
+                        background: '#111827',
+                        color: '#fff',
+                        confirmButtonColor: 'var(--nut, #6366f1)'
+                    }).then(() => {
+                        loadComponents();
+                        checkLoginStatus();
+                        initAdvancedSearchEngine();
+                    });
+                } else {
                     Swal.fire({
                         icon: 'error',
-                        title: 'Lỗi Kết Nối!',
-                        text: 'Hệ thống không thể kết nối đến cơ sở dữ liệu xác thực. Vui lòng kiểm tra lại kết nối mạng',
+                        title: 'Xác Thực Thất Bại!',
+                        text: 'Tên đăng nhập hoặc mật khẩu không chính xác. Vui lòng kiểm tra lại!',
                         background: '#111827',
                         color: '#fff'
                     });
+                }
+            } catch (err) {
+                Swal.fire({
+                    icon: 'error',
+                    title: 'Lỗi Kết Nối!',
+                    text: 'Không thể kết nối đến cơ sở dữ liệu tài khoản. Vui lòng kiểm tra lại kết nối mạng.',
+                    background: '#111827',
+                    color: '#fff'
                 });
+            }
         }
     });
 }
@@ -2537,11 +2515,8 @@ function setupNavigationEvents() {
     if (menuBar && sideNav) {
         menuBar.onclick = (e) => {
             e.stopPropagation();
-            if (sideNav.classList.contains("active")) {
-                closeSideMenu();
-            } else {
-                openSideMenu();
-            }
+            if (sideNav.classList.contains("active")) closeSideMenu();
+            else openSideMenu();
         };
     }
     
@@ -2552,9 +2527,7 @@ function setupNavigationEvents() {
         };
     }
 
-    if (backdrop) {
-        backdrop.onclick = closeSideMenu;
-    }
+    if (backdrop) backdrop.onclick = closeSideMenu;
 
     let touchStartX = 0;
     let touchEndX = 0;
@@ -2565,9 +2538,7 @@ function setupNavigationEvents() {
 
     sideNav?.addEventListener('touchend', (e) => {
         touchEndX = e.changedTouches[0].screenX;
-        if (touchEndX - touchStartX > 60) {
-            closeSideMenu();
-        }
+        if (touchEndX - touchStartX > 60) closeSideMenu();
     }, { passive: true });
 }
 
@@ -2598,7 +2569,7 @@ function initMascotInteractions() {
         } else if (action === 'q_search') {
             showAnswer("Tìm kiếm tài liệu", "Bạn vui lòng nhấp vào biểu tượng kính lúp ở góc trên bên phải để mở công cụ tìm kiếm. Sau đó nhập từ khóa và xem kết quả.");
         } else if (action === 'q_password') {
-            showAnswer("Tôi không có tài khoản", "Bạn chưa có tài khoản đăng nhập hoặc mật khẩu không đúng. Vui lòng liên hệ trực tiếp để được cấp lại tài khoản.");
+            showAnswer("Tôi không có tài khoản", "Bạn chưa có tài khoản đăng nhập hoặc mật khẩu không đúng. Vui lòng liên hệ quản trị viên để được cấp tài khoản.");
         } else if (action === 'main_menu') {
             showMainMenu();
         }
@@ -2618,7 +2589,7 @@ function initMascotInteractions() {
                 <button onclick="handleAssistantAction('notes')" class="assistant-btn">
                     <i class="fas fa-notes-medical text-[10px] text-teal-400"></i> Mở Sổ tay Ghi chú
                 </button>
-                <button onclick="window.location.href='tracuuhuyet.html'" class="assistant-btn">
+                <button onclick="window.location.href='/yhoccotruyen/tra_cuu_huyet.html'" class="assistant-btn">
                     <i class="fas fa-hand-sparkles text-[10px] text-red-500"></i>
                     Mở Hệ thống tra cứu huyệt
                 </button>
@@ -2730,97 +2701,42 @@ async function initAdvancedSearchEngine() {
             category: 'Hệ thống'
         },
         {
-            title: normalizeText('Cơ sở dữ liệu'),
-            description: 'Hệ thống cơ sở dữ liệu lưu trữ các câu hỏi và tài liệu.',
-            url: '/dulieu.html',
-            icon: 'fa-database',
-            category: 'Hệ thống'
-        },
-        {
             title: normalizeText('Hệ thống tính lãi suất'),
             description: 'Công cụ tính lãi suất.',
             url: '/hethong_laisuat.html',
-            icon: 'fa-pen-to-square',
-            category: 'Hệ thống'
-        },
-        {
-            title: normalizeText('Hệ thống tạo câu hỏi'),
-            description: 'Công cụ hỗ trợ thêm tài liệu và đề ôn tập lâm sàng.',
-            url: '/formnhapcauhoi.html',
-            icon: 'fa-pen-to-square',
+            icon: 'fa-hand-holding-usd',
             category: 'Hệ thống'
         }
     ];
 
-    const loadFirebaseDatabaseSync = () => {
-        const firebaseConfig = {
-            apiKey: "AIzaSyDyXmxsZAg6JxgcsujSIwMfbZTHscfJSCg",
-            authDomain: "dulieuweb-6541e.firebaseapp.com",
-            projectId: "dulieuweb-6541e",
-            storageBucket: "dulieuweb-6541e.firebasestorage.app",
-            messagingSenderId: "215480268517",
-            appId: "1:215480268517:web:16600eafd6839fee5dc60c"
-        };
+    // Đồng bộ các bài viết nổi bật được phép xem vào chỉ mục tìm kiếm
+    const syncPermittedArticlesToSearch = async () => {
+        try {
+            const res = await fetch(`${FIREBASE_RTDB_URL}/featured_articles.json`);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data) return;
 
-        const appId = typeof __app_id !== 'undefined' ? __app_id : 'v2-database-school';
+            const perms = userProfile.permissions || {};
+            const articlesMode = userProfile.role === 'admin' ? 'all' : (perms.articlesMode || 'all');
+            if (articlesMode === 'none') return;
 
-        import("https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js")
-            .then(({ initializeApp }) => {
-                const app = initializeApp(firebaseConfig);
-                return Promise.all([
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js"),
-                    import("https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js")
-                ]);
-            })
-            .then(([{ getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken }, { getFirestore, collection, onSnapshot }]) => {
-                const auth = getAuth();
-                const db = getFirestore();
-
-                const authUser = async () => {
-                    try {
-                        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                            await signInWithCustomToken(auth, __initial_auth_token);
-                        } else {
-                            await signInAnonymously(auth);
-                        }
-                    } catch (e) {
-                        console.warn("Lỗi kết nối Firebase Auth khi thiết lập tìm kiếm");
-                    }
-                };
-
-                onAuthStateChanged(auth, (user) => {
-                    if (user) {
-                        const linksRef = collection(db, 'artifacts', appId, 'public', 'data', 'links');
-                        onSnapshot(linksRef, (snap) => {
-                            searchableContent = searchableContent.filter(item => item.source !== 'firebase_links');
-
-                            const firebaseLinks = snap.docs.map(doc => {
-                                const data = doc.data();
-                                return {
-                                    title: normalizeText(data.title || 'Tài liệu lý thuyết'),
-                                    description: `Chủ đề: ${data.topic || 'Y học'}`,
-                                    keywords: `${data.title} ${data.subject} ${data.topic} tai lieu ly thuyet`.toLowerCase(),
-                                    url: data.url || '#',
-                                    icon: 'fa-book-open',
-                                    category: data.subject || 'Tài Liệu',
-                                    source: 'firebase_links'
-                                };
-                            });
-
-                            searchableContent = [...searchableContent, ...firebaseLinks];
-                        }, (err) => console.error("Firebase Search Links sync error:", err));
-                    }
+            const allowedIds = Array.isArray(perms.allowedArticles) ? perms.allowedArticles : [];
+            Object.keys(data).forEach(id => {
+                if (articlesMode === 'specific' && !allowedIds.includes(id)) return;
+                const art = data[id];
+                searchableContent.push({
+                    title: normalizeText(art.title || 'Bài viết nổi bật'),
+                    description: art.note || 'Bài viết nổi bật trên hệ thống',
+                    keywords: `${art.title} ${art.tag} ${art.note}`.toLowerCase(),
+                    url: art.link || '#',
+                    icon: 'fa-newspaper',
+                    category: art.tag || 'Bài Viết'
                 });
-
-                authUser();
-            })
-            .catch(err => {
-                console.warn("Không thể thiết lập tìm kiếm nâng cao qua Firebase:", err);
             });
-    };
-
-    const buildFullSearchIndex = async () => {
-        loadFirebaseDatabaseSync();
+        } catch (e) {
+            console.warn("Lỗi đồng bộ tìm kiếm bài viết:", e);
+        }
     };
 
     const performSearch = (query) => {
@@ -2859,15 +2775,13 @@ async function initAdvancedSearchEngine() {
             const div = document.createElement('div');
             div.className = 'suggestion-item_search flex items-center gap-4 p-3.5 hover:bg-slate-800/60 rounded-2xl border border-transparent hover:border-indigo-500/20 transition-all duration-300 cursor-pointer';
 
-            const categoryBadgeColor = item.icon === 'fa-book-open' ? 'bg-indigo-500/10 text-indigo-400 border-indigo-500/20' : 'bg-emerald-500/10 text-emerald-400 border-emerald-500/20';
-
             div.innerHTML = `
                 <div class="icon w-10 h-10 rounded-xl bg-slate-800 flex items-center justify-center text-slate-300 border border-white/5 shadow-inner">
                     <i class="fas ${item.icon}"></i>
                 </div>
                 <div class="flex-1 min-w-0">
                     <div class="flex items-center gap-2 mb-1">
-                        <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded border ${categoryBadgeColor}">
+                        <span class="text-[9px] font-extrabold uppercase px-2 py-0.5 rounded border bg-indigo-500/10 text-indigo-400 border-indigo-500/20">
                             ${item.category}
                         </span>
                     </div>
@@ -2905,7 +2819,7 @@ async function initAdvancedSearchEngine() {
         performSearch(searchInput.value.trim());
     });
 
-    await buildFullSearchIndex();
+    await syncPermittedArticlesToSearch();
 }
 
 // --- LIFECYCLE INITIALIZER ---
@@ -2955,7 +2869,6 @@ document.addEventListener("DOMContentLoaded", async function () {
     }
 
     initMascotInteractions();
-    checkLoginStatus();
-    
+    await checkLoginStatus();
     await initAdvancedSearchEngine();
 });

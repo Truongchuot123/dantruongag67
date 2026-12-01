@@ -1,177 +1,402 @@
-<!DOCTYPE html>
 <html lang="vi">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Quản Lý Tài Khoản Firebase - Phân Quyền</title>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>CSDL</title>
+     <meta name="description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
+    <meta property="og:description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
+    <meta property="og:image" content="/hinhanh/logo_web.png">
+    <meta property="og:url" content="https://dantruongag.id.vn">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="/hinhanh/logo_web.png" type="">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/banner_trang_con.css">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   <style>
-    :root {
-      --primary-color: #007bff;
-      --danger-color: #dc3545;
-      --warning-color: #ffc107;
-      --bg-color: #f4f6f9;
-      --card-bg: #ffffff;
-    }
-
     body {
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
-      background-color: var(--bg-color);
-      margin: 0;
-      padding: 20px;
-      color: #333;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: #0b0f19;
+      color: #f1f5f9;
     }
-
-    .container {
-      max-width: 950px;
-      margin: 0 auto;
+    .glass-card {
+      background: rgba(17, 24, 39, 0.75);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(255, 255, 255, 0.08);
     }
-
-    h2 {
-      text-align: center;
-      color: #2c3e50;
-      margin-bottom: 24px;
+    .custom-scrollbar::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
     }
-
-    .card {
-      background: var(--card-bg);
-      padding: 20px 24px;
-      border-radius: 8px;
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-      margin-bottom: 24px;
+    .custom-scrollbar::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.5);
     }
-
-    .form-group {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
-      gap: 12px;
-      margin-bottom: 16px;
+    .custom-scrollbar::-webkit-scrollbar-thumb {
+      background: rgba(99, 102, 241, 0.4);
+      border-radius: 999px;
     }
-
-    input, select {
-      padding: 10px 12px;
-      border: 1px solid #ccc;
-      border-radius: 6px;
-      font-size: 14px;
-      outline: none;
-      transition: border-color 0.2s;
-      background-color: #fff;
-    }
-
-    input:focus, select:focus {
-      border-color: var(--primary-color);
-    }
-
-    .btn-group {
-      display: flex;
-      gap: 10px;
-    }
-
-    button {
-      padding: 10px 18px;
-      border: none;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-      transition: opacity 0.2s;
-    }
-
-    button:hover {
-      opacity: 0.9;
-    }
-
-    .btn-submit { background: var(--primary-color); color: #fff; }
-    .btn-cancel { background: #6c757d; color: #fff; display: none; }
-    .btn-edit { background: var(--warning-color); color: #212529; padding: 6px 12px; font-size: 12px; }
-    .btn-delete { background: var(--danger-color); color: #fff; padding: 6px 12px; font-size: 12px; }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      margin-top: 10px;
-    }
-
-    th, td {
-      padding: 12px;
-      text-align: left;
-      border-bottom: 1px solid #e9ecef;
-    }
-
-    th {
-      background-color: #e9ecef;
-      font-weight: 600;
-    }
-
-    .actions {
-      display: flex;
-      gap: 6px;
-    }
-
-    /* Badge phân quyền */
-    .badge {
-      padding: 4px 8px;
-      border-radius: 4px;
-      font-size: 12px;
-      font-weight: bold;
-      text-transform: uppercase;
-    }
-    .badge-admin { background-color: #d4edda; color: #155724; border: 1px solid #c3e6cb; }
-    .badge-vip { background-color: #fff3cd; color: #856404; border: 1px solid #ffeeba; }
-    .badge-user { background-color: #e2e3e5; color: #383d41; border: 1px solid #d6d8db; }
   </style>
 </head>
-<body>
+<body class="min-h-screen bg-[radial-gradient(ellipse_at_top_right,_var(--tw-gradient-stops))] from-indigo-950/40 via-[#0b0f19] to-[#080b12] pb-16">
 
-  <div class="container">
-    <h2>Quản Lý Tài Khoản & Phân Quyền Firebase</h2>
+  <!-- Toast Thông Báo Nổi -->
+  <div id="toast-container" class="fixed top-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
 
-    <!-- Form Thêm / Cập Nhật -->
-    <div class="card">
-      <h3 id="form-title" style="margin-top:0">Thêm Tài Khoản Mới</h3>
-      <form id="account-form">
-        <input type="hidden" id="account-id">
-        <div class="form-group">
-          <input type="text" id="username" placeholder="Tên đăng nhập" required>
-          <input type="text" id="password" placeholder="Mật khẩu" required>
-          <input type="text" id="displayName" placeholder="Tên hiển thị" required>
-          
-          <!-- Trường chọn vai trò/quyền -->
-          <select id="role" required>
-            <option value="user">Người dùng (User)</option>
-            <option value="vip">Thành viên VIP</option>
-            <option value="admin">Quản trị viên (Admin)</option>
-          </select>
-        </div>
-        <div class="btn-group">
-          <button type="submit" id="btn-save" class="btn-submit">Lưu dữ liệu</button>
-          <button type="button" id="btn-cancel" class="btn-cancel">Hủy chỉnh sửa</button>
-        </div>
-      </form>
-    </div>
-
-    <!-- Bảng Hiển Thị Dữ Liệu -->
-    <div class="card">
-      <h3 style="margin-top:0">Danh Sách Tài Khoản</h3>
-      <table>
-        <thead>
-          <tr>
-            <th>STT</th>
-            <th>Tên đăng nhập</th>
-            <th>Mật khẩu</th>
-            <th>Tên hiển thị</th>
-            <th>Quyền truy cập</th>
-            <th>Thao tác</th>
-          </tr>
-        </thead>
-        <tbody id="account-list">
-          <tr>
-            <td colspan="6" style="text-align:center; color:#888;">Đang kết nối cơ sở dữ liệu...</td>
-          </tr>
-        </tbody>
-      </table>
+  <!-- Modal Xác Nhận Xóa -->
+  <div id="confirm-modal" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-3xl max-w-sm w-full p-6 text-center shadow-2xl border border-white/15 transform transition-all">
+      <div class="w-14 h-14 rounded-2xl bg-red-500/20 text-red-400 flex items-center justify-center text-2xl mx-auto mb-4">
+        <i class="fas fa-trash-alt"></i>
+      </div>
+      <h3 class="text-lg font-extrabold text-white mb-2">Xác nhận xóa dữ liệu?</h3>
+      <p id="confirm-message" class="text-xs text-slate-400 mb-6 leading-relaxed">Hành động này sẽ xóa vĩnh viễn dữ liệu khỏi Firebase và không thể khôi phục.</p>
+      <div class="flex gap-3">
+        <button id="confirm-cancel" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">Hủy bỏ</button>
+        <button id="confirm-ok" class="flex-1 py-2.5 rounded-xl bg-red-600 hover:bg-red-500 text-white font-bold text-xs shadow-lg shadow-red-600/25 transition">Xóa ngay</button>
+      </div>
     </div>
   </div>
 
-  <!-- Firebase SDK Modules -->
+  <!-- Header -->
+  <header class="border-b border-white/10 bg-[#0b0f19]/80 backdrop-blur-xl sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-4">
+      <div class="flex items-center gap-3.5">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-600 to-violet-600 flex items-center justify-center text-white text-xl shadow-lg shadow-indigo-500/30">
+          <i class="fas fa-shield-alt"></i>
+        </div>
+        <div>
+          <h1 class="text-lg sm:text-xl font-extrabold text-white tracking-tight">Trung Tâm Quản Trị Firebase</h1>
+          <p class="text-xs text-slate-400">Phân quyền tài khoản, thẻ chuyên đề & Bài viết nổi bật</p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-3">
+        <span id="connection-status" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span> Kết nối Realtime
+        </span>
+        <a href="/index.html" class="px-4 py-2 rounded-xl bg-white/5 hover:bg-white/10 border border-white/10 text-xs font-bold text-slate-200 transition flex items-center gap-2">
+          <i class="fas fa-home text-indigo-400"></i> Về Trang Chủ
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-8 space-y-8">
+    
+    <!-- Thanh Chuyển Tab Quản Lý -->
+    <div class="flex flex-wrap items-center justify-between gap-4 bg-slate-900/60 p-2 rounded-2xl border border-white/10">
+      <div class="flex flex-wrap gap-2">
+        <button onclick="switchAdminTab('accounts')" id="tab-btn-accounts" class="px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow-lg shadow-indigo-500/25">
+          <i class="fas fa-users-cog"></i> Quản Lý Tài Khoản & Phân Quyền
+          <span id="count-accounts" class="ml-1 px-2 py-0.5 rounded-full bg-black/30 text-[10px]">0</span>
+        </button>
+        <button onclick="switchAdminTab('articles')" id="tab-btn-articles" class="px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-white/5">
+          <i class="fas fa-newspaper"></i> Bài Viết Nổi Bật
+          <span id="count-articles" class="ml-1 px-2 py-0.5 rounded-full bg-white/10 text-[10px]">0</span>
+        </button>
+      </div>
+      <div class="text-xs text-slate-400 px-3 hidden md:block">
+        <i class="fas fa-database text-indigo-400 mr-1.5"></i>Database: <code class="text-indigo-300">dulieuweb-6541e</code>
+      </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- PHÂN HỆ 1: QUẢN LÝ TÀI KHOẢN, AVATAR & PHÂN QUYỀN XEM                 -->
+    <!-- ===================================================================== -->
+    <section id="section-accounts" class="space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Form Nhập Liệu Tài Khoản & Phân Quyền -->
+        <div class="lg:col-span-5">
+          <div class="glass-card rounded-3xl p-6 shadow-xl">
+            <div class="flex items-center justify-between mb-5 pb-3 border-b border-white/10">
+              <h2 id="account-form-title" class="text-base font-extrabold text-white flex items-center gap-2">
+                <i class="fas fa-user-plus text-indigo-400"></i> Thêm Tài Khoản & Phân Quyền
+              </h2>
+            </div>
+
+            <form id="account-form" class="space-y-4">
+              <input type="hidden" id="account-id">
+
+              <!-- Xem trước & Tải Avatar -->
+              <div class="flex items-center gap-4 p-3.5 rounded-2xl bg-slate-900/70 border border-white/10">
+                <div class="w-16 h-16 rounded-2xl overflow-hidden border-2 border-indigo-500/40 bg-slate-800 shrink-0 shadow-inner">
+                  <img id="avatar-preview" src="https://placehold.co/150x150/4f46e5/ffffff?text=AVT" alt="Avatar Preview" class="w-full h-full object-cover">
+                </div>
+                <div class="flex-1 min-w-0 space-y-2">
+                  <label class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Ảnh Đại Diện (Avatar)</label>
+                  <div class="flex flex-wrap gap-2">
+                    <label class="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 text-indigo-300 text-[11px] font-bold cursor-pointer transition inline-flex items-center gap-1.5">
+                      <i class="fas fa-upload"></i> Tải ảnh lên
+                      <input type="file" id="avatar-file" accept="image/*" class="hidden">
+                    </label>
+                    <button type="button" id="btn-random-avatar" class="px-2.5 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-slate-300 text-[11px] font-semibold transition" title="Tạo Avatar ngẫu nhiên">
+                      <i class="fas fa-dice"></i>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Đường dẫn URL Avatar (Tùy chọn)</label>
+                <input type="text" id="avatarUrl" placeholder="https://example.com/avatar.jpg" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:border-indigo-500 outline-none transition">
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">Tên đăng nhập <span class="text-red-400">*</span></label>
+                  <input type="text" id="username" placeholder="VD: dantruong" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:border-indigo-500 outline-none transition">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">Mật khẩu <span class="text-red-400">*</span></label>
+                  <input type="text" id="password" placeholder="Nhập mật khẩu" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:border-indigo-500 outline-none transition">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">Tên hiển thị <span class="text-red-400">*</span></label>
+                  <input type="text" id="displayName" placeholder="VD: Nguyễn Mai Đan Trường" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:border-indigo-500 outline-none transition">
+                </div>
+                <div>
+                  <label class="block text-[11px] font-bold text-slate-400 mb-1">Vai trò hệ thống</label>
+                  <select id="role" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white focus:border-indigo-500 outline-none transition">
+                    <option value="user">Người dùng (User)</option>
+                    <option value="vip">Thành viên VIP</option>
+                    <option value="admin">Quản trị viên (Admin - Toàn quyền)</option>
+                  </select>
+                </div>
+              </div>
+
+              <!-- PHÂN QUYỀN 1: THẺ CHUYÊN ĐỀ HỌC TẬP -->
+              <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-indigo-500/20 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="text-[11px] font-extrabold text-indigo-300 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fas fa-layer-group"></i> Quyền Xem Thẻ Chuyên Đề Học Tập
+                  </label>
+                  <button type="button" onclick="toggleAllTopicsCheckbox()" class="text-[10px] font-bold text-indigo-400 hover:underline">Chọn / Bỏ tất cả</button>
+                </div>
+                <div id="topics-permission-list" class="grid grid-cols-2 gap-2 text-xs">
+                  <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-800/70 border border-white/5 cursor-pointer hover:border-indigo-500/40 transition">
+                    <input type="checkbox" name="perm-topic" value="NGOẠI NGỮ" class="accent-indigo-500 rounded" checked>
+                    <span class="text-slate-200 font-medium">🌐 Ngoại Ngữ</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-800/70 border border-white/5 cursor-pointer hover:border-indigo-500/40 transition">
+                    <input type="checkbox" name="perm-topic" value="GIẢI PHẪU" class="accent-indigo-500 rounded" checked>
+                    <span class="text-slate-200 font-medium">🧬 Giải Phẫu</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-800/70 border border-white/5 cursor-pointer hover:border-indigo-500/40 transition">
+                    <input type="checkbox" name="perm-topic" value="BỆNH HỌC" class="accent-indigo-500 rounded" checked>
+                    <span class="text-slate-200 font-medium">🩺 Bệnh Học</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-800/70 border border-white/5 cursor-pointer hover:border-indigo-500/40 transition">
+                    <input type="checkbox" name="perm-topic" value="HÓA HỌC" class="accent-indigo-500 rounded" checked>
+                    <span class="text-slate-200 font-medium">🧪 Hóa Học</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-800/70 border border-white/5 cursor-pointer hover:border-indigo-500/40 transition">
+                    <input type="checkbox" name="perm-topic" value="Y HỌC CỔ TRUYỀN" class="accent-indigo-500 rounded" checked>
+                    <span class="text-slate-200 font-medium">🌿 YHCT</span>
+                  </label>
+                  <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-800/70 border border-white/5 cursor-pointer hover:border-indigo-500/40 transition">
+                    <input type="checkbox" name="perm-topic" value="PHỤC HỒI CHỨC NĂNG" class="accent-indigo-500 rounded" checked>
+                    <span class="text-slate-200 font-medium">♿ PHCN</span>
+                  </label>
+                </div>
+              </div>
+
+              <!-- PHÂN QUYỀN 2: BÀI VIẾT NỔI BẬT -->
+              <div class="p-3.5 rounded-2xl bg-slate-900/80 border border-emerald-500/20 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <label class="text-[11px] font-extrabold text-emerald-300 uppercase tracking-wider flex items-center gap-1.5">
+                    <i class="fas fa-newspaper"></i> Quyền Xem Bài Viết Nổi Bật
+                  </label>
+                  <select id="articles-access-mode" onchange="toggleSpecificArticlesBox()" class="px-2.5 py-1 rounded-lg bg-slate-800 border border-white/10 text-[11px] font-bold text-emerald-300 outline-none">
+                    <option value="all">Xem tất cả bài viết</option>
+                    <option value="specific">Chỉ định bài viết cụ thể</option>
+                    <option value="none">Ẩn toàn bộ bài viết</option>
+                  </select>
+                </div>
+
+                <div id="specific-articles-wrapper" class="hidden space-y-2 pt-1">
+                  <div class="flex justify-between items-center text-[10px] text-slate-400">
+                    <span>Chọn các bài viết nổi bật tài khoản này được phép xem:</span>
+                    <button type="button" onclick="toggleAllArticlesCheckbox()" class="text-emerald-400 font-bold hover:underline">Chọn / Bỏ tất cả</button>
+                  </div>
+                  <div id="articles-permission-list" class="max-h-40 overflow-y-auto custom-scrollbar space-y-1.5 pr-1">
+                    <p class="text-[11px] text-slate-500 italic">Đang tải danh sách bài viết...</p>
+                  </div>
+                </div>
+              </div>
+
+              <div class="flex gap-2.5 pt-2">
+                <button type="submit" id="btn-save-account" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-indigo-600 to-violet-600 hover:from-indigo-500 hover:to-violet-500 text-white font-bold text-xs shadow-lg shadow-indigo-500/25 transition flex items-center justify-center gap-2">
+                  <i class="fas fa-save"></i> <span>Lưu Tài Khoản & Quyền</span>
+                </button>
+                <button type="button" id="btn-cancel-account" class="hidden px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                  Hủy
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bảng Danh Sách Tài Khoản -->
+        <div class="lg:col-span-7">
+          <div class="glass-card rounded-3xl p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                <i class="fas fa-list-ul text-indigo-400"></i> Danh Sách Tài Khoản & Quyền Truy Cập
+              </h3>
+              <div class="relative w-full sm:w-64">
+                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="search-account-input" placeholder="Tìm tài khoản, tên hiển thị..." class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:border-indigo-500 outline-none">
+              </div>
+            </div>
+
+            <div class="overflow-x-auto custom-scrollbar rounded-2xl border border-white/10">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-900/90 text-[11px] uppercase tracking-wider text-slate-400 border-b border-white/10">
+                    <th class="py-3.5 px-4 font-bold">Thành viên</th>
+                    <th class="py-3.5 px-4 font-bold">Tài khoản</th>
+                    <th class="py-3.5 px-4 font-bold">Vai trò</th>
+                    <th class="py-3.5 px-4 font-bold">Phân quyền nội dung</th>
+                    <th class="py-3.5 px-4 font-bold text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="account-list" class="divide-y divide-white/5 text-xs">
+                  <tr>
+                    <td colspan="5" class="py-10 text-center text-slate-400">
+                      <i class="fas fa-circle-notch fa-spin text-indigo-400 mr-2"></i>Đang tải dữ liệu tài khoản...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- PHÂN HỆ 2: QUẢN LÝ BÀI VIẾT NỔI BẬT                                   -->
+    <!-- ===================================================================== -->
+    <section id="section-articles" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- Form Nhập Liệu Bài Viết Nổi Bật -->
+        <div class="lg:col-span-4">
+          <div class="glass-card rounded-3xl p-6 shadow-xl sticky top-24">
+            <div class="flex items-center justify-between mb-5 pb-3 border-b border-white/10">
+              <h2 id="article-form-title" class="text-base font-extrabold text-white flex items-center gap-2">
+                <i class="fas fa-plus-circle text-emerald-400"></i> Thêm Bài Viết Nổi Bật
+              </h2>
+            </div>
+
+            <form id="article-form" class="space-y-4">
+              <input type="hidden" id="article-id">
+
+              <!-- Hình ảnh bài viết -->
+              <div>
+                <div class="flex items-center justify-between mb-1.5">
+                  <label class="text-[11px] font-bold text-slate-400">Hình ảnh bài viết</label>
+                  <label class="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 text-[10px] font-bold cursor-pointer transition">
+                    <i class="fas fa-image mr-1"></i> Chọn ảnh từ máy
+                    <input type="file" id="article-image-file" accept="image/*" class="hidden">
+                  </label>
+                </div>
+                <input type="text" id="article-image" placeholder="Dán URL hình ảnh (VD: /hinhanh/bai1.png hoặc https://...)" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:border-emerald-500 outline-none transition">
+                
+                <div id="article-image-preview-wrap" class="mt-2.5 rounded-2xl overflow-hidden border border-white/10 bg-slate-900/80 h-36 flex items-center justify-center relative">
+                  <img id="article-image-preview" src="https://placehold.co/600x340/1e293b/64748b?text=Xem+Truoc+Hinh+Anh" alt="Preview" class="w-full h-full object-cover">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Tên bài viết <span class="text-red-400">*</span></label>
+                <input type="text" id="article-title" placeholder="VD: Hướng dẫn Đo Huyết Áp Lâm Sàng" required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:border-emerald-500 outline-none transition">
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Chuyên mục / Nhãn</label>
+                <select id="article-tag" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white focus:border-emerald-500 outline-none transition">
+                  <option value="Bệnh Học">🩺 Bệnh Học</option>
+                  <option value="Giải Phẫu">🧬 Giải Phẫu</option>
+                  <option value="Ngoại Ngữ">🌐 Ngoại Ngữ</option>
+                  <option value="Y Học Cổ Truyền">🌿 Y Học Cổ Truyền</option>
+                  <option value="Phục Hồi Chức Năng">♿ Phục Hồi Chức Năng</option>
+                  <option value="Tài Liệu">📚 Tài Liệu Tổng Hợp</option>
+                  <option value="Tài Liệu">💻 CSDL</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Ghi chú / Mô tả ngắn <span class="text-red-400">*</span></label>
+                <textarea id="article-note" rows="3" placeholder="Nhập ghi chú tóm tắt nội dung bài viết..." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:border-emerald-500 outline-none transition resize-none"></textarea>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-bold text-slate-400 mb-1">Đường dẫn bài viết (URL / Path) <span class="text-red-400">*</span></label>
+                <input type="text" id="article-link" placeholder="VD: /đo_huyet_ap.html hoặc https://..." required class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-emerald-300 font-mono placeholder-slate-500 focus:border-emerald-500 outline-none transition">
+              </div>
+
+              <div class="flex gap-2.5 pt-2">
+                <button type="submit" id="btn-save-article" class="flex-1 py-3 rounded-xl bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-bold text-xs shadow-lg shadow-emerald-500/25 transition flex items-center justify-center gap-2">
+                  <i class="fas fa-paper-plane"></i> <span>Đăng Bài Viết</span>
+                </button>
+                <button type="button" id="btn-cancel-article" class="hidden px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition">
+                  Hủy
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+
+        <!-- Bảng Dữ Liệu Bài Viết Nổi Bật -->
+        <div class="lg:col-span-8">
+          <div class="glass-card rounded-3xl p-6 shadow-xl">
+            <div class="flex flex-wrap items-center justify-between gap-4 mb-5">
+              <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                <i class="fas fa-star text-amber-400"></i> Danh Sách Bài Viết Nổi Bật
+              </h3>
+              <div class="relative w-full sm:w-64">
+                <i class="fas fa-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
+                <input type="text" id="search-article-input" placeholder="Tìm tên bài viết, ghi chú..." class="w-full pl-9 pr-3.5 py-2 rounded-xl bg-slate-900/90 border border-white/10 text-xs text-white placeholder-slate-500 focus:border-emerald-500 outline-none">
+              </div>
+            </div>
+
+            <div class="overflow-x-auto custom-scrollbar rounded-2xl border border-white/10">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-900/90 text-[11px] uppercase tracking-wider text-slate-400 border-b border-white/10">
+                    <th class="py-3.5 px-4 font-bold">STT</th>
+                    <th class="py-3.5 px-4 font-bold">Hình ảnh</th>
+                    <th class="py-3.5 px-4 font-bold">Tên bài viết</th>
+                    <th class="py-3.5 px-4 font-bold">Ghi chú</th>
+                    <th class="py-3.5 px-4 font-bold">Đường dẫn</th>
+                    <th class="py-3.5 px-4 font-bold text-right">Thao tác</th>
+                  </tr>
+                </thead>
+                <tbody id="article-list" class="divide-y divide-white/5 text-xs">
+                  <tr>
+                    <td colspan="6" class="py-10 text-center text-slate-400">
+                      <i class="fas fa-circle-notch fa-spin text-emerald-400 mr-2"></i>Đang tải danh sách bài viết...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Firebase SDK & Logic -->
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { 
@@ -194,131 +419,589 @@
       appId: "1:215480268517:web:16600eafd6839fee5dc60c"
     };
 
-    // 2. Khởi tạo Firebase
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
     const accountsRef = ref(db, 'accounts');
+    const articlesRef = ref(db, 'featured_articles');
 
-    // 3. DOM Elements
-    const form = document.getElementById('account-form');
+    const ALL_TOPICS = [
+      "NGOẠI NGỮ",
+      "GIẢI PHẪU",
+      "BỆNH HỌC",
+      "HÓA HỌC",
+      "Y HỌC CỔ TRUYỀN",
+      "PHỤC HỒI CHỨC NĂNG"
+
+    ];
+
+    let allAccountsData = {};
+    let allArticlesData = {};
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const toast = document.createElement('div');
+      const colors = type === 'success' 
+        ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200' 
+        : 'bg-red-950/90 border-red-500/40 text-red-200';
+      const icon = type === 'success' ? 'fa-check-circle text-emerald-400' : 'fa-exclamation-circle text-red-400';
+
+      toast.className = `pointer-events-auto flex items-center gap-3 px-4 py-3 rounded-2xl border backdrop-blur-xl shadow-2xl text-xs font-bold transform translate-x-full transition-all duration-300 ${colors}`;
+      toast.innerHTML = `<i class="fas ${icon} text-base"></i><span>${message}</span>`;
+      container.appendChild(toast);
+
+      requestAnimationFrame(() => toast.classList.remove('translate-x-full'));
+      setTimeout(() => {
+        toast.classList.add('translate-x-full', 'opacity-0');
+        setTimeout(() => toast.remove(), 300);
+      }, 3000);
+    }
+
+    function customConfirm(message) {
+      return new Promise((resolve) => {
+        const modal = document.getElementById('confirm-modal');
+        const msgEl = document.getElementById('confirm-message');
+        const btnOk = document.getElementById('confirm-ok');
+        const btnCancel = document.getElementById('confirm-cancel');
+
+        msgEl.textContent = message;
+        modal.classList.remove('hidden');
+
+        const cleanup = (result) => {
+          modal.classList.add('hidden');
+          btnOk.onclick = null;
+          btnCancel.onclick = null;
+          resolve(result);
+        };
+
+        btnOk.onclick = () => cleanup(true);
+        btnCancel.onclick = () => cleanup(false);
+      });
+    }
+
+    function compressImageToBase64(file, maxWidth = 400) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          const img = new Image();
+          img.onload = () => {
+            const canvas = document.createElement('canvas');
+            let w = img.width;
+            let h = img.height;
+            if (w > maxWidth) {
+              h = Math.round((h * maxWidth) / w);
+              w = maxWidth;
+            }
+            canvas.width = w;
+            canvas.height = h;
+            const ctx = canvas.getContext('2d');
+            ctx.drawImage(img, 0, 0, w, h);
+            resolve(canvas.toDataURL('image/jpeg', 0.8));
+          };
+          img.onerror = reject;
+          img.src = e.target.result;
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    window.switchAdminTab = function(tabName) {
+      const secAcc = document.getElementById('section-accounts');
+      const secArt = document.getElementById('section-articles');
+      const btnAcc = document.getElementById('tab-btn-accounts');
+      const btnArt = document.getElementById('tab-btn-articles');
+
+      if (tabName === 'accounts') {
+        secAcc.classList.remove('hidden');
+        secArt.classList.add('hidden');
+        btnAcc.className = "px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-indigo-600 text-white shadow-lg shadow-indigo-500/25";
+        btnArt.className = "px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-white/5";
+      } else {
+        secAcc.classList.add('hidden');
+        secArt.classList.remove('hidden');
+        btnArt.className = "px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 bg-emerald-600 text-white shadow-lg shadow-emerald-500/25";
+        btnAcc.className = "px-5 py-2.5 rounded-xl text-xs font-bold transition flex items-center gap-2 text-slate-400 hover:text-white hover:bg-white/5";
+      }
+    };
+
+    function escapeHtml(str) {
+      return str ? String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") : '';
+    }
+
+    // =========================================================================
+    // CÁC HÀM XỬ LÝ CHECKBOX PHÂN QUYỀN TRÊN FORM TÀI KHOẢN
+    // =========================================================================
+    window.toggleAllTopicsCheckbox = function() {
+      const boxes = document.querySelectorAll('input[name="perm-topic"]');
+      const allChecked = Array.from(boxes).every(cb => cb.checked);
+      boxes.forEach(cb => cb.checked = !allChecked);
+    };
+
+    window.toggleSpecificArticlesBox = function() {
+      const mode = document.getElementById('articles-access-mode').value;
+      const wrapper = document.getElementById('specific-articles-wrapper');
+      if (mode === 'specific') {
+        wrapper.classList.remove('hidden');
+      } else {
+        wrapper.classList.add('hidden');
+      }
+    };
+
+    window.toggleAllArticlesCheckbox = function() {
+      const boxes = document.querySelectorAll('input[name="perm-article"]');
+      const allChecked = Array.from(boxes).every(cb => cb.checked);
+      boxes.forEach(cb => cb.checked = !allChecked);
+    };
+
+    function renderArticlesPermissionCheckboxes(selectedIds = []) {
+      const container = document.getElementById('articles-permission-list');
+      const keys = Object.keys(allArticlesData);
+      if (keys.length === 0) {
+        container.innerHTML = `<p class="text-[11px] text-slate-500 italic">Chưa có bài viết nổi bật nào trong cơ sở dữ liệu.</p>`;
+        return;
+      }
+
+      container.innerHTML = keys.map(id => {
+        const art = allArticlesData[id];
+        const isChecked = selectedIds.includes(id) ? 'checked' : '';
+        return `
+          <label class="flex items-center gap-2 p-2 rounded-xl bg-slate-800/80 border border-white/5 cursor-pointer hover:border-emerald-500/40 transition">
+            <input type="checkbox" name="perm-article" value="${id}" class="accent-emerald-500 rounded shrink-0" ${isChecked}>
+            <div class="min-w-0 flex-1">
+              <div class="text-slate-200 font-semibold truncate">${escapeHtml(art.title)}</div>
+              <div class="text-[10px] text-emerald-400">${escapeHtml(art.tag || 'Bài viết')}</div>
+            </div>
+          </label>
+        `;
+      }).join('');
+    }
+
+    // =========================================================================
+    // LOGIC PHÂN HỆ 1: TÀI KHOẢN, AVATAR & PHÂN QUYỀN
+    // =========================================================================
+    const accountForm = document.getElementById('account-form');
     const accountIdInput = document.getElementById('account-id');
     const usernameInput = document.getElementById('username');
     const passwordInput = document.getElementById('password');
     const displayNameInput = document.getElementById('displayName');
     const roleSelect = document.getElementById('role');
+    const avatarUrlInput = document.getElementById('avatarUrl');
+    const avatarFileInput = document.getElementById('avatar-file');
+    const avatarPreview = document.getElementById('avatar-preview');
     const accountList = document.getElementById('account-list');
-    const formTitle = document.getElementById('form-title');
-    const btnSave = document.getElementById('btn-save');
-    const btnCancel = document.getElementById('btn-cancel');
+    const btnCancelAccount = document.getElementById('btn-cancel-account');
 
-    // 4. Lắng nghe dữ liệu thời gian thực
+    avatarUrlInput.addEventListener('input', () => {
+      const val = avatarUrlInput.value.trim();
+      avatarPreview.src = val || `https://ui-avatars.com/api/?name=${encodeURIComponent(displayNameInput.value || 'User')}&background=4f46e5&color=fff`;
+    });
+
+    avatarFileInput.addEventListener('change', async (e) => {
+      if (e.target.files && e.target.files[0]) {
+        try {
+          const base64 = await compressImageToBase64(e.target.files[0], 250);
+          avatarUrlInput.value = base64;
+          avatarPreview.src = base64;
+          showToast("Đã tải ảnh đại diện lên thành công!");
+        } catch (err) {
+          showToast("Không thể xử lý tệp ảnh này!", "error");
+        }
+      }
+    });
+
+    document.getElementById('btn-random-avatar').addEventListener('click', () => {
+      const name = displayNameInput.value.trim() || usernameInput.value.trim() || 'User';
+      const colors = ['4f46e5', '059669', 'd97706', 'e11d48', '7c3aed', '0284c7'];
+      const randomColor = colors[Math.floor(Math.random() * colors.length)];
+      const generatedUrl = `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=${randomColor}&color=fff&size=200&bold=true`;
+      avatarUrlInput.value = generatedUrl;
+      avatarPreview.src = generatedUrl;
+    });
+
     onValue(accountsRef, (snapshot) => {
-      accountList.innerHTML = '';
-      const data = snapshot.val();
+      allAccountsData = snapshot.val() || {};
+      document.getElementById('count-accounts').textContent = Object.keys(allAccountsData).length;
+      renderAccountsTable();
+    }, (error) => {
+      accountList.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-red-400">Lỗi kết nối Firebase: ${error.message}</td></tr>`;
+    });
 
-      if (!data) {
-        accountList.innerHTML = `<tr><td colspan="6" style="text-align:center; color:#888;">Chưa có dữ liệu nào.</td></tr>`;
+    function renderAccountsTable(filterKeyword = '') {
+      accountList.innerHTML = '';
+      const keys = Object.keys(allAccountsData);
+
+      if (keys.length === 0) {
+        accountList.innerHTML = `<tr><td colspan="5" class="py-10 text-center text-slate-500">Chưa có tài khoản nào trong hệ thống.</td></tr>`;
         return;
       }
 
-      let index = 1;
-      for (let id in data) {
-        const item = data[id];
-        const role = item.role || 'user'; // Mặc định là user nếu chưa có role
-        const row = document.createElement('tr');
+      const kw = filterKeyword.toLowerCase().trim();
+      let matchCount = 0;
 
-        // Định dạng nhãn (badge) theo quyền
-        let roleBadge = `<span class="badge badge-user">Người dùng</span>`;
+      for (const id of keys) {
+        const item = allAccountsData[id];
+        const uName = item.username || '';
+        const dName = item.displayName || '';
+        if (kw && !uName.toLowerCase().includes(kw) && !dName.toLowerCase().includes(kw)) continue;
+
+        matchCount++;
+        const role = item.role || 'user';
+        const defaultAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(dName || uName || 'U')}&background=4f46e5&color=fff`;
+        const avatarSrc = item.avatar || defaultAvatar;
+
+        let roleBadge = `<span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase bg-slate-700/60 text-slate-300 border border-slate-600/40">User</span>`;
         if (role === 'admin') {
-          roleBadge = `<span class="badge badge-admin">Admin</span>`;
+          roleBadge = `<span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">Admin</span>`;
         } else if (role === 'vip') {
-          roleBadge = `<span class="badge badge-vip">VIP</span>`;
+          roleBadge = `<span class="px-2.5 py-1 rounded-lg text-[10px] font-extrabold uppercase bg-amber-500/20 text-amber-300 border border-amber-500/30">VIP</span>`;
         }
 
+        // Tóm tắt quyền truy cập
+        const perms = item.permissions || {};
+        const allowedTopics = Array.isArray(perms.allowedTopics) ? perms.allowedTopics : ALL_TOPICS;
+        const artMode = perms.articlesMode || 'all';
+        const allowedArtCount = Array.isArray(perms.allowedArticles) ? perms.allowedArticles.length : 0;
+
+        let artPermText = 'Tất cả bài viết';
+        if (role === 'admin') artPermText = 'Toàn quyền Admin';
+        else if (artMode === 'none') artPermText = 'Ẩn bài viết';
+        else if (artMode === 'specific') artPermText = `Chỉ định (${allowedArtCount} bài)`;
+
+        const row = document.createElement('tr');
+        row.className = "hover:bg-white/[0.03] transition";
         row.innerHTML = `
-          <td>${index++}</td>
-          <td>${escapeHtml(item.username)}</td>
-          <td><code>${escapeHtml(item.password)}</code></td>
-          <td>${escapeHtml(item.displayName)}</td>
-          <td>${roleBadge}</td>
-          <td class="actions">
-            <button class="btn-edit" 
-              data-id="${id}" 
-              data-username="${escapeHtml(item.username)}" 
-              data-password="${escapeHtml(item.password)}" 
-              data-displayname="${escapeHtml(item.displayName)}"
-              data-role="${role}">Sửa</button>
-            <button class="btn-delete" data-id="${id}">Xóa</button>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-3">
+              <div class="w-10 h-10 rounded-full overflow-hidden border-2 border-indigo-500/40 bg-slate-800 shrink-0 shadow">
+                <img src="${escapeHtml(avatarSrc)}" alt="Avatar" onerror="this.src='${defaultAvatar}'" class="w-full h-full object-cover">
+              </div>
+              <div>
+                <div class="font-bold text-white">${escapeHtml(dName)}</div>
+                <div class="text-[11px] text-slate-400">MK: <code class="text-slate-300">${escapeHtml(item.password)}</code></div>
+              </div>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 text-indigo-300 font-semibold">${escapeHtml(uName)}</td>
+          <td class="py-3.5 px-4">${roleBadge}</td>
+          <td class="py-3.5 px-4">
+            <div class="space-y-1">
+              <span class="inline-block px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-300 border border-indigo-500/20 text-[10px] font-bold">
+                <i class="fas fa-layer-group mr-1"></i>${role === 'admin' ? ALL_TOPICS.length : allowedTopics.length}/${ALL_TOPICS.length} Chuyên đề
+              </span>
+              <br>
+              <span class="inline-block px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/20 text-[10px] font-bold">
+                <i class="fas fa-newspaper mr-1"></i>${artPermText}
+              </span>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="editAccount('${id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-[11px] transition">
+                <i class="fas fa-edit"></i> Sửa
+              </button>
+              <button type="button" onclick="deleteAccount('${id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-400 font-bold text-[11px] transition">
+                <i class="fas fa-trash"></i> Xóa
+              </button>
+            </div>
           </td>
         `;
         accountList.appendChild(row);
       }
-    }, (error) => {
-      accountList.innerHTML = `<tr><td colspan="6" style="text-align:center; color:red;">Lỗi kết nối: ${error.message}</td></tr>`;
+
+      if (matchCount === 0) {
+        accountList.innerHTML = `<tr><td colspan="5" class="py-8 text-center text-slate-500">Không tìm thấy tài khoản phù hợp.</td></tr>`;
+      }
+    }
+
+    document.getElementById('search-account-input').addEventListener('input', (e) => {
+      renderAccountsTable(e.target.value);
     });
 
-    // 5. Thêm / Cập nhật tài khoản bao gồm vai trò
-    form.addEventListener('submit', (e) => {
+    accountForm.addEventListener('submit', (e) => {
       e.preventDefault();
-
       const id = accountIdInput.value;
+      const dName = displayNameInput.value.trim();
+      const uName = usernameInput.value.trim();
+      const avatarVal = avatarUrlInput.value.trim() || `https://ui-avatars.com/api/?name=${encodeURIComponent(dName || uName)}&background=4f46e5&color=fff&size=200`;
+
+      // Thu thập quyền thẻ chuyên đề học tập
+      const selectedTopics = Array.from(document.querySelectorAll('input[name="perm-topic"]:checked')).map(cb => cb.value);
+
+      // Thu thập quyền bài viết nổi bật
+      const articlesMode = document.getElementById('articles-access-mode').value;
+      const selectedArticles = Array.from(document.querySelectorAll('input[name="perm-article"]:checked')).map(cb => cb.value);
+
       const accountData = {
-        username: usernameInput.value.trim(),
+        username: uName,
         password: passwordInput.value.trim(),
-        displayName: displayNameInput.value.trim(),
-        role: roleSelect.value
+        displayName: dName,
+        role: roleSelect.value,
+        avatar: avatarVal,
+        permissions: {
+          allowedTopics: selectedTopics,
+          articlesMode: articlesMode,
+          allowedArticles: articlesMode === 'specific' ? selectedArticles : []
+        }
       };
 
       if (id) {
         update(ref(db, `accounts/${id}`), accountData)
-          .then(() => resetForm())
-          .catch((err) => alert("Lỗi cập nhật: " + err.message));
+          .then(() => {
+            showToast("Đã cập nhật tài khoản & phân quyền thành công!");
+            resetAccountForm();
+          })
+          .catch((err) => showToast("Lỗi cập nhật: " + err.message, "error"));
       } else {
         push(accountsRef, accountData)
-          .then(() => resetForm())
-          .catch((err) => alert("Lỗi thêm mới: " + err.message));
+          .then(() => {
+            showToast("Đã thêm tài khoản mới & lưu phân quyền!");
+            resetAccountForm();
+          })
+          .catch((err) => showToast("Lỗi thêm mới: " + err.message, "error"));
       }
     });
 
-    // 6. Xử lý nút Sửa / Xóa
-    accountList.addEventListener('click', (e) => {
-      const target = e.target;
-      const id = target.getAttribute('data-id');
+    window.editAccount = function(id) {
+      const item = allAccountsData[id];
+      if (!item) return;
 
-      if (target.classList.contains('btn-delete')) {
-        if (confirm("Bạn có chắc muốn xóa tài khoản này?")) {
-          remove(ref(db, `accounts/${id}`))
-            .catch((err) => alert("Lỗi xóa: " + err.message));
-        }
+      accountIdInput.value = id;
+      usernameInput.value = item.username || '';
+      passwordInput.value = item.password || '';
+      displayNameInput.value = item.displayName || '';
+      roleSelect.value = item.role || 'user';
+      avatarUrlInput.value = item.avatar || '';
+      avatarPreview.src = item.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(item.displayName || 'U')}&background=4f46e5&color=fff`;
+
+      // Nạp lại phân quyền thẻ chuyên đề
+      const perms = item.permissions || {};
+      const allowedTopics = Array.isArray(perms.allowedTopics) ? perms.allowedTopics : ALL_TOPICS;
+      document.querySelectorAll('input[name="perm-topic"]').forEach(cb => {
+        cb.checked = allowedTopics.includes(cb.value);
+      });
+
+      // Nạp lại phân quyền bài viết nổi bật
+      const artMode = perms.articlesMode || 'all';
+      const allowedArticles = Array.isArray(perms.allowedArticles) ? perms.allowedArticles : [];
+      document.getElementById('articles-access-mode').value = artMode;
+      toggleSpecificArticlesBox();
+      renderArticlesPermissionCheckboxes(allowedArticles);
+
+      document.getElementById('account-form-title').innerHTML = `<i class="fas fa-user-edit text-amber-400"></i> Chỉnh Sửa Tài Khoản & Phân Quyền`;
+      document.getElementById('btn-save-account').innerHTML = `<i class="fas fa-check"></i> <span>Cập Nhật Phân Quyền</span>`;
+      btnCancelAccount.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteAccount = async function(id) {
+      const ok = await customConfirm("Bạn có chắc chắn muốn xóa tài khoản này khỏi hệ thống?");
+      if (ok) {
+        remove(ref(db, `accounts/${id}`))
+          .then(() => showToast("Đã xóa tài khoản!"))
+          .catch((err) => showToast("Lỗi xóa: " + err.message, "error"));
       }
+    };
 
-      if (target.classList.contains('btn-edit')) {
-        accountIdInput.value = id;
-        usernameInput.value = target.getAttribute('data-username');
-        passwordInput.value = target.getAttribute('data-password');
-        displayNameInput.value = target.getAttribute('data-displayname');
-        roleSelect.value = target.getAttribute('data-role') || 'user';
+    btnCancelAccount.addEventListener('click', resetAccountForm);
 
-        formTitle.textContent = "Chỉnh Sửa Tài Khoản";
-        btnSave.textContent = "Cập nhật";
-        btnCancel.style.display = "inline-block";
-      }
-    });
-
-    // 7. Reset Form
-    btnCancel.addEventListener('click', resetForm);
-
-    function resetForm() {
-      form.reset();
+    function resetAccountForm() {
+      accountForm.reset();
       accountIdInput.value = '';
       roleSelect.value = 'user';
-      formTitle.textContent = "Thêm Tài Khoản Mới";
-      btnSave.textContent = "Lưu dữ liệu";
-      btnCancel.style.display = "none";
+      avatarUrlInput.value = '';
+      avatarPreview.src = 'https://placehold.co/150x150/4f46e5/ffffff?text=AVT';
+      
+      document.querySelectorAll('input[name="perm-topic"]').forEach(cb => cb.checked = true);
+      document.getElementById('articles-access-mode').value = 'all';
+      toggleSpecificArticlesBox();
+      renderArticlesPermissionCheckboxes([]);
+
+      document.getElementById('account-form-title').innerHTML = `<i class="fas fa-user-plus text-indigo-400"></i> Thêm Tài Khoản & Phân Quyền`;
+      document.getElementById('btn-save-account').innerHTML = `<i class="fas fa-save"></i> <span>Lưu Tài Khoản & Quyền</span>`;
+      btnCancelAccount.classList.add('hidden');
     }
 
-    function escapeHtml(str) {
-      return str ? str.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;") : '';
+    // =========================================================================
+    // LOGIC PHÂN HỆ 2: BÀI VIẾT NỔI BẬT
+    // =========================================================================
+    const articleForm = document.getElementById('article-form');
+    const articleIdInput = document.getElementById('article-id');
+    const articleImageInput = document.getElementById('article-image');
+    const articleImageFile = document.getElementById('article-image-file');
+    const articleImagePreview = document.getElementById('article-image-preview');
+    const articleTitleInput = document.getElementById('article-title');
+    const articleTagSelect = document.getElementById('article-tag');
+    const articleNoteInput = document.getElementById('article-note');
+    const articleLinkInput = document.getElementById('article-link');
+    const articleList = document.getElementById('article-list');
+    const btnCancelArticle = document.getElementById('btn-cancel-article');
+
+    articleImageInput.addEventListener('input', () => {
+      const val = articleImageInput.value.trim();
+      articleImagePreview.src = val || 'https://placehold.co/600x340/1e293b/64748b?text=Xem+Truoc+Hinh+Anh';
+    });
+
+    articleImageFile.addEventListener('change', async (e) => {
+      if (e.target.files && e.target.files[0]) {
+        try {
+          const base64 = await compressImageToBase64(e.target.files[0], 600);
+          articleImageInput.value = base64;
+          articleImagePreview.src = base64;
+          showToast("Đã tải hình ảnh bài viết lên!");
+        } catch (err) {
+          showToast("Không thể đọc tệp ảnh!", "error");
+        }
+      }
+    });
+
+    onValue(articlesRef, (snapshot) => {
+      allArticlesData = snapshot.val() || {};
+      document.getElementById('count-articles').textContent = Object.keys(allArticlesData).length;
+      renderArticlesTable();
+
+      // Cập nhật danh sách checkbox bài viết trong form phân quyền tài khoản
+      const currentEditAccId = accountIdInput.value;
+      const currentSelectedArts = (currentEditAccId && allAccountsData[currentEditAccId]?.permissions?.allowedArticles) || [];
+      renderArticlesPermissionCheckboxes(currentSelectedArts);
+    }, (error) => {
+      articleList.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-red-400">Lỗi tải bài viết: ${error.message}</td></tr>`;
+    });
+
+    function renderArticlesTable(filterKeyword = '') {
+      articleList.innerHTML = '';
+      const keys = Object.keys(allArticlesData).reverse();
+
+      if (keys.length === 0) {
+        articleList.innerHTML = `<tr><td colspan="6" class="py-10 text-center text-slate-500">Chưa có bài viết nổi bật nào. Hãy thêm bài viết mới ở biểu mẫu bên trái!</td></tr>`;
+        return;
+      }
+
+      const kw = filterKeyword.toLowerCase().trim();
+      let index = 1;
+      let matchCount = 0;
+
+      for (const id of keys) {
+        const item = allArticlesData[id];
+        const title = item.title || '';
+        const note = item.note || item.desc || '';
+        const link = item.link || '#';
+
+        if (kw && !title.toLowerCase().includes(kw) && !note.toLowerCase().includes(kw)) continue;
+        matchCount++;
+
+        const fallbackImg = 'https://placehold.co/300x180/1e293b/94a3b8?text=Bai+Viet';
+        const imgSrc = item.image || fallbackImg;
+
+        const row = document.createElement('tr');
+        row.className = "hover:bg-white/[0.03] transition";
+        row.innerHTML = `
+          <td class="py-3.5 px-4 text-slate-400 font-semibold">${index++}</td>
+          <td class="py-3.5 px-4">
+            <div class="w-20 h-12 rounded-xl overflow-hidden border border-white/10 bg-slate-800 shrink-0">
+              <img src="${escapeHtml(imgSrc)}" alt="Thumbnail" onerror="this.src='${fallbackImg}'" class="w-full h-full object-cover">
+            </div>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="inline-block text-[9px] font-extrabold uppercase px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 mb-1">${escapeHtml(item.tag || 'Tài Liệu')}</span>
+            <div class="font-bold text-white line-clamp-2 max-w-[200px]">${escapeHtml(title)}</div>
+          </td>
+          <td class="py-3.5 px-4 text-slate-300 max-w-[220px]">
+            <p class="line-clamp-2 leading-relaxed">${escapeHtml(note)}</p>
+          </td>
+          <td class="py-3.5 px-4">
+            <a href="${escapeHtml(link)}" target="_blank" class="inline-flex items-center gap-1 text-emerald-400 hover:underline font-mono text-[11px] max-w-[140px] truncate" title="${escapeHtml(link)}">
+              <i class="fas fa-external-link-alt text-[10px]"></i> ${escapeHtml(link)}
+            </a>
+          </td>
+          <td class="py-3.5 px-4 text-right">
+            <div class="inline-flex items-center gap-1.5">
+              <button type="button" onclick="editArticle('${id}')" class="px-2.5 py-1.5 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 font-bold text-[11px] transition">
+                <i class="fas fa-edit"></i> Sửa
+              </button>
+              <button type="button" onclick="deleteArticle('${id}')" class="px-2.5 py-1.5 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-400 font-bold text-[11px] transition">
+                <i class="fas fa-trash"></i> Xóa
+              </button>
+            </div>
+          </td>
+        `;
+        articleList.appendChild(row);
+      }
+
+      if (matchCount === 0) {
+        articleList.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-500">Không tìm thấy bài viết nào phù hợp.</td></tr>`;
+      }
+    }
+
+    document.getElementById('search-article-input').addEventListener('input', (e) => {
+      renderArticlesTable(e.target.value);
+    });
+
+    articleForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = articleIdInput.value;
+      const articleData = {
+        image: articleImageInput.value.trim() || 'https://placehold.co/600x340/1e293b/818cf8?text=Bai+Viet+Noi+Bat',
+        title: articleTitleInput.value.trim(),
+        tag: articleTagSelect.value,
+        note: articleNoteInput.value.trim(),
+        link: articleLinkInput.value.trim(),
+        date: new Date().toLocaleDateString('vi-VN')
+      };
+
+      if (id) {
+        update(ref(db, `featured_articles/${id}`), articleData)
+          .then(() => {
+            showToast("Đã cập nhật bài viết nổi bật!");
+            resetArticleForm();
+          })
+          .catch((err) => showToast("Lỗi cập nhật: " + err.message, "error"));
+      } else {
+        push(articlesRef, articleData)
+          .then(() => {
+            showToast("Đã đăng bài viết nổi bật lên trang chủ!");
+            resetArticleForm();
+          })
+          .catch((err) => showToast("Lỗi đăng bài: " + err.message, "error"));
+      }
+    });
+
+    window.editArticle = function(id) {
+      const item = allArticlesData[id];
+      if (!item) return;
+
+      articleIdInput.value = id;
+      articleImageInput.value = item.image || '';
+      articleImagePreview.src = item.image || 'https://placehold.co/600x340/1e293b/64748b?text=Xem+Truoc+Hinh+Anh';
+      articleTitleInput.value = item.title || '';
+      articleTagSelect.value = item.tag || 'Bệnh Học';
+      articleNoteInput.value = item.note || item.desc || '';
+      articleLinkInput.value = item.link || '';
+
+      document.getElementById('article-form-title').innerHTML = `<i class="fas fa-edit text-amber-400"></i> Chỉnh Sửa Bài Viết`;
+      document.getElementById('btn-save-article').innerHTML = `<i class="fas fa-check"></i> <span>Cập Nhật Bài Viết</span>`;
+      btnCancelArticle.classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    window.deleteArticle = async function(id) {
+      const ok = await customConfirm("Bạn có chắc chắn muốn xóa bài viết nổi bật này?");
+      if (ok) {
+        remove(ref(db, `featured_articles/${id}`))
+          .then(() => showToast("Đã xóa bài viết!"))
+          .catch((err) => showToast("Lỗi xóa: " + err.message, "error"));
+      }
+    };
+
+    btnCancelArticle.addEventListener('click', resetArticleForm);
+
+    function resetArticleForm() {
+      articleForm.reset();
+      articleIdInput.value = '';
+      articleImageInput.value = '';
+      articleImagePreview.src = 'https://placehold.co/600x340/1e293b/64748b?text=Xem+Truoc+Hinh+Anh';
+      document.getElementById('article-form-title').innerHTML = `<i class="fas fa-plus-circle text-emerald-400"></i> Thêm Bài Viết Nổi Bật`;
+      document.getElementById('btn-save-article').innerHTML = `<i class="fas fa-paper-plane"></i> <span>Đăng Bài Viết</span>`;
+      btnCancelArticle.classList.add('hidden');
     }
   </script>
 </body>

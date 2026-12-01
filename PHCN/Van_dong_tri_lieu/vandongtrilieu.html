@@ -4,9 +4,17 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
     <title>Vận Động Trị Liệu - Phục Hồi Chức Năng</title>
-    <meta name="description" content="Hệ thống kỹ thuật Phục Hồi Chức Năng - Vận Động Trị Liệu chuyên sâu, trực quan và hiện đại.">
-    <link rel="icon" href="/hinhanh/logo_web.png" onerror="this.href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🏥</text></svg>'">
-
+    <meta name="description" content="Hệ thống tra cứu kỹ thuật Vận Động Trị Liệu chuyên sâu, trực quan và hiện đại.">
+    <link rel="canonical" id="canonical-url" href="">
+    
+    <!-- Open Graph / Social Meta Tags -->
+    <meta property="og:type" content="article">
+    <meta property="og:title" id="og-title" content="Phục Hồi Chức Năng Dựa Vào Cộng Đồng - Phục Hồi Chức Năng">
+    <meta property="og:description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
+    <meta property="og:image" content="/hinhanh/logo_web.png">
+    <meta property="og:url" content="https://dantruongag.id.vn">`
+    <link rel="stylesheet" href="/style.css">
+    <link rel="icon" href="/hinhanh/logo_web.png" type="image/x-icon">
     <!-- Tailwind CSS & Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -32,8 +40,8 @@
 
     <style>
         :root {
-            --bg-gradient: radial-gradient(circle at 12% 10%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
-                           radial-gradient(circle at 88% 85%, rgba(99, 102, 241, 0.14) 0%, transparent 45%),
+            --bg-gradient: radial-gradient(circle at 12% 10%, rgba(16, 185, 129, 0.14) 0%, transparent 45%),
+                           radial-gradient(circle at 88% 85%, rgba(6, 182, 212, 0.14) 0%, transparent 45%),
                            #070b14;
             --card-bg: rgba(15, 23, 42, 0.68);
             --card-border: rgba(255, 255, 255, 0.08);
@@ -70,14 +78,13 @@
 
         .tech-card:hover {
             transform: translateY(-6px);
-            border-color: rgba(34, 211, 238, 0.45);
-            box-shadow: 0 22px 44px -14px rgba(6, 182, 212, 0.22);
+            border-color: rgba(16, 185, 129, 0.48);
+            box-shadow: 0 22px 44px -14px rgba(16, 185, 129, 0.24);
         }
 
-        .formatted-prose ul { list-style-type: disc; padding-left: 1.4rem; margin: 0.35rem 0; }
-        .formatted-prose ol { list-style-type: decimal; padding-left: 1.4rem; margin: 0.35rem 0; }
-        .formatted-prose p { margin-bottom: 0.35rem; }
-        .formatted-prose p:last-child { margin-bottom: 0; }
+        .formatted-prose ul { list-style-type: disc; padding-left: 1.4rem; margin: 0.25rem 0; }
+        .formatted-prose ol { list-style-type: decimal; padding-left: 1.4rem; margin: 0.25rem 0; }
+        .formatted-prose a { color: #34d399; text-decoration: underline; }
 
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
@@ -96,110 +103,242 @@
         }
     </style>
 </head>
-<body class="antialiased selection:bg-cyan-500 selection:text-slate-950 flex flex-col">
+<body class="antialiased selection:bg-emerald-500 selection:text-slate-950 flex flex-col">
 
-    <!-- Header Placeholder -->
+    <!-- Header & Search Placeholders -->
     <div id="header-placeholder"></div>
     <div id="search-placeholder"></div>
 
-    <!-- HERO SECTION -->
-    <section id="top" class="relative pt-8 sm:pt-12 pb-6 px-4 sm:px-6">
-        <div class="max-w-7xl mx-auto text-center space-y-5 animate-fade-up">
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-notification" class="fixed bottom-6 right-6 z-[100] hidden items-center gap-3 px-4 py-3 rounded-2xl glass-panel border border-emerald-500/40 shadow-2xl text-xs sm:text-sm font-bold text-slate-100 animate-fade-up">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-message">Đã sao chép đường dẫn bài viết!</span>
+    </div>
 
-            <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12]">
-                PHỤC HỒI CHỨC NĂNG <br class="hidden sm:inline">
-                <span class="bg-gradient-to-r from-cyan-400 via-teal-300 to-indigo-400 bg-clip-text text-transparent">
-                    VẬN ĐỘNG TRỊ LIỆU
+    <!-- =====================================================================
+         CHẾ ĐỘ 1: TRANG CHI TIẾT ĐỘNG KHI CÓ QUERY PARAMETER (?id=...)
+         ===================================================================== -->
+    <section id="dynamic-detail-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16 w-full space-y-6 animate-fade-up">
+
+        <!-- LOADING STATE -->
+        <div id="detail-loading-state" class="glass-panel rounded-3xl p-8 sm:p-12 space-y-6 animate-pulse">
+            <div class="flex items-center justify-center gap-3 text-emerald-400 text-sm font-bold">
+                <i class="fa-solid fa-circle-notch fa-spin text-xl"></i>
+                <span>Đang tải dữ liệu nội dung từ máy chủ...</span>
+            </div>
+            <div class="h-8 bg-slate-800/80 rounded-xl w-2/3 mx-auto"></div>
+            <div class="aspect-video bg-slate-800/60 rounded-2xl w-full max-w-2xl mx-auto"></div>
+            <div class="space-y-3">
+                <div class="h-4 bg-slate-800/80 rounded w-full"></div>
+                <div class="h-4 bg-slate-800/80 rounded w-5/6"></div>
+                <div class="h-4 bg-slate-800/80 rounded w-4/6"></div>
+            </div>
+        </div>
+
+        <!-- ERROR STATE -->
+        <div id="detail-error-state" class="hidden glass-panel rounded-3xl py-16 px-6 text-center space-y-5">
+            <div id="detail-error-icon" class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto text-2xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="space-y-2 max-w-lg mx-auto">
+                <h2 id="detail-error-title" class="text-xl sm:text-2xl font-black text-slate-100">Không tìm thấy nội dung</h2>
+                <p id="detail-error-desc" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    Đường dẫn có thể đã bị thay đổi, bài viết không tồn tại hoặc kết nối mạng bị gián đoạn.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button type="button" id="detail-retry-btn" onclick="retryLoadCurrentId()" class="hidden px-5 py-2.5 rounded-xl glass-panel hover:border-emerald-400 text-emerald-400 text-xs font-extrabold transition-all">
+                    <i class="fa-solid fa-rotate-right mr-1.5"></i> Thử tải lại
+                </button>
+                <a href="?" onclick="navigateToList(event)" class="px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-all shadow-lg shadow-emerald-500/20">
+                    <i class="fa-solid fa-house mr-1.5"></i> Về trang danh sách
+                </a>
+            </div>
+        </div>
+
+        <!-- DETAIL CONTENT CONTAINER -->
+        <article id="detail-article-container" class="hidden glass-panel rounded-3xl overflow-hidden border border-slate-500/20 shadow-2xl">
+            <div class="px-4 sm:px-8 pt-[40px] pb-4 border-b border-slate-500/15 bg-slate-900/50 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
+                <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
+                    <a href="?" onclick="navigateToList(event, 'all')" title="Quay về tất cả bài viết Vận Động Trị Liệu"
+                       class="px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider bg-teal-500/15 hover:bg-teal-500/30 text-teal-400 hover:text-teal-200 border border-teal-500/25 hover:border-teal-400/50 flex items-center gap-1.5 transition-all cursor-pointer">
+                        <i class="fa-solid fa-person-running"></i>
+                        <span id="detail-discipline-name">Vận Động Trị Liệu</span>
+                    </a>
+                    <i class="fa-solid fa-chevron-right text-[9px] sm:text-[10px] text-slate-500"></i>
+                    <a href="?" id="detail-category-link" onclick="navigateToList(event, currentDetailArticle ? currentDetailArticle.categoryKey : 'all')" title="Xem các bài viết trong chuyên đề này"
+                       class="px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider bg-emerald-500/15 hover:bg-emerald-500/30 text-emerald-400 hover:text-emerald-200 border border-emerald-500/25 hover:border-emerald-400/50 truncate transition-all cursor-pointer">
+                        <span id="detail-category-badge">Chuyên đề</span>
+                    </a>
+                </div>
+                <span id="detail-slug-badge" class="text-[10px] sm:text-[11px] font-mono text-slate-400 bg-slate-950/60 px-2.5 py-1 rounded-lg border border-slate-800">
+                    ID: ...
                 </span>
-            </h1>
+            </div>
 
-            <p class="max-w-2xl mx-auto text-xs sm:text-sm md:text-base text-slate-400 leading-relaxed">
-                Tra cứu nhanh quy trình kỹ thuật theo từng vùng giải phẫu, hình ảnh minh họa trực quan, video hướng dẫn thực hành kèm 7 mục lâm sàng và tài liệu chuyên sâu.
-            </p>
+            <div class="p-5 sm:p-8 lg:p-10 space-y-8">
+                <div class="text-center space-y-3 max-w-3xl mx-auto">
+                    <h1 id="detail-title" class="text-2xl sm:text-4xl font-black tracking-tight leading-snug bg-gradient-to-r from-emerald-300 via-white to-cyan-300 bg-clip-text text-transparent">
+                        Tiêu đề nội dung
+                    </h1>
+                    <div class="w-24 h-1 rounded-full bg-gradient-to-r from-emerald-400 to-cyan-500 mx-auto"></div>
+                </div>
 
-            <!-- Search & Quick Filter Bar -->
-            <div class="max-w-2xl mx-auto pt-2">
-                <div class="relative group">
-                    <div class="absolute -inset-0.5 bg-gradient-to-r from-cyan-500/40 to-indigo-500/40 rounded-2xl blur opacity-40 group-focus-within:opacity-90 transition duration-300"></div>
-                    <div class="relative flex items-center glass-panel rounded-2xl px-4 sm:px-5 py-3 sm:py-3.5">
-                        <i class="fa-solid fa-magnifying-glass text-slate-400 mr-3 text-base group-focus-within:text-cyan-400 transition-colors"></i>
-                        <input type="text" id="article-search" oninput="handleSearch(this.value)"
-                               placeholder="Tìm kiếm tên kỹ thuật hoặc vùng (VD: xoa bóp, chi trên, cột sống cổ...)"
-                               class="w-full bg-transparent border-none text-sm sm:text-base font-medium placeholder:text-slate-500 focus:outline-none">
-                        <button onclick="clearSearch(true)" id="clear-search-btn" class="hidden text-slate-400 hover:text-rose-400 ml-2 p-1" title="Xóa tìm kiếm">
-                            <i class="fa-solid fa-circle-xmark text-lg"></i>
+                <!-- Social Share Bar -->
+                <div class="p-4 rounded-2xl bg-slate-950/50 border border-slate-500/15 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+                        <i class="fa-solid fa-share-nodes text-emerald-400"></i>
+                        <span>Chia sẻ bài viết này:</span>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" onclick="copyCurrentArticleUrl()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-emerald-500 text-slate-200 hover:text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i class="fa-regular fa-copy"></i> <span>Sao chép URL</span>
+                        </button>
+                        <button type="button" onclick="shareSocial('facebook')" class="px-3.5 py-2 rounded-xl bg-[#1877F2]/20 hover:bg-[#1877F2] text-[#60a5fa] hover:text-white border border-[#1877F2]/30 text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i class="fa-brands fa-facebook"></i> <span>Facebook</span>
+                        </button>
+                        <button type="button" onclick="shareSocial('messenger')" class="px-3.5 py-2 rounded-xl bg-[#00B2FF]/20 hover:bg-[#00B2FF] text-[#38bdf8] hover:text-white border border-[#00B2FF]/30 text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i class="fa-brands fa-facebook-messenger"></i> <span>Messenger</span>
+                        </button>
+                        <button type="button" onclick="shareSocial('zalo')" class="px-3.5 py-2 rounded-xl bg-[#0068FF]/20 hover:bg-[#0068FF] text-[#60a5fa] hover:text-white border border-[#0068FF]/30 text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <span class="font-black text-[11px]">Z</span> <span>Zalo</span>
+                        </button>
+                        <button type="button" onclick="shareNative()" id="native-share-btn" class="px-3.5 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i class="fa-solid fa-arrow-up-from-bracket"></i> <span>Khác</span>
                         </button>
                     </div>
                 </div>
+
+                <!-- Hình ảnh minh họa -->
+                <div id="detail-images-section" class="hidden space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                        <i class="fa-solid fa-images"></i> Hình ảnh minh họa
+                    </div>
+                    <div id="detail-images-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
+                </div>
+
+                <!-- Video & Tài liệu PDF -->
+                <div id="detail-media-container" class="hidden space-y-6"></div>
+
+                <!-- Nội dung chuyên môn -->
+                <div id="detail-body-wrapper" class="space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+                        <i class="fa-solid fa-book-medical"></i> Nội dung chuyên môn chi tiết
+                    </div>
+                    <div id="detail-body-content" class="p-5 sm:p-7 rounded-2xl bg-slate-950/45 border border-slate-500/15 text-slate-200 space-y-5 leading-relaxed text-sm sm:text-base formatted-prose">
+                    </div>
+                </div>
+
+                <!-- Liên kết tài liệu mở rộng -->
+                <div id="detail-external-link-box" class="hidden pt-2 text-center"></div>
             </div>
+        </article>
+
+        <!-- BÀI VIẾT LIÊN QUAN -->
+        <div id="related-articles-section" class="hidden space-y-4 pt-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2 text-slate-100">
+                    <i class="fa-solid fa-layer-group text-emerald-400"></i>
+                    <span>Bài viết & Kỹ thuật liên quan</span>
+                </h3>
+                <a href="?" onclick="navigateToList(event)" class="text-xs font-bold text-emerald-400 hover:underline">
+                    Xem tất cả &rarr;
+                </a>
+            </div>
+            <div id="related-articles-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
         </div>
     </section>
 
-    <!-- MAIN CONTENT WORKSPACE -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
+    <!-- =====================================================================
+         CHẾ ĐỘ 2: GIAO DIỆN DANH SÁCH MẶC ĐỊNH
+         ===================================================================== -->
+    <div id="default-list-view" class="flex-grow flex flex-col">
+        <!-- HERO SECTION -->
+        <section id="top" class="relative pt-8 sm:pt-12 pb-6 px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto text-center space-y-5 animate-fade-up">
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12]">
+                    PHỤC HỒI CHỨC NĂNG <br class="hidden sm:inline">
+                    <span class="bg-gradient-to-r from-emerald-400 via-teal-300 to-cyan-400 bg-clip-text text-transparent">
+                        VẬN ĐỘNG TRỊ LIỆU
+                    </span>
+                </h1>
 
-        <!-- CATEGORY TABS NAVIGATION -->
-        <div class="relative group">
-            <button id="slide-left-btn" onclick="scrollTabs('left')" aria-label="Cuộn trái"
-                    class="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-20 w-9 h-9 rounded-full glass-panel text-slate-300 hover:text-cyan-400 items-center justify-center shadow-xl transition-all opacity-0 pointer-events-none">
-                <i class="fa-solid fa-chevron-left text-xs"></i>
-            </button>
-
-            <div id="category-tabs" onscroll="updateScrollState()"
-                 class="flex items-center gap-2.5 overflow-x-auto py-2 no-scrollbar scroll-smooth snap-x">
-                <!-- Dynamic Category Pills -->
-            </div>
-
-            <button id="slide-right-btn" onclick="scrollTabs('right')" aria-label="Cuộn phải"
-                    class="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-20 w-9 h-9 rounded-full glass-panel text-slate-300 hover:text-cyan-400 items-center justify-center shadow-xl transition-all opacity-0 pointer-events-none">
-                <i class="fa-solid fa-chevron-right text-xs"></i>
-            </button>
-        </div>
-
-        <!-- ACTIVE CATEGORY BANNER + SORT & FILTER CONTROLS -->
-        <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            <div class="flex items-start sm:items-center gap-4">
-                <div id="cat-icon-badge" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-cyan-400 to-teal-400 text-slate-950 flex items-center justify-center text-xl sm:text-2xl shadow-lg shrink-0">
-                    <i class="fa-solid fa-dumbbell"></i>
-                </div>
-                <div class="space-y-1">
-                    <div class="flex flex-wrap items-center gap-2">
-                        <h2 id="cat-headline" class="text-lg sm:text-xl font-extrabold">Tất cả kỹ thuật Vận động trị liệu</h2>
-                        <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-cyan-500/15 text-cyan-400 border border-cyan-500/25">
-                            <span id="filtered-count">0</span> kỹ thuật
-                        </span>
+                <!-- Search Bar -->
+                <div class="max-w-2xl mx-auto pt-2">
+                    <div class="relative group">
+                        <div class="absolute -inset-0.5 bg-gradient-to-r from-emerald-500/40 to-cyan-500/40 rounded-2xl blur opacity-40 group-focus-within:opacity-90 transition duration-300"></div>
+                        <div class="relative flex items-center glass-panel rounded-2xl px-4 sm:px-5 py-3 sm:py-3.5">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 mr-3 text-base group-focus-within:text-emerald-400 transition-colors"></i>
+                            <input type="text" id="article-search" oninput="handleSearch(this.value)"
+                                   placeholder="Nhập từ khóa tìm kiếm..."
+                                   class="w-full bg-transparent border-none text-sm sm:text-base font-medium placeholder:text-slate-500 focus:outline-none">
+                            <button type="button" onclick="clearSearch(true)" id="clear-search-btn" class="hidden text-slate-400 hover:text-rose-400 ml-2 p-1" title="Xóa tìm kiếm">
+                                <i class="fa-solid fa-circle-xmark text-lg"></i>
+                            </button>
+                        </div>
                     </div>
-                    <p id="cat-subline" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
-                        Tổng hợp toàn bộ các kỹ thuật phục hồi chức năng vận động trị liệu phân chia theo từng vùng cơ thể.
-                    </p>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN CONTENT WORKSPACE -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
+
+            <!-- CATEGORY TABS NAVIGATION -->
+            <div class="relative group">
+                <button type="button" id="slide-left-btn" onclick="scrollTabs('left')" aria-label="Cuộn trái"
+                        class="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-20 w-9 h-9 rounded-full glass-panel text-slate-300 hover:text-emerald-400 items-center justify-center shadow-xl transition-all opacity-0 pointer-events-none">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+
+                <div id="category-tabs" onscroll="updateScrollState()"
+                     class="flex items-center gap-2.5 overflow-x-auto py-2 no-scrollbar scroll-smooth snap-x">
+                </div>
+
+                <button type="button" id="slide-right-btn" onclick="scrollTabs('right')" aria-label="Cuộn phải"
+                        class="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-20 w-9 h-9 rounded-full glass-panel text-slate-300 hover:text-emerald-400 items-center justify-center shadow-xl transition-all opacity-0 pointer-events-none">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+            </div>
+
+            <!-- ACTIVE CATEGORY BANNER + SORT & FILTER CONTROLS -->
+            <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div id="cat-icon-badge" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-emerald-400 to-cyan-500 text-slate-950 flex items-center justify-center text-xl sm:text-2xl shadow-lg shrink-0">
+                        <i class="fa-solid fa-person-running"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="cat-headline" class="text-lg sm:text-xl font-extrabold">Vận động trị liệu</h2>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-400 border border-emerald-500/25">
+                                <span id="filtered-count">0</span> bài viết
+                            </span>
+                        </div>
+                        <p id="cat-subline" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            Chọn một bài viết bất kỳ để mở trang chi tiết với đường dẫn riêng biệt có thể sao chép và chia sẻ.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Filter & Sort Controls -->
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <select id="media-filter" onchange="renderArticles()" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-300 focus:outline-none focus:border-emerald-400 cursor-pointer">
+                        <option value="all" class="bg-slate-900">Tất cả định dạng</option>
+                        <option value="video" class="bg-slate-900">Có Video hướng dẫn</option>
+                        <option value="pdf" class="bg-slate-900">Có Tài liệu PDF</option>
+                        <option value="image" class="bg-slate-900">Có Hình ảnh</option>
+                    </select>
+
+                    <select id="sort-selector" onchange="handleSortChange(this.value)" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-emerald-400 focus:outline-none focus:border-emerald-400 cursor-pointer">
+                        <option value="index" class="bg-slate-900 text-slate-200">Thứ tự chuẩn</option>
+                        <option value="az" class="bg-slate-900 text-slate-200">Tên (A → Z)</option>
+                        <option value="za" class="bg-slate-900 text-slate-200">Tên (Z → A)</option>
+                    </select>
                 </div>
             </div>
 
-            <!-- Filter & Sort Controls -->
-            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                <select id="region-filter" onchange="renderArticles()" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-teal-300 focus:outline-none focus:border-teal-400 cursor-pointer">
-                    <option value="all" class="bg-slate-900">Tất cả vùng cơ thể</option>
-                </select>
-
-                <select id="media-filter" onchange="renderArticles()" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-300 focus:outline-none focus:border-cyan-400 cursor-pointer">
-                    <option value="all" class="bg-slate-900">Tất cả định dạng</option>
-                    <option value="video" class="bg-slate-900">Có Video hướng dẫn</option>
-                    <option value="pdf" class="bg-slate-900">Có Tài liệu PDF</option>
-                    <option value="image" class="bg-slate-900">Có Hình ảnh</option>
-                </select>
-
-                <select id="sort-selector" onchange="handleSortChange(this.value)" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-cyan-400 focus:outline-none focus:border-cyan-400 cursor-pointer">
-                    <option value="index" class="bg-slate-900 text-slate-200">Thứ tự theo vùng</option>
-                    <option value="az" class="bg-slate-900 text-slate-200">Tên (A → Z)</option>
-                    <option value="za" class="bg-slate-900 text-slate-200">Tên (Z → A)</option>
-                </select>
-            </div>
-        </div>
-
-        <!-- REGION SECTIONS & CARDS CONTAINER -->
-        <div id="articles-container" class="space-y-8">
-            <!-- Skeleton Loading Cards -->
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+            <!-- CARDS GRID CONTAINER -->
+            <div id="articles-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
                 <div class="glass-panel rounded-3xl overflow-hidden animate-pulse">
                     <div class="aspect-[16/10] bg-slate-800/70"></div>
                     <div class="p-5 space-y-3">
@@ -225,95 +364,24 @@
                     </div>
                 </div>
             </div>
-        </div>
 
-        <!-- EMPTY STATE -->
-        <div id="empty-state" class="hidden glass-panel rounded-3xl py-16 px-6 text-center space-y-4">
-            <div class="w-16 h-16 rounded-2xl bg-slate-800/70 border border-slate-700/50 flex items-center justify-center mx-auto text-slate-400 text-2xl">
-                <i class="fa-solid fa-folder-open"></i>
-            </div>
-            <div class="space-y-1">
-                <h3 class="text-lg font-extrabold">Không tìm thấy kỹ thuật phù hợp</h3>
-                <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">Thử thay đổi từ khóa tìm kiếm, chọn vùng khác hoặc chuyển sang chuyên đề khác.</p>
-            </div>
-            <button onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 text-xs font-extrabold transition-all shadow-lg shadow-cyan-500/20">
-                Xem tất cả kỹ thuật
-            </button>
-        </div>
-    </main>
-
-    <!-- DETAIL MODAL -->
-    <div id="article-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true">
-        <div class="fixed inset-0 bg-slate-950/85 backdrop-blur-md transition-opacity" onclick="closeArticleModal()"></div>
-
-        <div class="relative z-10 w-full max-w-4xl max-h-[92vh] flex flex-col rounded-3xl glass-panel border border-slate-500/25 shadow-2xl overflow-hidden animate-fade-up">
-            <!-- Modal Header -->
-            <div class="px-5 sm:px-7 py-4 border-b border-slate-500/15 flex items-center justify-between gap-3 bg-slate-900/50 shrink-0">
-                <div class="flex flex-wrap items-center gap-2 min-w-0">
-                    <span class="px-3 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-indigo-500/15 text-indigo-400 border border-indigo-500/25 flex items-center gap-1.5">
-                        <i class="fa-solid fa-dumbbell"></i>
-                        <span id="modal-discipline-name">Vận Động Trị Liệu</span>
-                    </span>
-                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
-                    <span id="modal-category-badge" class="px-3 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-cyan-500/15 text-cyan-400 border border-cyan-500/25 truncate">
-                        Chuyên đề
-                    </span>
-                    <span id="modal-region-badge" class="hidden px-3 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-teal-500/15 text-teal-300 border border-teal-500/25 items-center gap-1.5">
-                        <i class="fa-solid fa-person"></i>
-                        <span id="modal-region-text">Vùng</span>
-                    </span>
+            <!-- EMPTY STATE -->
+            <div id="empty-state" class="hidden glass-panel rounded-3xl py-16 px-6 text-center space-y-4">
+                <div class="w-16 h-16 rounded-2xl bg-slate-800/70 border border-slate-700/50 flex items-center justify-center mx-auto text-slate-400 text-2xl">
+                    <i class="fa-solid fa-folder-open"></i>
                 </div>
-
-                <button onclick="closeArticleModal()" class="w-9 h-9 rounded-xl bg-slate-800/80 hover:bg-rose-500 text-slate-300 hover:text-white flex items-center justify-center transition-all shrink-0" title="Đóng cửa sổ">
-                    <i class="fa-solid fa-xmark text-lg"></i>
+                <div class="space-y-1">
+                    <h3 class="text-lg font-extrabold">Không tìm thấy nội dung phù hợp</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">Thử thay đổi từ khóa tìm kiếm hoặc chọn sang chuyên đề khác.</p>
+                </div>
+                <button type="button" onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-extrabold transition-all shadow-lg shadow-emerald-500/20">
+                    Xem tất cả bài viết
                 </button>
             </div>
-
-            <!-- Modal Scrollable Content -->
-            <div class="p-5 sm:p-8 overflow-y-auto custom-scrollbar space-y-7 flex-grow">
-                <div class="text-center space-y-3 max-w-3xl mx-auto pt-1">
-                    <h2 id="modal-title" class="text-2xl sm:text-3xl md:text-4xl font-black tracking-tight leading-snug bg-gradient-to-r from-cyan-300 via-white to-indigo-300 bg-clip-text text-transparent">
-                        Tên Kỹ Thuật
-                    </h2>
-                    <div class="w-20 h-1 rounded-full bg-gradient-to-r from-cyan-400 to-indigo-500 mx-auto"></div>
-                </div>
-
-                <!-- Hình ảnh minh họa -->
-                <div id="modal-images-section" class="hidden space-y-3">
-                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-amber-400">
-                        <i class="fa-solid fa-images"></i> Hình ảnh minh họa kỹ thuật
-                    </div>
-                    <div id="modal-images-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
-                </div>
-
-                <!-- Video & Tài liệu PDF -->
-                <div id="modal-media-container" class="hidden space-y-6"></div>
-
-                <!-- Nội dung 7 mục lâm sàng -->
-                <div id="modal-body-wrapper" class="space-y-3">
-                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-cyan-400">
-                        <i class="fa-solid fa-book-medical"></i> Nội dung hướng dẫn chi tiết
-                    </div>
-                    <div id="modal-body-content" class="p-5 sm:p-6 rounded-2xl bg-slate-950/45 border border-slate-500/15 text-slate-200 space-y-4 leading-relaxed text-sm sm:text-base formatted-prose">
-                    </div>
-                </div>
-
-                <!-- Link bài viết gốc -->
-                <div id="modal-external-link-box" class="hidden pt-2 text-center"></div>
-            </div>
-
-            <!-- Modal Footer -->
-            <div class="px-5 sm:px-7 py-4 border-t border-slate-500/15 bg-slate-900/60 flex items-center justify-between gap-4 shrink-0">
-                <span class="text-[11px] text-slate-400 hidden sm:inline">
-                    <i class="fa-solid fa-circle-info text-cyan-400 mr-1"></i> Nhấn ESC hoặc nút Đóng để quay lại danh sách
-                </span>
-                <button onclick="closeArticleModal()" class="w-full sm:w-auto ml-auto px-7 py-2.5 rounded-xl bg-gradient-to-r from-cyan-500 to-indigo-500 hover:from-cyan-400 hover:to-indigo-400 text-slate-950 font-extrabold text-xs sm:text-sm tracking-wide shadow-lg shadow-cyan-500/20 transition-all active:scale-95 flex items-center justify-center gap-2">
-                    <i class="fa-solid fa-xmark"></i> Đóng cửa sổ
-                </button>
-            </div>
-        </div>
+        </main>
     </div>
 
+    <!-- JAVASCRIPT APPLICATION LOGIC -->
     <script>
         const firebaseConfig = {
             apiKey: "AIzaSyDyXmxsZAg6JxgcsujSIwMfbZTHscfJSCg",
@@ -329,8 +397,10 @@
         const auth = firebase.auth();
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'dulieuweb-6541e';
 
-        const CACHE_ARTICLES_KEY = `cache_vdtl_${appId}_articles_v2`;
-        const CACHE_CATS_KEY = `cache_vdtl_${appId}_cats_v2`;
+        // Cấu hình chuyên ngành Vận Động Trị Liệu
+        const TARGET_DISCIPLINE = 'vdtl';
+        const DEFAULT_PAGE_TITLE = 'Vận Động Trị Liệu - Kỹ Thuật Phục Hồi Chức Năng';
+        const DEFAULT_PAGE_DESC = 'Hệ thống tra cứu kỹ thuật Vận Động Trị Liệu chuyên sâu: tập tầm vận động, kéo giãn, mạnh cơ, thăng bằng, dáng đi và video hướng dẫn thực hành.';
 
         const getArticlesCollection = () => db.collection('artifacts/' + appId + '/public/data/articles');
         const getCategoriesCollection = () => db.collection('artifacts/' + appId + '/public/data/categories');
@@ -345,56 +415,696 @@
             { key: 'ghi_chu', label: '7. Ghi chú', colorClass: 'text-slate-400', icon: 'fas fa-sticky-note' }
         ];
 
-        const DEFAULT_VDTL_CATEGORIES = [
-            { key: 'tab_1', name: 'Xoa bóp', icon: 'fa-hands' },
-            { key: 'tab_2', name: 'Tập vận động', icon: 'fa-person-walking' },
-            { key: 'tab_3', name: 'Tập mạnh cơ', icon: 'fa-dumbbell' },
-            { key: 'tab_4', name: 'PNF', icon: 'fa-arrows-spin' },
-            { key: 'tab_5', name: 'Kéo giãn', icon: 'fa-up-right-and-down-left-from-center' },
-            { key: 'tab_6', name: 'Di động khớp', icon: 'fa-bone' }
-        ];
-
-        const CATEGORY_DESCRIPTIONS = {
-            all: 'Tổng hợp toàn bộ các kỹ thuật phục hồi chức năng vận động trị liệu phân chia theo từng vùng cơ thể.',
-            tab_1: 'Các kỹ thuật xoa bóp trị liệu mô mềm giúp giảm đau, thư giãn cơ, tăng tuần hoàn và chuẩn bị cho vận động.',
-            tab_2: 'Các bài tập vận động thụ động, chủ động có trợ giúp, chủ động tự do và có đề kháng nhằm duy trì tầm vận động khớp.',
-            tab_3: 'Các phương pháp tập luyện tăng sức mạnh và sức bền cơ bắp theo nguyên lý quá tải tăng tiến.',
-            tab_4: 'Kỹ thuật tạo thuận cảm thụ bản thể thần kinh cơ (PNF) theo các mẫu vận động chéo và xoắn.',
-            tab_5: 'Các kỹ thuật kéo giãn thụ động, tự kéo giãn và ức chế chủ động giúp cải thiện chiều dài mô mềm bị co rút.',
-            tab_6: 'Kỹ thuật di động khớp phụ trợ (trượt, lăn, kéo tách) giúp giảm đau và khôi phục cơ sinh học khớp.'
+        const DISCIPLINE_NAMES = {
+            dien_tri_lieu: 'Điện Trị Liệu',
+            vltl_benh_ly: 'Bệnh Học VLTL',
+            thu_co: 'Thử Cơ Bằng Tay',
+            'đo_tam_van_dong': 'Đo Tầm Vận Động',
+            hoat_dong_tl: 'Hoạt Động Trị Liệu',
+            ngon_ngu_tl: 'Ngôn Ngữ Trị Liệu',
+            vdtl: 'Vận Động Trị Liệu'
         };
 
-        const REGION_ORDER = ['chi trên', 'chi dưới', 'lưng', 'ngực - bụng', 'cổ'];
-
-        const REGION_META = {
-            'chi trên': { icon: 'fa-hand-paper', desc: 'Các kỹ thuật vận động trị liệu vùng vai, cánh tay, khuỷu, cẳng tay, cổ tay và bàn ngón tay.' },
-            'chi dưới': { icon: 'fa-shoe-prints', desc: 'Các kỹ thuật vận động trị liệu vùng háng, đùi, gối, cẳng chân, cổ chân và bàn chân.' },
-            'lưng': { icon: 'fa-child-reaching', desc: 'Các kỹ thuật vận động trị liệu cột sống thắt lưng, vùng lưng và cơ cạnh sống.' },
-            'ngực - bụng': { icon: 'fa-lungs', desc: 'Các kỹ thuật vận động trị liệu vùng lồng ngực, cơ hô hấp và thành bụng.' },
-            'cổ': { icon: 'fa-head-side-virus', desc: 'Các kỹ thuật vận động trị liệu cột sống cổ và vùng vai gáy.' }
+        const CATEGORY_ICON_MAP = {
+            vdtl_1: 'fa-person-walking',
+            vdtl_2: 'fa-dumbbell',
+            vdtl_3: 'fa-hands-holding',
+            vdtl_4: 'fa-arrows-up-down-left-right',
+            vdtl_5: 'fa-heart-pulse'
         };
 
-        let localCategories = [...DEFAULT_VDTL_CATEGORIES];
+        let dynamicCategories = {};
         let localArticles = [];
+        let isListLoaded = false;
         let currentCategory = 'all';
-        let currentSort = 'index';
         let searchQuery = '';
-        let currentModalArticle = null;
-        let currentModalVideos = [];
-        let activeModalVideoIndex = 0;
+        let currentSort = 'index';
+        let currentDetailArticle = null;
+        let currentDetailVideos = [];
+        let activeRequestedId = null;
 
-        const escapeHtml = (str) => !str ? '' : String(str).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        function isTargetDisciplineArticle(art) {
+            if (!art) return false;
+            return inferDiscipline(art) === TARGET_DISCIPLINE;
+        }
+
+        function getUrlContentId() {
+            const params = new URLSearchParams(window.location.search);
+            const id = params.get('id') || params.get('slug');
+            return id ? id.trim() : '';
+        }
+
+        function createSlug(str) {
+            if (!str) return '';
+            return String(str)
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd').replace(/Đ/g, 'D')
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/\s+/g, '-')
+                .replace(/-+/g, '-');
+        }
+
+        function getArticleRouteParam(article) {
+            if (article.slug && String(article.slug).trim() !== '') {
+                return createSlug(article.slug);
+            }
+            const titleSlug = createSlug(article.title);
+            if (titleSlug) {
+                return titleSlug;
+            }
+            return article.id;
+        }
+
+        function buildArticleUrl(article) {
+            const url = new URL(window.location.href);
+            url.search = '';
+            url.hash = '';
+            url.searchParams.set('id', getArticleRouteParam(article));
+            return url.toString();
+        }
+
+        function navigateToArticle(articleOrId, event) {
+            if (event) {
+                if (event.ctrlKey || event.metaKey || event.button === 1) return;
+                event.preventDefault();
+            }
+            const targetId = typeof articleOrId === 'string'
+                ? articleOrId
+                : getArticleRouteParam(articleOrId);
+
+            const url = new URL(window.location.href);
+            url.searchParams.delete('slug');
+            url.searchParams.set('id', targetId);
+            window.history.pushState({ id: targetId }, '', url.toString());
+
+            handleRouteChange();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateToList(event, categoryFilter = null) {
+            if (event) {
+                if (event.ctrlKey || event.metaKey || event.button === 1) return;
+                event.preventDefault();
+            }
+            if (categoryFilter) {
+                currentCategory = categoryFilter;
+            }
+            const url = new URL(window.location.href);
+            url.searchParams.delete('id');
+            url.searchParams.delete('slug');
+            window.history.pushState({}, '', url.toString());
+
+            handleRouteChange();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('popstate', () => {
+            handleRouteChange();
+        });
+
+        async function handleRouteChange() {
+            const contentId = getUrlContentId();
+            const listView = document.getElementById('default-list-view');
+            const detailView = document.getElementById('dynamic-detail-view');
+
+            if (!contentId) {
+                activeRequestedId = null;
+                currentDetailArticle = null;
+                detailView.classList.add('hidden');
+                listView.classList.remove('hidden');
+
+                updateSeoMetadata({
+                    title: DEFAULT_PAGE_TITLE,
+                    description: DEFAULT_PAGE_DESC,
+                    url: window.location.href,
+                    image: ''
+                });
+
+                if (!isListLoaded) {
+                    loadListArticles();
+                } else {
+                    renderCategoryTabs();
+                    renderArticles();
+                }
+                return;
+            }
+
+            activeRequestedId = contentId;
+            listView.classList.add('hidden');
+            detailView.classList.remove('hidden');
+
+            await fetchAndRenderSingleArticle(contentId);
+        }
+
+        async function fetchAndRenderSingleArticle(contentId) {
+            const loadingEl = document.getElementById('detail-loading-state');
+            const errorEl = document.getElementById('detail-error-state');
+            const articleEl = document.getElementById('detail-article-container');
+            const relatedEl = document.getElementById('related-articles-section');
+
+            loadingEl.classList.remove('hidden');
+            errorEl.classList.add('hidden');
+            articleEl.classList.add('hidden');
+            relatedEl.classList.add('hidden');
+
+            try {
+                await ensureFirebaseAuth();
+
+                const normalizedTargetSlug = createSlug(contentId);
+                let foundArticle = null;
+
+                const cachedInSession = localArticles.find(a =>
+                    isTargetDisciplineArticle(a) && (
+                        a.id === contentId ||
+                        (a.slug && createSlug(a.slug) === normalizedTargetSlug) ||
+                        createSlug(a.title) === normalizedTargetSlug
+                    )
+                );
+
+                if (cachedInSession) {
+                    foundArticle = cachedInSession;
+                } else {
+                    const slugQuery = await getArticlesCollection()
+                        .where('slug', '==', normalizedTargetSlug)
+                        .limit(5)
+                        .get();
+
+                    if (!slugQuery.empty) {
+                        slugQuery.forEach(doc => {
+                            if (!foundArticle) {
+                                const candidate = { id: doc.id, ...doc.data() };
+                                if (isTargetDisciplineArticle(candidate)) {
+                                    foundArticle = candidate;
+                                }
+                            }
+                        });
+                    }
+
+                    if (!foundArticle) {
+                        const docSnap = await getArticlesCollection().doc(contentId).get();
+                        if (docSnap.exists) {
+                            const candidate = { id: docSnap.id, ...docSnap.data() };
+                            if (isTargetDisciplineArticle(candidate)) {
+                                foundArticle = candidate;
+                            }
+                        }
+                    }
+
+                    if (!foundArticle) {
+                        const items = await fetchOnlyTargetDisciplineArticles();
+                        foundArticle = items.find(item =>
+                            item.id === contentId ||
+                            (item.slug && createSlug(item.slug) === normalizedTargetSlug) ||
+                            createSlug(item.title) === normalizedTargetSlug
+                        ) || null;
+                    }
+                }
+
+                if (activeRequestedId !== contentId) return;
+
+                loadingEl.classList.add('hidden');
+
+                if (!foundArticle) {
+                    showDetailError(
+                        'Không tìm thấy nội dung Vận Động Trị Liệu',
+                        `Không tìm thấy kỹ thuật Vận Động Trị Liệu tương ứng với đường dẫn "?id=${contentId}". Nội dung có thể thuộc chuyên ngành khác hoặc không tồn tại.`,
+                        false
+                    );
+                    updateSeoMetadata({
+                        title: 'Không tìm thấy nội dung - ' + DEFAULT_PAGE_TITLE,
+                        description: DEFAULT_PAGE_DESC,
+                        url: window.location.href
+                    });
+                    return;
+                }
+
+                const canonicalSlug = getArticleRouteParam(foundArticle);
+                if (canonicalSlug && canonicalSlug !== contentId) {
+                    const cleanUrl = new URL(window.location.href);
+                    cleanUrl.searchParams.delete('slug');
+                    cleanUrl.searchParams.set('id', canonicalSlug);
+                    window.history.replaceState({ id: canonicalSlug }, '', cleanUrl.toString());
+                    activeRequestedId = canonicalSlug;
+                }
+
+                currentDetailArticle = foundArticle;
+                renderDetailArticle(foundArticle);
+                loadRelatedArticles(foundArticle);
+
+            } catch (error) {
+                if (activeRequestedId !== contentId) return;
+                console.error('Lỗi truy xuất Firestore:', error);
+                loadingEl.classList.add('hidden');
+                showDetailError(
+                    'Lỗi kết nối dữ liệu',
+                    'Không thể tải nội dung từ máy chủ. Vui lòng kiểm tra kết nối Internet và thử lại.',
+                    true
+                );
+            }
+        }
+
+        function showDetailError(title, desc, canRetry) {
+            const errorEl = document.getElementById('detail-error-state');
+            const titleEl = document.getElementById('detail-error-title');
+            const descEl = document.getElementById('detail-error-desc');
+            const retryBtn = document.getElementById('detail-retry-btn');
+
+            titleEl.textContent = title;
+            descEl.textContent = desc;
+            retryBtn.classList.toggle('hidden', !canRetry);
+            errorEl.classList.remove('hidden');
+        }
+
+        function retryLoadCurrentId() {
+            const contentId = getUrlContentId();
+            if (contentId) {
+                fetchAndRenderSingleArticle(contentId);
+            }
+        }
+
+        function renderDetailArticle(article) {
+            const container = document.getElementById('detail-article-container');
+            const discEl = document.getElementById('detail-discipline-name');
+            const catEl = document.getElementById('detail-category-badge');
+            const slugBadgeEl = document.getElementById('detail-slug-badge');
+            const titleEl = document.getElementById('detail-title');
+            const imagesSec = document.getElementById('detail-images-section');
+            const imagesGrid = document.getElementById('detail-images-grid');
+            const mediaContainer = document.getElementById('detail-media-container');
+            const bodyWrapper = document.getElementById('detail-body-wrapper');
+            const bodyContent = document.getElementById('detail-body-content');
+            const extLinkBox = document.getElementById('detail-external-link-box');
+
+            const discKey = inferDiscipline(article);
+            discEl.textContent = DISCIPLINE_NAMES[discKey] || 'Vận Động Trị Liệu';
+            catEl.textContent = getCategoryDisplayName(article.categoryKey);
+            slugBadgeEl.textContent = `ID: ${getArticleRouteParam(article)}`;
+            titleEl.textContent = article.title || 'Chi tiết nội dung';
+
+            const images = getArticleImages(article);
+            if (images.length > 0) {
+                imagesSec.classList.remove('hidden');
+                imagesGrid.innerHTML = images.map((img, i) => `
+                    <a href="${escapeHtml(img.url)}" target="_blank" rel="noopener" class="group block rounded-2xl overflow-hidden border border-slate-500/20 bg-slate-950/70 hover:border-emerald-400 transition-all shadow-lg">
+                        <div class="aspect-video w-full overflow-hidden bg-slate-950">
+                            <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.label || `Hình ${i + 1}`)}"
+                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                                 onerror="this.parentElement.innerHTML='<div class=\\'w-full h-full flex items-center justify-center text-slate-500 text-xs\\'><i class=\\'fa-solid fa-image-slash mr-1.5\\'></i>Không tải được ảnh</div>'">
+                        </div>
+                        <div class="px-3.5 py-2 text-xs font-semibold text-slate-300 flex items-center justify-between gap-2">
+                            <span class="truncate">${escapeHtml(img.label || `Hình minh họa ${i + 1}`)}</span>
+                            <i class="fa-solid fa-up-right-from-square text-[10px] text-emerald-400 shrink-0"></i>
+                        </div>
+                    </a>
+                `).join('');
+            } else {
+                imagesSec.classList.add('hidden');
+                imagesGrid.innerHTML = '';
+            }
+
+            const videos = getArticleVideos(article);
+            const pdfs = getArticlePdfs(article);
+            currentDetailVideos = videos;
+
+            mediaContainer.innerHTML = '';
+            let hasMedia = false;
+
+            if (videos.length > 0) {
+                hasMedia = true;
+                const firstParsed = parseVideoSource(videos[0].rawUrl);
+                const playerInner = renderVideoPlayerHtml(firstParsed);
+
+                const playlistHtml = videos.length > 1 ? `
+                    <div class="flex flex-wrap gap-2 pt-2">
+                        ${videos.map((v, idx) => `
+                            <button type="button" onclick="switchDetailVideo(${idx}, this)"
+                                    class="detail-vid-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
+                                        idx === 0
+                                            ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/25'
+                                            : 'glass-panel text-slate-300 hover:border-rose-400/50'
+                                    }">
+                                <i class="fa-solid fa-play text-[10px]"></i>
+                                <span>${escapeHtml(v.label)}</span>
+                            </button>
+                        `).join('')}
+                    </div>
+                ` : '';
+
+                mediaContainer.innerHTML += `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-950/55 border border-rose-500/20 space-y-3">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-2">
+                                <i class="fa-solid fa-circle-play"></i>
+                                <span id="detail-active-video-label">${escapeHtml(videos[0].label)}</span>
+                            </span>
+                            <a id="detail-video-direct-link" href="${escapeHtml(videos[0].rawUrl)}" target="_blank" rel="noopener"
+                               class="text-[11px] font-bold text-slate-400 hover:text-emerald-400 flex items-center gap-1">
+                                <span>Mở nguồn gốc</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                            </a>
+                        </div>
+                        <div id="detail-video-stage" class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-slate-800 shadow-2xl">
+                            ${playerInner}
+                        </div>
+                        ${playlistHtml}
+                    </div>
+                `;
+            }
+
+            if (pdfs.length > 0) {
+                hasMedia = true;
+                mediaContainer.innerHTML += `
+                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-950/55 border border-emerald-500/20 space-y-4">
+                        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-file-pdf"></i> Tài liệu PDF đính kèm (${pdfs.length})
+                        </div>
+                        <div class="space-y-4">
+                            ${pdfs.map((pdf, idx) => `
+                                <div class="rounded-2xl overflow-hidden bg-slate-900/90 border border-slate-700/60 hover:border-emerald-400/50 transition-all shadow-lg">
+                                    <div class="px-4 py-3 bg-slate-900 border-b border-slate-700/60 flex items-center justify-between gap-3">
+                                        <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
+                                           class="flex items-center gap-3 min-w-0 group">
+                                            <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-base shrink-0">
+                                                <i class="fa-solid fa-file-pdf"></i>
+                                            </div>
+                                            <span class="text-xs sm:text-sm font-bold truncate group-hover:text-emerald-300 transition-colors">${escapeHtml(pdf.label)}</span>
+                                        </a>
+                                        <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
+                                           class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 transition-all">
+                                            <i class="fa-brands fa-google-drive"></i>
+                                            <span>Mở Google Drive</span>
+                                        </a>
+                                    </div>
+                                    <div class="relative w-full h-[460px] sm:h-[600px] bg-slate-950 group">
+                                        <iframe src="${escapeHtml(pdf.previewUrl)}"
+                                                class="w-full h-full border-0"
+                                                title="${escapeHtml(pdf.label || `Tài liệu PDF ${idx + 1}`)}"
+                                                loading="lazy"
+                                                allow="autoplay">
+                                        </iframe>
+                                        <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
+                                           title="Nhấp để mở tài liệu trên Google Drive"
+                                           class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-500/40 backdrop-blur-md text-[11px] font-extrabold flex items-center gap-1.5 shadow-xl transition-all">
+                                            <i class="fa-solid fa-up-right-from-square"></i>
+                                            <span>Mở trên Google Drive</span>
+                                        </a>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    </div>
+                `;
+            }
+
+            mediaContainer.classList.toggle('hidden', !hasMedia);
+
+            const structuredHtml = article.sections ? buildStructuredContentHtml(article.sections) : '';
+            const finalBodyHtml = structuredHtml && structuredHtml.trim() !== '' ? structuredHtml : (article.content || '');
+
+            if (finalBodyHtml && finalBodyHtml.trim() !== '') {
+                bodyWrapper.classList.remove('hidden');
+                bodyContent.innerHTML = finalBodyHtml;
+            } else {
+                bodyWrapper.classList.add('hidden');
+                bodyContent.innerHTML = '';
+            }
+
+            if (article.articleUrl && article.articleUrl.trim() !== '') {
+                const normArticleUrl = normalizeUrl(article.articleUrl);
+                extLinkBox.classList.remove('hidden');
+                extLinkBox.innerHTML = `
+                    <a href="${escapeHtml(normArticleUrl)}" target="_blank" rel="noopener"
+                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-emerald-500/15 hover:bg-emerald-500 text-emerald-400 hover:text-slate-950 border border-emerald-500/30 text-xs font-extrabold transition-all">
+                        <i class="fa-solid fa-globe"></i> Mở trang tài liệu chi tiết đầy đủ
+                    </a>
+                `;
+            } else {
+                extLinkBox.classList.add('hidden');
+                extLinkBox.innerHTML = '';
+            }
+
+            container.classList.remove('hidden');
+
+            const plainSummary = extractPlainSummary(article);
+            updateSeoMetadata({
+                title: `${article.title} - Vận Động Trị Liệu`,
+                description: plainSummary,
+                url: window.location.href,
+                image: images.length > 0 ? images[0].url : ''
+            });
+        }
+
+        function extractPlainSummary(article) {
+            let rawText = '';
+            if (article.sections && article.sections.dai_cuong) {
+                rawText = article.sections.dai_cuong;
+            } else if (article.content) {
+                rawText = article.content;
+            }
+            if (!rawText) {
+                return `Tài liệu chuyên môn chi tiết về ${article.title} - Hệ thống Vận Động Trị Liệu.`;
+            }
+            const tmp = document.createElement('div');
+            tmp.innerHTML = rawText;
+            const cleaned = (tmp.textContent || tmp.innerText || '').replace(/\s+/g, ' ').trim();
+            return cleaned ? cleaned.slice(0, 160) + (cleaned.length > 160 ? '...' : '') : DEFAULT_PAGE_DESC;
+        }
+
+        function updateSeoMetadata({ title, description, url, image }) {
+            document.title = title || DEFAULT_PAGE_TITLE;
+
+            let metaDesc = document.querySelector('meta[name="description"]');
+            if (!metaDesc) {
+                metaDesc = document.createElement('meta');
+                metaDesc.setAttribute('name', 'description');
+                document.head.appendChild(metaDesc);
+            }
+            metaDesc.setAttribute('content', description || DEFAULT_PAGE_DESC);
+
+            const canonicalEl = document.getElementById('canonical-url');
+            if (canonicalEl) canonicalEl.setAttribute('href', url || window.location.href);
+
+            const ogTitle = document.getElementById('og-title');
+            const ogDesc = document.getElementById('og-description');
+            const ogUrl = document.getElementById('og-url');
+            const ogImg = document.getElementById('og-image');
+
+            if (ogTitle) ogTitle.setAttribute('content', title || DEFAULT_PAGE_TITLE);
+            if (ogDesc) ogDesc.setAttribute('content', description || DEFAULT_PAGE_DESC);
+            if (ogUrl) ogUrl.setAttribute('content', url || window.location.href);
+            if (ogImg && image) ogImg.setAttribute('content', image);
+        }
+
+        async function loadRelatedArticles(currentArticle) {
+            const sectionEl = document.getElementById('related-articles-section');
+            const gridEl = document.getElementById('related-articles-grid');
+            if (!sectionEl || !gridEl) return;
+
+            try {
+                let candidates = [];
+                if (localArticles.length > 1) {
+                    candidates = localArticles.filter(a => a.id !== currentArticle.id && isTargetDisciplineArticle(a));
+                } else {
+                    const items = await fetchOnlyTargetDisciplineArticles();
+                    candidates = items.filter(a => a.id !== currentArticle.id);
+                }
+
+                const sameCat = candidates.filter(a => a.categoryKey === currentArticle.categoryKey);
+                const finalRelated = (sameCat.length > 0 ? sameCat : candidates).slice(0, 3);
+
+                if (finalRelated.length === 0) {
+                    sectionEl.classList.add('hidden');
+                    return;
+                }
+
+                gridEl.innerHTML = finalRelated.map(rel => {
+                    const href = buildArticleUrl(rel);
+                    const imgs = getArticleImages(rel);
+                    const catName = getCategoryDisplayName(rel.categoryKey);
+                    return `
+                        <a href="${escapeHtml(href)}" onclick="navigateToArticle('${escapeHtml(getArticleRouteParam(rel))}', event)"
+                           class="tech-card rounded-2xl p-4 flex items-center gap-3.5 group">
+                            <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-900 border border-slate-700/50 shrink-0">
+                                ${imgs.length > 0
+                                    ? `<img src="${escapeHtml(imgs[0].url)}" alt="${escapeHtml(rel.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">`
+                                    : `<div class="w-full h-full flex items-center justify-center text-emerald-400 bg-emerald-500/10"><i class="fa-solid fa-person-running"></i></div>`
+                                }
+                            </div>
+                            <div class="min-w-0 flex-grow space-y-1">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-emerald-400 block truncate">
+                                    ${escapeHtml(catName)}
+                                </span>
+                                <h4 class="text-xs sm:text-sm font-bold text-slate-100 group-hover:text-emerald-400 line-clamp-2 transition-colors">
+                                    ${escapeHtml(rel.title)}
+                                </h4>
+                            </div>
+                        </a>
+                    `;
+                }).join('');
+
+                sectionEl.classList.remove('hidden');
+            } catch (e) {
+                console.warn('Không thể tải bài viết liên quan:', e);
+            }
+        }
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toast-notification');
+            const icon = document.getElementById('toast-icon');
+            const msg = document.getElementById('toast-message');
+            if (!toast || !msg) return;
+
+            msg.textContent = message;
+            icon.className = isError
+                ? 'fa-solid fa-circle-exclamation text-rose-400 text-base'
+                : 'fa-solid fa-circle-check text-emerald-400 text-base';
+
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3200);
+        }
+
+        async function copyCurrentArticleUrl() {
+            const shareUrl = window.location.href;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(shareUrl);
+                } else {
+                    const textArea = document.createElement('textarea');
+                    textArea.value = shareUrl;
+                    textArea.style.position = 'fixed';
+                    textArea.style.left = '-9999px';
+                    document.body.appendChild(textArea);
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                }
+                showToast('Đã sao chép đường dẫn bài viết!');
+            } catch (err) {
+                showToast('Không thể tự động sao chép, hãy sao chép trên thanh địa chỉ.', true);
+            }
+        }
+
+        function shareSocial(platform) {
+            const shareUrl = encodeURIComponent(window.location.href);
+            const shareTitle = encodeURIComponent(document.title);
+            let targetUrl = '';
+
+            if (platform === 'facebook') {
+                targetUrl = `https://www.facebook.com/sharer/sharer.php?u=${shareUrl}`;
+            } else if (platform === 'messenger') {
+                const isMobile = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
+                if (isMobile) {
+                    targetUrl = `fb-messenger://share/?link=${shareUrl}`;
+                } else {
+                    copyCurrentArticleUrl();
+                    window.open('https://www.messenger.com/', '_blank', 'noopener');
+                    return;
+                }
+            } else if (platform === 'zalo') {
+                copyCurrentArticleUrl();
+                targetUrl = `https://zalo.me/share?url=${shareUrl}&title=${shareTitle}`;
+            }
+
+            if (targetUrl) {
+                window.open(targetUrl, '_blank', 'width=620,height=540,noopener,noreferrer');
+            }
+        }
+
+        async function shareNative() {
+            const shareData = {
+                title: document.title,
+                text: currentDetailArticle ? `Xem bài viết: ${currentDetailArticle.title}` : document.title,
+                url: window.location.href
+            };
+
+            if (navigator.share) {
+                try {
+                    await navigator.share(shareData);
+                } catch (err) {
+                    if (err.name !== 'AbortError') copyCurrentArticleUrl();
+                }
+            } else {
+                copyCurrentArticleUrl();
+            }
+        }
+
+        const escapeHtml = (str) => !str ? '' : String(str)
+            .replace(/&/g, "&amp;")
+            .replace(/</g, "&lt;")
+            .replace(/>/g, "&gt;")
+            .replace(/"/g, "&quot;");
+
+        function normalizeUrl(rawUrl) {
+            if (!rawUrl) return '';
+            let url = String(rawUrl).trim();
+            if (!url) return '';
+
+            const gdriveFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (gdriveFileMatch && gdriveFileMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${gdriveFileMatch[1]}`;
+            }
+            const gdriveOpenMatch = url.match(/drive\.google\.com\/(?:open|uc)\?.*id=([a-zA-Z0-9_-]+)/);
+            if (gdriveOpenMatch && gdriveOpenMatch[1]) {
+                return `https://lh3.googleusercontent.com/d/${gdriveOpenMatch[1]}`;
+            }
+
+            if (/^(https?:\/\/|data:image\/)/i.test(url)) return url;
+
+            url = url.replace(/\\/g, '/');
+            if (!url.startsWith('/')) url = '/' + url;
+            return url;
+        }
+
+        function parsePdfSource(rawUrl) {
+            if (!rawUrl) return { previewUrl: '', driveUrl: '' };
+            let url = String(rawUrl).trim();
+            if (!url) return { previewUrl: '', driveUrl: '' };
+
+            const gdFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (gdFileMatch && gdFileMatch[1]) {
+                return {
+                    previewUrl: `https://drive.google.com/file/d/${gdFileMatch[1]}/preview`,
+                    driveUrl: `https://drive.google.com/file/d/${gdFileMatch[1]}/view`
+                };
+            }
+            const gdOpenMatch = url.match(/drive\.google\.com\/(?:open|uc)\?.*id=([a-zA-Z0-9_-]+)/);
+            if (gdOpenMatch && gdOpenMatch[1]) {
+                return {
+                    previewUrl: `https://drive.google.com/file/d/${gdOpenMatch[1]}/preview`,
+                    driveUrl: `https://drive.google.com/file/d/${gdOpenMatch[1]}/view`
+                };
+            }
+            const lh3Match = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
+            if (lh3Match && lh3Match[1]) {
+                return {
+                    previewUrl: `https://drive.google.com/file/d/${lh3Match[1]}/preview`,
+                    driveUrl: `https://drive.google.com/file/d/${lh3Match[1]}/view`
+                };
+            }
+
+            if (!/^https?:\/\//i.test(url)) {
+                url = url.replace(/\\/g, '/');
+                if (!url.startsWith('/')) url = '/' + url;
+            }
+            return {
+                previewUrl: url,
+                driveUrl: url
+            };
+        }
 
         function isHtmlEmpty(html) {
             if (!html) return true;
             const tmp = document.createElement('div');
             tmp.innerHTML = html;
             return !tmp.textContent.trim() && !tmp.querySelector('img');
-        }
-
-        function hasAnySectionContent(sectionsObj) {
-            if (!sectionsObj || typeof sectionsObj !== 'object') return false;
-            return SECTION_DEFS.some(sec => !isHtmlEmpty(sectionsObj[sec.key]));
         }
 
         function buildStructuredContentHtml(sectionsObj) {
@@ -404,11 +1114,11 @@
                 const rawHtml = sectionsObj[sec.key] || '';
                 if (!isHtmlEmpty(rawHtml)) {
                     blocks.push(`
-                        <div class="phcn-sec-block space-y-1.5">
+                        <div class="phcn-sec-block space-y-1.5 pb-4 border-b border-slate-500/10 last:border-b-0 last:pb-0">
                             <p class="font-extrabold ${sec.colorClass} text-xs sm:text-sm uppercase tracking-wide flex items-center gap-2">
                                 <i class="${sec.icon}"></i> <span>${sec.label}</span>
                             </p>
-                            <div class="pl-1 space-y-1 formatted-prose">${rawHtml}</div>
+                            <div class="pl-1 space-y-1.5 formatted-prose text-slate-200">${rawHtml}</div>
                         </div>
                     `);
                 }
@@ -416,573 +1126,103 @@
             return blocks.join('\n');
         }
 
-        function getRegionSortIndex(regionStr) {
-            const norm = (regionStr || '').trim().toLowerCase();
-            if (!norm) return 999;
-            const exactIdx = REGION_ORDER.indexOf(norm);
-            if (exactIdx !== -1) return exactIdx;
-            const partialIdx = REGION_ORDER.findIndex(r => norm.includes(r) || r.includes(norm));
-            return partialIdx !== -1 ? partialIdx : 500;
-        }
-
-        function getRegionInfo(regionStr) {
-            const clean = (regionStr || '').trim();
-            if (!clean) {
-                return {
-                    label: 'Kỹ thuật chung / Chưa phân vùng',
-                    icon: 'fa-layer-group',
-                    desc: 'Các kỹ thuật vận động trị liệu áp dụng chung hoặc chưa gắn vùng giải phẫu cụ thể.'
-                };
-            }
-            const lower = clean.toLowerCase();
-            const matchedKey = REGION_ORDER.find(k => lower === k || lower.includes(k) || k.includes(lower));
-            if (matchedKey && REGION_META[matchedKey]) {
-                return {
-                    label: clean,
-                    icon: REGION_META[matchedKey].icon,
-                    desc: REGION_META[matchedKey].desc
-                };
-            }
-            return {
-                label: clean,
-                icon: 'fa-person',
-                desc: `Tổng hợp các kỹ thuật vận động trị liệu thuộc vùng ${clean}.`
-            };
-        }
-
-        function isVdtlArticle(art) {
-            if (!art) return false;
-            if (art.disciplineKey) return art.disciplineKey === 'vdtl';
-            const ck = art.categoryKey || '';
-            return ck.startsWith('tab_') || localCategories.some(c => c.key === ck);
-        }
-
-        function normalizeImageUrl(rawUrl) {
-            if (!rawUrl) return '';
-            let url = String(rawUrl).trim();
-            if (!url) return '';
-            const gdriveFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-            if (gdriveFileMatch && gdriveFileMatch[1]) return `https://lh3.googleusercontent.com/d/${gdriveFileMatch[1]}`;
-            const gdriveOpenMatch = url.match(/drive\.google\.com\/(?:open|uc)\?.*id=([a-zA-Z0-9_-]+)/);
-            if (gdriveOpenMatch && gdriveOpenMatch[1]) return `https://lh3.googleusercontent.com/d/${gdriveOpenMatch[1]}`;
-            if (/^(https?:\/\/|data:image\/)/i.test(url)) return url;
-            url = url.replace(/\\/g, '/');
-            if (!url.startsWith('/')) url = '/' + url;
-            return url;
-        }
-
-        function normalizePdfUrl(rawUrl) {
-            if (!rawUrl) return '';
-            let url = String(rawUrl).trim();
-            if (!url) return '';
-            const gdriveFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
-            if (gdriveFileMatch && gdriveFileMatch[1]) return `https://drive.google.com/file/d/${gdriveFileMatch[1]}/view`;
-            const gdriveOpenMatch = url.match(/drive\.google\.com\/(?:open|uc)\?.*id=([a-zA-Z0-9_-]+)/);
-            if (gdriveOpenMatch && gdriveOpenMatch[1]) return `https://drive.google.com/file/d/${gdriveOpenMatch[1]}/view`;
-            if (/^https?:\/\//i.test(url)) return url;
-            url = url.replace(/\\/g, '/');
-            if (!url.startsWith('/')) url = '/' + url;
-            return url;
-        }
-
         function getArticleImages(art) {
             if (Array.isArray(art.imageUrls) && art.imageUrls.length > 0) {
                 return art.imageUrls
                     .map(img => ({
-                        url: normalizeImageUrl(typeof img === 'string' ? img : img.url),
+                        url: normalizeUrl(typeof img === 'string' ? img : img.url),
                         label: (typeof img === 'object' && img.label) ? img.label : ''
                     }))
                     .filter(item => item.url);
             }
             if (art.imageUrl) {
-                const norm = normalizeImageUrl(art.imageUrl);
+                const norm = normalizeUrl(art.imageUrl);
                 return norm ? [{ url: norm, label: 'Hình minh họa' }] : [];
             }
             return [];
         }
 
         function getArticleVideos(art) {
+            const list = [];
             if (Array.isArray(art.videoUrls) && art.videoUrls.length > 0) {
-                return art.videoUrls.map((v, idx) => ({
-                    rawUrl: (v.url || '').trim(),
-                    label: (v.label || '').trim() || `Video hướng dẫn ${idx + 1}`,
-                    sections: v.sections || null,
-                    content: v.content || ''
-                }));
+                art.videoUrls.forEach((v, i) => {
+                    const raw = typeof v === 'string' ? v : v.url;
+                    if (raw && raw.trim()) {
+                        list.push({
+                            rawUrl: raw.trim(),
+                            label: (typeof v === 'object' && v.label) ? v.label : `Video hướng dẫn ${i + 1}`
+                        });
+                    }
+                });
+            } else if (art.videoUrl && art.videoUrl.trim()) {
+                list.push({ rawUrl: art.videoUrl.trim(), label: 'Video hướng dẫn thực hành' });
             }
-            if (art.videoUrl) {
-                return [{ rawUrl: art.videoUrl.trim(), label: 'Video hướng dẫn', sections: null, content: '' }];
-            }
-            return [];
+            return list;
         }
 
         function getArticlePdfs(art) {
+            const list = [];
             if (Array.isArray(art.pdfUrls) && art.pdfUrls.length > 0) {
-                return art.pdfUrls
-                    .filter(p => p && p.url)
-                    .map((p, idx) => ({
-                        url: normalizePdfUrl(p.url),
-                        label: (p.label || '').trim() || `Tài liệu PDF ${idx + 1}`
-                    }));
-            }
-            if (art.pdfUrl) {
-                return [{ url: normalizePdfUrl(art.pdfUrl), label: 'Tài liệu PDF đính kèm' }];
-            }
-            return [];
-        }
-
-        function parseVideoSource(url) {
-            if (!url) return { type: 'none', src: '' };
-            const ytMatch = url.match(/^.*(youtu.be\/|v\/|u\/\w\/|embed\/|shorts\/|watch\?v=|\&v=)([^#\&\?]*).*/);
-            if (ytMatch && ytMatch[2] && ytMatch[2].length === 11) {
-                return { type: 'iframe', src: `https://www.youtube.com/embed/${ytMatch[2]}?rel=0` };
-            }
-            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url)) {
-                return { type: 'video', src: url };
-            }
-            return { type: 'iframe', src: url };
-        }
-
-        function getCategoryDisplayName(key) {
-            const found = localCategories.find(c => c.key === key);
-            return found ? found.name : 'Vận động trị liệu';
-        }
-
-        function createFallbackSvgThumb(title) {
-            const safeTitle = escapeHtml((title || 'Vận động trị liệu').slice(0, 32));
-            return `
-                <div class="w-full h-full bg-gradient-to-br from-slate-900 via-cyan-950/60 to-indigo-950/70 flex flex-col items-center justify-center p-4 text-center">
-                    <div class="w-11 h-11 rounded-2xl bg-cyan-500/15 border border-cyan-400/25 text-cyan-400 flex items-center justify-center text-lg mb-2">
-                        <i class="fa-solid fa-dumbbell"></i>
-                    </div>
-                    <span class="text-[11px] font-bold text-slate-300 line-clamp-1">${safeTitle}</span>
-                </div>
-            `;
-        }
-
-        // =========================================================
-        // CACHE & CATEGORY TABS
-        // =========================================================
-        function loadCacheInstant() {
-            try {
-                const cachedCats = localStorage.getItem(CACHE_CATS_KEY);
-                const cachedArts = localStorage.getItem(CACHE_ARTICLES_KEY);
-                if (cachedCats) {
-                    const parsed = JSON.parse(cachedCats);
-                    if (Array.isArray(parsed) && parsed.length > 0) localCategories = parsed;
-                }
-                if (cachedArts) {
-                    const parsedArts = JSON.parse(cachedArts);
-                    if (Array.isArray(parsedArts)) localArticles = parsedArts;
-                }
-                renderCategoryTabs();
-                if (cachedArts) {
-                    updateRegionFilterOptions();
-                    renderArticles();
-                }
-            } catch (e) { console.warn("Cache read skipped", e); }
-        }
-
-        function saveCacheInstant() {
-            try {
-                localStorage.setItem(CACHE_CATS_KEY, JSON.stringify(localCategories));
-                localStorage.setItem(CACHE_ARTICLES_KEY, JSON.stringify(localArticles));
-            } catch (e) { console.warn("Cache write skipped", e); }
-        }
-
-        function getCategoryIcon(catKey) {
-            const found = DEFAULT_VDTL_CATEGORIES.find(c => c.key === catKey);
-            return found ? found.icon : 'fa-dumbbell';
-        }
-
-        function renderCategoryTabs() {
-            const container = document.getElementById('category-tabs');
-            if (!container) return;
-
-            const allCount = localArticles.length;
-            const tabsData = [
-                { key: 'all', name: 'Tất cả chuyên đề', icon: 'fa-layer-group', count: allCount },
-                ...localCategories.map(cat => ({
-                    key: cat.key,
-                    name: cat.name,
-                    icon: getCategoryIcon(cat.key),
-                    count: localArticles.filter(a => a.categoryKey === cat.key).length
-                }))
-            ];
-
-            container.innerHTML = tabsData.map(tab => {
-                const isActive = currentCategory === tab.key;
-                return `
-                    <button type="button" onclick="selectCategory('${escapeHtml(tab.key)}', this)"
-                            class="snap-start shrink-0 px-4 py-2.5 rounded-2xl text-xs font-extrabold flex items-center gap-2 transition-all ${
-                                isActive
-                                    ? 'bg-gradient-to-r from-cyan-400 to-teal-400 text-slate-950 shadow-lg shadow-cyan-500/25'
-                                    : 'glass-panel text-slate-300 hover:text-cyan-300 hover:border-cyan-500/35'
-                            }">
-                        <i class="fa-solid ${tab.icon}"></i>
-                        <span>${escapeHtml(tab.name)}</span>
-                        <span class="px-2 py-0.5 rounded-full text-[10px] font-black ${
-                            isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-800 text-cyan-400'
-                        }">${tab.count}</span>
-                    </button>
-                `;
-            }).join('');
-
-            const headlineEl = document.getElementById('cat-headline');
-            const sublineEl = document.getElementById('cat-subline');
-            const iconBadgeEl = document.getElementById('cat-icon-badge');
-
-            if (currentCategory === 'all') {
-                headlineEl.textContent = 'Tất cả kỹ thuật Vận động trị liệu';
-                sublineEl.textContent = CATEGORY_DESCRIPTIONS.all;
-                iconBadgeEl.innerHTML = `<i class="fa-solid fa-dumbbell"></i>`;
-            } else {
-                const activeCat = localCategories.find(c => c.key === currentCategory);
-                headlineEl.textContent = activeCat ? activeCat.name : 'Chuyên đề Vận động trị liệu';
-                sublineEl.textContent = CATEGORY_DESCRIPTIONS[currentCategory] || `Các kỹ thuật chuyên sâu thuộc chuyên đề ${activeCat?.name || ''}.`;
-                iconBadgeEl.innerHTML = `<i class="fa-solid ${getCategoryIcon(currentCategory)}"></i>`;
-            }
-        }
-
-        function selectCategory(key, element) {
-            currentCategory = key;
-            renderCategoryTabs();
-            updateRegionFilterOptions();
-            renderArticles();
-            if (element) {
-                element.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
-            }
-        }
-
-        function scrollTabs(direction) {
-            const container = document.getElementById('category-tabs');
-            if (!container) return;
-            container.scrollBy({ left: direction === 'left' ? -280 : 280, behavior: 'smooth' });
-        }
-
-        function updateScrollState() {
-            const container = document.getElementById('category-tabs');
-            const leftBtn = document.getElementById('slide-left-btn');
-            const rightBtn = document.getElementById('slide-right-btn');
-            if (!container || !leftBtn || !rightBtn) return;
-
-            const isAtStart = container.scrollLeft <= 5;
-            const isAtEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 5;
-            const hasOverflow = container.scrollWidth > container.clientWidth + 4;
-
-            leftBtn.classList.toggle('opacity-0', isAtStart || !hasOverflow);
-            leftBtn.classList.toggle('pointer-events-none', isAtStart || !hasOverflow);
-            rightBtn.classList.toggle('opacity-0', isAtEnd || !hasOverflow);
-            rightBtn.classList.toggle('pointer-events-none', isAtEnd || !hasOverflow);
-        }
-
-        window.addEventListener('resize', updateScrollState);
-
-        // =========================================================
-        // REGION FILTER & RENDER REGION SECTIONS + CARDS
-        // =========================================================
-        function updateRegionFilterOptions() {
-            const select = document.getElementById('region-filter');
-            if (!select) return;
-            const currentVal = select.value || 'all';
-            const regionsSet = new Map();
-
-            localArticles.forEach(art => {
-                if (currentCategory !== 'all' && art.categoryKey !== currentCategory) return;
-                const r = (art.region || '').trim();
-                const key = r ? r.toLowerCase() : '__none__';
-                if (!regionsSet.has(key)) {
-                    regionsSet.set(key, r || 'Kỹ thuật chung / Chưa phân vùng');
-                }
-            });
-
-            const sortedEntries = [...regionsSet.entries()].sort((a, b) => {
-                const idxA = a[0] === '__none__' ? 999 : getRegionSortIndex(a[0]);
-                const idxB = b[0] === '__none__' ? 999 : getRegionSortIndex(b[0]);
-                if (idxA !== idxB) return idxA - idxB;
-                return a[1].localeCompare(b[1], 'vi');
-            });
-
-            select.innerHTML = `<option value="all" class="bg-slate-900">Tất cả vùng cơ thể</option>` +
-                sortedEntries.map(([key, label]) => `<option value="${escapeHtml(key)}" class="bg-slate-900">${escapeHtml(label)}</option>`).join('');
-
-            if ([...select.options].some(o => o.value === currentVal)) {
-                select.value = currentVal;
-            } else {
-                select.value = 'all';
-            }
-        }
-
-        function handleSearch(val) {
-            searchQuery = val;
-            document.getElementById('clear-search-btn').classList.toggle('hidden', val.trim() === '');
-            renderArticles();
-        }
-
-        function clearSearch(focus = false) {
-            const input = document.getElementById('article-search');
-            if (input) {
-                input.value = '';
-                searchQuery = '';
-                document.getElementById('clear-search-btn').classList.add('hidden');
-                renderArticles();
-                if (focus) input.focus();
-            }
-        }
-
-        function resetAllFilters() {
-            currentCategory = 'all';
-            document.getElementById('media-filter').value = 'all';
-            updateRegionFilterOptions();
-            document.getElementById('region-filter').value = 'all';
-            clearSearch(false);
-            renderCategoryTabs();
-            renderArticles();
-        }
-
-        function handleSortChange(val) {
-            currentSort = val;
-            renderArticles();
-        }
-
-        function createTechCardElement(article, idx) {
-            const images = getArticleImages(article);
-            const videos = getArticleVideos(article).filter(v => v.rawUrl);
-            const pdfs = getArticlePdfs(article);
-            const catName = getCategoryDisplayName(article.categoryKey);
-            const regionText = (article.region || '').trim();
-
-            const card = document.createElement('article');
-            card.className = 'tech-card rounded-3xl overflow-hidden flex flex-col justify-between cursor-pointer group animate-fade-up';
-            card.style.animationDelay = `${Math.min(idx * 35, 350)}ms`;
-            card.onclick = () => openArticleModal(article);
-
-            let thumbHtml = '';
-            if (images.length > 0) {
-                thumbHtml = `
-                    <img src="${escapeHtml(images[0].url)}" alt="${escapeHtml(article.title)}" loading="lazy"
-                         class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-                         onerror="this.parentElement.innerHTML = decodeURIComponent('${encodeURIComponent(createFallbackSvgThumb(article.title))}')">
-                `;
-            } else {
-                thumbHtml = createFallbackSvgThumb(article.title);
-            }
-
-            let mediaBadges = [];
-            if (images.length > 1) {
-                mediaBadges.push(`<span class="px-2 py-0.5 rounded-md bg-slate-950/80 backdrop-blur text-amber-400 text-[10px] font-bold border border-amber-400/30"><i class="fa-solid fa-images mr-1"></i>+${images.length - 1}</span>`);
-            }
-            if (videos.length > 0) {
-                mediaBadges.push(`<span class="px-2 py-0.5 rounded-md bg-rose-600/90 backdrop-blur text-white text-[10px] font-bold shadow"><i class="fa-solid fa-play mr-1"></i>${videos.length > 1 ? videos.length + ' Video' : 'Video'}</span>`);
-            }
-            if (pdfs.length > 0) {
-                mediaBadges.push(`<span class="px-2 py-0.5 rounded-md bg-emerald-600/90 backdrop-blur text-white text-[10px] font-bold shadow"><i class="fa-solid fa-file-pdf mr-1"></i>PDF</span>`);
-            }
-
-            card.innerHTML = `
-                <div>
-                    <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-950 border-b border-slate-500/10">
-                        ${thumbHtml}
-                        <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-                            <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md text-cyan-300 text-[10px] font-extrabold uppercase tracking-wider border border-white/10 truncate">
-                                    ${escapeHtml(catName)}
-                                </span>
-                                ${regionText ? `<span class="px-2 py-1 rounded-lg bg-teal-950/85 backdrop-blur-md text-teal-300 text-[10px] font-extrabold border border-teal-400/30 shrink-0">${escapeHtml(regionText)}</span>` : ''}
-                            </div>
-                            <div class="flex items-center gap-1 shrink-0">
-                                ${mediaBadges.join('')}
-                            </div>
-                        </div>
-                    </div>
-
-                    <div class="p-5 pb-3">
-                        <h3 class="text-base sm:text-lg font-extrabold leading-snug line-clamp-2 group-hover:text-cyan-400 transition-colors">
-                            ${escapeHtml(article.title || 'Kỹ thuật phục hồi chức năng')}
-                        </h3>
-                    </div>
-                </div>
-
-                <div class="px-5 pb-5 pt-2">
-                    <div class="w-full py-2.5 px-4 rounded-xl bg-cyan-500/10 group-hover:bg-gradient-to-r group-hover:from-cyan-500 group-hover:to-teal-400 text-cyan-400 group-hover:text-slate-950 border border-cyan-500/20 group-hover:border-transparent text-xs font-extrabold flex items-center justify-between transition-all">
-                        <span>Xem chi tiết</span>
-                        <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
-                    </div>
-                </div>
-            `;
-
-            return card;
-        }
-
-        function renderArticles() {
-            const container = document.getElementById('articles-container');
-            const emptyState = document.getElementById('empty-state');
-            const countEl = document.getElementById('filtered-count');
-            if (!container || !emptyState) return;
-
-            const regionFilter = document.getElementById('region-filter')?.value || 'all';
-            const mediaFilter = document.getElementById('media-filter').value;
-            const q = searchQuery.toLowerCase().trim();
-
-            let list = localArticles.filter(art => {
-                if (currentCategory !== 'all' && art.categoryKey !== currentCategory) return false;
-                if (q && !(art.title || '').toLowerCase().includes(q) && !(art.region || '').toLowerCase().includes(q)) return false;
-
-                const rKey = (art.region || '').trim() ? (art.region || '').trim().toLowerCase() : '__none__';
-                if (regionFilter !== 'all' && rKey !== regionFilter) return false;
-
-                const imgs = getArticleImages(art);
-                const vids = getArticleVideos(art).filter(v => v.rawUrl);
-                const pdfs = getArticlePdfs(art);
-
-                if (mediaFilter === 'video' && vids.length === 0) return false;
-                if (mediaFilter === 'pdf' && pdfs.length === 0) return false;
-                if (mediaFilter === 'image' && imgs.length === 0) return false;
-
-                return true;
-            });
-
-            list.sort((a, b) => {
-                const idxA = getRegionSortIndex(a.region);
-                const idxB = getRegionSortIndex(b.region);
-                if (idxA !== idxB) return idxA - idxB;
-
-                const regA = (a.region || '').trim();
-                const regB = (b.region || '').trim();
-                if (regA.toLowerCase() !== regB.toLowerCase()) {
-                    return regA.localeCompare(regB, 'vi');
-                }
-
-                if (currentSort === 'az') return (a.title || '').localeCompare(b.title || '', 'vi');
-                if (currentSort === 'za') return (b.title || '').localeCompare(a.title || '', 'vi');
-                return (Number(a.order ?? 999999)) - (Number(b.order ?? 999999));
-            });
-
-            countEl.textContent = list.length;
-            container.innerHTML = '';
-
-            if (list.length === 0) {
-                container.classList.add('hidden');
-                emptyState.classList.remove('hidden');
-                return;
-            }
-
-            emptyState.classList.add('hidden');
-            container.classList.remove('hidden');
-
-            // Nhóm các bài viết theo từng vùng cơ thể
-            const groupsMap = new Map();
-            list.forEach(art => {
-                const rawReg = (art.region || '').trim();
-                const groupKey = rawReg ? rawReg.toLowerCase() : '__none__';
-                if (!groupsMap.has(groupKey)) {
-                    groupsMap.set(groupKey, {
-                        rawRegion: rawReg,
-                        items: []
-                    });
-                }
-                groupsMap.get(groupKey).items.push(art);
-            });
-
-            let cardCounter = 0;
-            groupsMap.forEach((group) => {
-                const info = getRegionInfo(group.rawRegion);
-                const sectionEl = document.createElement('section');
-                sectionEl.className = 'space-y-4 animate-fade-up';
-
-                sectionEl.innerHTML = `
-                    <div class="glass-panel rounded-2xl p-4 sm:px-5 sm:py-4 border-l-4 border-l-teal-400 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                        <div class="flex items-center gap-3.5">
-                            <div class="w-10 h-10 sm:w-11 sm:h-11 rounded-xl bg-teal-500/15 text-teal-300 border border-teal-500/25 flex items-center justify-center text-base sm:text-lg shrink-0">
-                                <i class="fa-solid ${info.icon}"></i>
-                            </div>
-                            <div>
-                                <div class="flex items-center gap-2.5 flex-wrap">
-                                    <h3 class="text-base sm:text-lg font-extrabold text-teal-300 uppercase tracking-wide">
-                                        Vùng: ${escapeHtml(info.label)}
-                                    </h3>
-                                    <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-500/15 text-teal-300 border border-teal-500/25">
-                                        ${group.items.length} kỹ thuật
-                                    </span>
-                                </div>
-                                <p class="text-xs text-slate-400 mt-0.5">${escapeHtml(info.desc)}</p>
-                            </div>
-                        </div>
-                    </div>
-                `;
-
-                const gridEl = document.createElement('div');
-                gridEl.className = 'grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6';
-
-                group.items.forEach((article) => {
-                    gridEl.appendChild(createTechCardElement(article, cardCounter++));
+                art.pdfUrls.forEach((p, i) => {
+                    const raw = typeof p === 'string' ? p : p.url;
+                    if (raw && raw.trim()) {
+                        const parsed = parsePdfSource(raw);
+                        list.push({
+                            url: parsed.driveUrl,
+                            previewUrl: parsed.previewUrl,
+                            driveUrl: parsed.driveUrl,
+                            label: (typeof p === 'object' && p.label) ? p.label : `Tài liệu PDF ${i + 1}`
+                        });
+                    }
                 });
-
-                sectionEl.appendChild(gridEl);
-                container.appendChild(sectionEl);
-            });
+            } else if (art.pdfUrl && art.pdfUrl.trim()) {
+                const parsed = parsePdfSource(art.pdfUrl);
+                list.push({
+                    url: parsed.driveUrl,
+                    previewUrl: parsed.previewUrl,
+                    driveUrl: parsed.driveUrl,
+                    label: 'Tài liệu hướng dẫn PDF'
+                });
+            }
+            return list;
         }
 
-        // =========================================================
-        // DETAIL MODAL
-        // =========================================================
-        function renderModalBodyForVideo(article, videoObj = null) {
-            const bodyWrapper = document.getElementById('modal-body-wrapper');
-            const bodyContent = document.getElementById('modal-body-content');
-            const htmlParts = [];
+        function parseVideoSource(rawUrl) {
+            if (!rawUrl) return { type: 'none', src: '' };
+            const url = rawUrl.trim();
 
-            if (videoObj) {
-                let vidStructuredHtml = '';
-                if (videoObj.sections && hasAnySectionContent(videoObj.sections)) {
-                    vidStructuredHtml = buildStructuredContentHtml(videoObj.sections);
-                } else if (videoObj.content && videoObj.content.trim()) {
-                    vidStructuredHtml = videoObj.content;
-                }
-
-                if (vidStructuredHtml.trim()) {
-                    htmlParts.push(`
-                        <div class="pb-2.5 mb-3 border-b border-rose-500/20 flex items-center gap-2 text-rose-400 font-extrabold text-xs sm:text-sm uppercase tracking-wider">
-                            <i class="fa-solid fa-circle-play"></i>
-                            <span>Nội dung chi tiết: ${escapeHtml(videoObj.label || 'Video hướng dẫn')}</span>
-                        </div>
-                        ${vidStructuredHtml}
-                    `);
-                }
+            const ytRegex = /(?:youtube\.com\/(?:watch\?v=|embed\/|v\/|shorts\/|live\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/;
+            const ytMatch = url.match(ytRegex);
+            if (ytMatch && ytMatch[1]) {
+                return {
+                    type: 'iframe',
+                    src: `https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0&modestbranding=1&playsinline=1`
+                };
             }
 
-            let generalHtml = '';
-            if (article.sections && hasAnySectionContent(article.sections)) {
-                generalHtml = buildStructuredContentHtml(article.sections);
-            } else if (article.content && article.content.trim()) {
-                const isSingleVideoAutoMerged = videoObj && currentModalVideos.length === 1 && (videoObj.sections && hasAnySectionContent(videoObj.sections));
-                if (!isSingleVideoAutoMerged) {
-                    generalHtml = article.content;
-                }
+            const gdFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
+            if (gdFileMatch && gdFileMatch[1]) {
+                return {
+                    type: 'iframe',
+                    src: `https://drive.google.com/file/d/${gdFileMatch[1]}/preview`
+                };
+            }
+            const gdOpenMatch = url.match(/drive\.google\.com\/(?:open|uc)\?.*id=([a-zA-Z0-9_-]+)/);
+            if (gdOpenMatch && gdOpenMatch[1]) {
+                return {
+                    type: 'iframe',
+                    src: `https://drive.google.com/file/d/${gdOpenMatch[1]}/preview`
+                };
             }
 
-            if (generalHtml && generalHtml.trim()) {
-                if (htmlParts.length > 0) {
-                    htmlParts.push(`
-                        <div class="pt-5 mt-5 border-t border-slate-500/20">
-                            <div class="pb-2.5 mb-3 text-cyan-400 font-extrabold text-xs sm:text-sm uppercase tracking-wider flex items-center gap-2">
-                                <i class="fa-solid fa-file-medical"></i>
-                                <span>Thông tin chung toàn bài viết</span>
-                            </div>
-                            ${generalHtml}
-                        </div>
-                    `);
-                } else {
-                    htmlParts.push(generalHtml);
-                }
+            if (/\.(mp4|webm|ogg)(\?.*)?$/i.test(url) || (!/^https?:\/\//i.test(url))) {
+                return {
+                    type: 'video',
+                    src: normalizeUrl(url)
+                };
             }
 
-            if (htmlParts.length > 0) {
-                bodyWrapper.classList.remove('hidden');
-                bodyContent.innerHTML = htmlParts.join('\n');
-            } else {
-                bodyWrapper.classList.remove('hidden');
-                bodyContent.innerHTML = `<p class="text-slate-400 italic">Bài viết hoặc video này chưa có mô tả chi tiết.</p>`;
-            }
+            return { type: 'iframe', src: url };
         }
 
         function renderVideoPlayerHtml(parsed) {
@@ -1008,288 +1248,411 @@
             `;
         }
 
-        function openArticleModal(article) {
-            currentModalArticle = article;
-            const modal = document.getElementById('article-modal');
-            const discEl = document.getElementById('modal-discipline-name');
-            const catEl = document.getElementById('modal-category-badge');
-            const regionBadge = document.getElementById('modal-region-badge');
-            const regionTextEl = document.getElementById('modal-region-text');
-            const titleEl = document.getElementById('modal-title');
-            const imagesSec = document.getElementById('modal-images-section');
-            const imagesGrid = document.getElementById('modal-images-grid');
-            const mediaContainer = document.getElementById('modal-media-container');
-            const extLinkBox = document.getElementById('modal-external-link-box');
-
-            discEl.textContent = 'Vận Động Trị Liệu';
-            catEl.textContent = getCategoryDisplayName(article.categoryKey);
-            titleEl.textContent = article.title || 'Chi tiết kỹ thuật';
-
-            const regionStr = (article.region || '').trim();
-            if (regionStr) {
-                regionTextEl.textContent = `Vùng: ${regionStr}`;
-                regionBadge.classList.remove('hidden');
-                regionBadge.classList.add('inline-flex');
-            } else {
-                regionBadge.classList.add('hidden');
-                regionBadge.classList.remove('inline-flex');
-            }
-
-            // 1. Hình ảnh
-            const images = getArticleImages(article);
-            if (images.length > 0) {
-                imagesSec.classList.remove('hidden');
-                imagesGrid.innerHTML = images.map((img, i) => `
-                    <a href="${escapeHtml(img.url)}" target="_blank" class="group block rounded-2xl overflow-hidden border border-slate-500/20 bg-slate-900/80 hover:border-amber-400 transition-all shadow-lg">
-                        <div class="aspect-video w-full overflow-hidden bg-slate-950">
-                            <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.label || `Hình ${i + 1}`)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300">
-                        </div>
-                        <div class="px-3.5 py-2.5 text-xs font-bold text-slate-300 flex items-center justify-between gap-2">
-                            <span class="truncate">${escapeHtml(img.label || `Hình minh họa ${i + 1}`)}</span>
-                            <i class="fa-solid fa-up-right-from-square text-[10px] text-amber-400 shrink-0"></i>
-                        </div>
-                    </a>
-                `).join('');
-            } else {
-                imagesSec.classList.add('hidden');
-                imagesGrid.innerHTML = '';
-            }
-
-            // 2. Video & Tài liệu PDF
-            const videos = getArticleVideos(article);
-            const pdfs = getArticlePdfs(article);
-            currentModalVideos = videos;
-            activeModalVideoIndex = 0;
-
-            mediaContainer.innerHTML = '';
-            let hasMedia = false;
-
-            if (videos.length > 0) {
-                hasMedia = true;
-                const firstVid = videos[0];
-                const firstParsed = parseVideoSource(firstVid.rawUrl);
-                const playerInner = renderVideoPlayerHtml(firstParsed);
-
-                const playlistHtml = videos.length > 1 ? `
-                    <div class="flex flex-wrap gap-2 pt-2">
-                        ${videos.map((v, idx) => `
-                            <button type="button" onclick="switchModalVideo(${idx}, this)"
-                                    class="modal-vid-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all ${
-                                        idx === 0
-                                            ? 'bg-rose-500 text-white shadow-lg shadow-rose-500/25'
-                                            : 'glass-panel text-slate-300 hover:border-rose-400/50'
-                                    }">
-                                <i class="fa-solid fa-play text-[10px]"></i>
-                                <span>${escapeHtml(v.label)}</span>
-                            </button>
-                        `).join('')}
-                    </div>
-                ` : '';
-
-                mediaContainer.innerHTML += `
-                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-950/55 border border-rose-500/20 space-y-3">
-                        <div class="flex items-center justify-between gap-2 flex-wrap">
-                            <div class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-2">
-                                <i class="fa-solid fa-circle-play"></i>
-                                <span id="modal-active-video-label">${escapeHtml(firstVid.label)}</span>
-                            </div>
-                            <a id="modal-video-direct-link" href="${escapeHtml(firstVid.rawUrl)}" target="_blank"
-                               class="${firstVid.rawUrl ? '' : 'hidden'} text-[11px] font-bold text-slate-400 hover:text-rose-400 flex items-center gap-1">
-                                <i class="fa-solid fa-up-right-from-square"></i> Mở trên YouTube
-                            </a>
-                        </div>
-                        <div id="modal-video-stage" class="${firstVid.rawUrl ? '' : 'hidden'} aspect-video w-full rounded-2xl overflow-hidden bg-black border border-slate-800 shadow-xl">
-                            ${playerInner}
-                        </div>
-                        ${playlistHtml}
-                    </div>
-                `;
-                renderModalBodyForVideo(article, firstVid);
-            } else {
-                renderModalBodyForVideo(article, null);
-            }
-
-            if (pdfs.length > 0) {
-                hasMedia = true;
-                mediaContainer.innerHTML += `
-                    <div class="p-4 sm:p-5 rounded-2xl bg-slate-950/55 border border-emerald-500/20 space-y-3">
-                        <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
-                            <i class="fa-solid fa-file-pdf"></i> Tài liệu PDF đính kèm
-                        </div>
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                            ${pdfs.map(pdf => `
-                                <a href="${escapeHtml(pdf.url)}" target="_blank"
-                                   class="flex items-center justify-between gap-3 p-3.5 rounded-xl bg-slate-900/90 hover:bg-emerald-500/15 border border-slate-700/60 hover:border-emerald-400/50 transition-all group">
-                                    <div class="flex items-center gap-3 min-w-0">
-                                        <div class="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-lg shrink-0">
-                                            <i class="fa-solid fa-file-pdf"></i>
-                                        </div>
-                                        <span class="text-xs sm:text-sm font-bold truncate group-hover:text-emerald-300">${escapeHtml(pdf.label)}</span>
-                                    </div>
-                                    <span class="px-3 py-1.5 rounded-lg bg-emerald-500 text-slate-950 text-[11px] font-extrabold shrink-0">
-                                        Mở PDF
-                                    </span>
-                                </a>
-                            `).join('')}
-                        </div>
-                    </div>
-                `;
-            }
-
-            mediaContainer.classList.toggle('hidden', !hasMedia);
-
-            // 3. Link bài viết HTML gốc
-            if (article.articleUrl && article.articleUrl.trim() !== '') {
-                const normArticleUrl = normalizeImageUrl(article.articleUrl);
-                extLinkBox.classList.remove('hidden');
-                extLinkBox.innerHTML = `
-                    <a href="${escapeHtml(normArticleUrl)}" target="_blank"
-                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-cyan-500/15 hover:bg-cyan-500 text-cyan-400 hover:text-slate-950 border border-cyan-500/30 text-xs font-extrabold transition-all">
-                        <i class="fa-solid fa-globe"></i> Mở trang tài liệu chi tiết đầy đủ
-                    </a>
-                `;
-            } else {
-                extLinkBox.classList.add('hidden');
-                extLinkBox.innerHTML = '';
-            }
-
-            document.body.classList.add('overflow-hidden');
-            modal.classList.remove('hidden');
-            modal.classList.add('flex');
-        }
-
-        window.switchModalVideo = function(index, btnEl) {
-            const vid = currentModalVideos[index];
+        window.switchDetailVideo = function(index, btnEl) {
+            const vid = currentDetailVideos[index];
             if (!vid) return;
-            activeModalVideoIndex = index;
 
-            const stage = document.getElementById('modal-video-stage');
-            const labelEl = document.getElementById('modal-active-video-label');
-            const directLinkEl = document.getElementById('modal-video-direct-link');
+            const stage = document.getElementById('detail-video-stage');
+            const labelEl = document.getElementById('detail-active-video-label');
+            const directLinkEl = document.getElementById('detail-video-direct-link');
 
-            if (stage) {
-                if (vid.rawUrl) {
-                    stage.classList.remove('hidden');
-                    stage.innerHTML = renderVideoPlayerHtml(parseVideoSource(vid.rawUrl));
-                } else {
-                    stage.classList.add('hidden');
-                    stage.innerHTML = '';
-                }
-            }
+            if (stage) stage.innerHTML = renderVideoPlayerHtml(parseVideoSource(vid.rawUrl));
             if (labelEl) labelEl.textContent = vid.label;
-            if (directLinkEl) {
-                if (vid.rawUrl) {
-                    directLinkEl.classList.remove('hidden');
-                    directLinkEl.href = vid.rawUrl;
-                } else {
-                    directLinkEl.classList.add('hidden');
-                }
-            }
+            if (directLinkEl) directLinkEl.href = vid.rawUrl;
 
-            document.querySelectorAll('.modal-vid-btn').forEach(btn => {
-                btn.className = 'modal-vid-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all glass-panel text-slate-300 hover:border-rose-400/50';
+            document.querySelectorAll('.detail-vid-btn').forEach(btn => {
+                btn.className = 'detail-vid-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all glass-panel text-slate-300 hover:border-rose-400/50';
             });
             if (btnEl) {
-                btnEl.className = 'modal-vid-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all bg-rose-500 text-white shadow-lg shadow-rose-500/25';
-            }
-
-            if (currentModalArticle) {
-                renderModalBodyForVideo(currentModalArticle, vid);
+                btnEl.className = 'detail-vid-btn px-3.5 py-2 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all bg-rose-500 text-white shadow-lg shadow-rose-500/25';
             }
         };
 
-        function closeArticleModal() {
-            const modal = document.getElementById('article-modal');
-            if (!modal) return;
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            document.body.classList.remove('overflow-hidden');
-
-            const mediaContainer = document.getElementById('modal-media-container');
-            if (mediaContainer) mediaContainer.innerHTML = '';
+        function inferDiscipline(art) {
+            if (art.disciplineKey) return art.disciplineKey;
+            const ck = art.categoryKey || '';
+            if (ck.startsWith('dtl_')) return 'dien_tri_lieu';
+            if (ck.startsWith('tc_')) return 'thu_co';
+            if (ck.startsWith('dt_')) return 'đo_tam_van_dong';
+            if (ck.startsWith('ot_')) return 'hoat_dong_tl';
+            if (ck.startsWith('st_')) return 'ngon_ngu_tl';
+            if (ck.startsWith('vltl_benh_ly_')) return 'vltl_benh_ly';
+            return 'vdtl';
         }
 
-        document.addEventListener('keydown', (e) => {
-            if (e.key === 'Escape') closeArticleModal();
-        });
+        function getCategoryDisplayName(catKey) {
+            if (dynamicCategories[catKey] && dynamicCategories[catKey].name) {
+                return dynamicCategories[catKey].name;
+            }
+            return 'Chuyên đề chuyên môn';
+        }
 
-        // =========================================================
-        // FIREBASE REALTIME SYNC
-        // =========================================================
-        function setupRealtimeSync() {
-            getCategoriesCollection().onSnapshot((snap) => {
-                const fetchedCats = [];
+        function createFallbackSvgThumb(title) {
+            const safeText = escapeHtml((title || 'Vận Động Trị Liệu').slice(0, 28));
+            return `
+                <div class="w-full h-full bg-gradient-to-br from-slate-900 via-emerald-950/50 to-cyan-950/70 flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
+                    <div class="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-400/25 text-emerald-400 flex items-center justify-center text-xl mb-2">
+                        <i class="fa-solid fa-person-running"></i>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-300/80 line-clamp-1">${safeText}</span>
+                </div>
+            `;
+        }
+
+        let authPromise = null;
+        function ensureFirebaseAuth() {
+            if (auth.currentUser) return Promise.resolve(auth.currentUser);
+            if (authPromise) return authPromise;
+
+            authPromise = (async () => {
+                try {
+                    if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                        const cred = await auth.signInWithCustomToken(__initial_auth_token);
+                        return cred.user;
+                    }
+                    const cred = await auth.signInAnonymously();
+                    return cred.user;
+                } catch (e) {
+                    const cred = await auth.signInAnonymously();
+                    return cred.user;
+                }
+            })();
+            return authPromise;
+        }
+
+        async function loadCategoriesMetadata() {
+            try {
+                await ensureFirebaseAuth();
+                const snap = await getCategoriesCollection().get();
+                const updatedCats = {};
                 snap.forEach(doc => {
                     const d = doc.data();
-                    if (d.disciplineKey === 'vdtl' && d.name) {
-                        fetchedCats.push({
-                            key: d.key || doc.id,
+                    const k = d.key || doc.id;
+                    const isTargetCat = d.disciplineKey === TARGET_DISCIPLINE || String(k).startsWith('vdtl_');
+                    if (d.name && isTargetCat) {
+                        updatedCats[k] = {
                             name: d.name,
-                            icon: getCategoryIcon(d.key || doc.id)
-                        });
+                            icon: d.icon || CATEGORY_ICON_MAP[k] || 'fa-person-running',
+                            desc: d.desc || `Chuyên đề ${d.name} thuộc hệ thống Vận Động Trị Liệu.`
+                        };
                     }
                 });
-
-                if (fetchedCats.length > 0) {
-                    const mergedMap = new Map();
-                    DEFAULT_VDTL_CATEGORIES.forEach(c => mergedMap.set(c.key, c));
-                    fetchedCats.forEach(c => mergedMap.set(c.key, c));
-                    localCategories = [...mergedMap.values()];
-                } else {
-                    localCategories = [...DEFAULT_VDTL_CATEGORIES];
-                }
-
-                saveCacheInstant();
+                dynamicCategories = updatedCats;
                 renderCategoryTabs();
-                updateRegionFilterOptions();
-                renderArticles();
-                setTimeout(updateScrollState, 120);
+
+                if (currentDetailArticle) {
+                    const catEl = document.getElementById('detail-category-badge');
+                    if (catEl) catEl.textContent = getCategoryDisplayName(currentDetailArticle.categoryKey);
+                }
+            } catch (err) {
+                console.warn('Lỗi tải danh mục Vận Động Trị Liệu:', err);
+            }
+        }
+
+        async function fetchOnlyTargetDisciplineArticles() {
+            if (isListLoaded && localArticles.length > 0) {
+                return localArticles;
+            }
+            await ensureFirebaseAuth();
+            const map = new Map();
+
+            const qByDiscipline = await getArticlesCollection()
+                .where('disciplineKey', '==', TARGET_DISCIPLINE)
+                .get();
+            qByDiscipline.forEach(doc => {
+                map.set(doc.id, { id: doc.id, ...doc.data() });
             });
 
-            getArticlesCollection().onSnapshot((snap) => {
-                const items = [];
-                snap.forEach(doc => {
-                    const data = { id: doc.id, ...doc.data() };
-                    if (isVdtlArticle(data)) {
-                        items.push(data);
+            const qByPrefix = await getArticlesCollection()
+                .where('categoryKey', '>=', 'vdtl_')
+                .where('categoryKey', '<=', 'vdtl_\uf8ff')
+                .get();
+            qByPrefix.forEach(doc => {
+                if (!map.has(doc.id)) {
+                    const item = { id: doc.id, ...doc.data() };
+                    if (isTargetDisciplineArticle(item)) {
+                        map.set(doc.id, item);
                     }
-                });
+                }
+            });
 
-                items.sort((a, b) => {
-                    const idxA = getRegionSortIndex(a.region);
-                    const idxB = getRegionSortIndex(b.region);
-                    if (idxA !== idxB) return idxA - idxB;
-                    return (Number(a.order ?? 999999)) - (Number(b.order ?? 999999));
-                });
+            localArticles = Array.from(map.values());
+            isListLoaded = true;
+            return localArticles;
+        }
 
-                localArticles = items;
-                saveCacheInstant();
+        async function loadListArticles() {
+            try {
+                await fetchOnlyTargetDisciplineArticles();
                 renderCategoryTabs();
-                updateRegionFilterOptions();
                 renderArticles();
                 setTimeout(updateScrollState, 120);
-            }, (err) => {
-                console.error("Firestore sync error:", err);
+            } catch (err) {
+                console.error('Lỗi tải danh sách bài viết Vận Động Trị Liệu:', err);
+                const container = document.getElementById('articles-container');
+                if (container) {
+                    container.innerHTML = `
+                        <div class="col-span-full glass-panel rounded-3xl p-8 text-center space-y-3">
+                            <i class="fa-solid fa-wifi text-rose-400 text-2xl"></i>
+                            <p class="text-sm font-bold text-slate-200">Không thể kết nối cơ sở dữ liệu. Vui lòng tải lại trang.</p>
+                        </div>
+                    `;
+                }
+            }
+        }
+
+        function renderCategoryTabs() {
+            const container = document.getElementById('category-tabs');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            const isAll = currentCategory === 'all';
+            allBtn.className = `snap-start shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition-all ${
+                isAll
+                    ? 'bg-gradient-to-r from-emerald-500 to-cyan-400 text-slate-950 shadow-lg shadow-emerald-500/25'
+                    : 'glass-panel text-slate-400 hover:text-emerald-400'
+            }`;
+            allBtn.innerHTML = `
+                <i class="fa-solid fa-border-all"></i>
+                <span>Tất cả</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono ${isAll ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-500/15 text-slate-400'}">${localArticles.length}</span>
+            `;
+            allBtn.onclick = () => selectCategory('all', allBtn);
+            container.appendChild(allBtn);
+
+            const activeCatKeys = Object.keys(dynamicCategories).filter(key =>
+                localArticles.some(a => a.categoryKey === key)
+            );
+
+            activeCatKeys.forEach(key => {
+                const item = dynamicCategories[key];
+                const isActive = key === currentCategory;
+                const count = localArticles.filter(a => a.categoryKey === key).length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `snap-start shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+                    isActive
+                        ? 'bg-gradient-to-r from-emerald-500 to-cyan-400 text-slate-950 font-extrabold shadow-lg shadow-emerald-500/25'
+                        : 'glass-panel text-slate-400 hover:text-emerald-400'
+                }`;
+                btn.innerHTML = `
+                    <i class="fa-solid ${item.icon || 'fa-person-running'}"></i>
+                    <span>${escapeHtml(item.name)}</span>
+                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-500/15 text-slate-400'}">${count}</span>
+                `;
+                btn.onclick = () => selectCategory(key, btn);
+                container.appendChild(btn);
+            });
+
+            const headline = document.getElementById('cat-headline');
+            const subline = document.getElementById('cat-subline');
+            const iconBadge = document.getElementById('cat-icon-badge');
+
+            if (currentCategory === 'all') {
+                headline.textContent = 'Vận động trị liệu';
+                subline.textContent = 'Tổng hợp toàn bộ các bài viết và kỹ thuật vận động trị liệu.';
+                iconBadge.innerHTML = '<i class="fa-solid fa-person-running"></i>';
+            } else {
+                const catObj = dynamicCategories[currentCategory] || { name: 'Chuyên đề', icon: 'fa-person-running', desc: '' };
+                headline.textContent = catObj.name;
+                subline.textContent = catObj.desc;
+                iconBadge.innerHTML = `<i class="fa-solid ${catObj.icon || 'fa-person-running'}"></i>`;
+            }
+        }
+
+        function selectCategory(key, element) {
+            currentCategory = key;
+            renderCategoryTabs();
+            renderArticles();
+            if (element) {
+                element.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+            }
+        }
+
+        function scrollTabs(direction) {
+            const container = document.getElementById('category-tabs');
+            if (!container) return;
+            container.scrollBy({ left: direction === 'left' ? -280 : 280, behavior: 'smooth' });
+        }
+
+        function updateScrollState() {
+            const container = document.getElementById('category-tabs');
+            const leftBtn = document.getElementById('slide-left-btn');
+            const rightBtn = document.getElementById('slide-right-btn');
+            if (!container || !leftBtn || !rightBtn) return;
+
+            const isAtStart = container.scrollLeft <= 5;
+            const isAtEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 5;
+            const hasOverflow = container.scrollWidth > container.clientWidth + 4;
+
+            leftBtn.classList.toggle('opacity-0', isAtStart || !hasOverflow);
+            leftBtn.classList.toggle('pointer-events-none', isAtStart || !hasOverflow);
+
+            rightBtn.classList.toggle('opacity-0', isAtEnd || !hasOverflow);
+            rightBtn.classList.toggle('pointer-events-none', isAtEnd || !hasOverflow);
+        }
+
+        window.addEventListener('resize', updateScrollState);
+
+        function handleSearch(val) {
+            searchQuery = val;
+            document.getElementById('clear-search-btn').classList.toggle('hidden', val.trim() === '');
+            renderArticles();
+        }
+
+        function clearSearch(focus = false) {
+            const input = document.getElementById('article-search');
+            if (input) {
+                input.value = '';
+                searchQuery = '';
+                document.getElementById('clear-search-btn').classList.add('hidden');
+                renderArticles();
+                if (focus) input.focus();
+            }
+        }
+
+        function resetAllFilters() {
+            currentCategory = 'all';
+            document.getElementById('media-filter').value = 'all';
+            clearSearch(false);
+            renderCategoryTabs();
+            renderArticles();
+        }
+
+        function handleSortChange(val) {
+            currentSort = val;
+            renderArticles();
+        }
+
+        function renderArticles() {
+            const container = document.getElementById('articles-container');
+            const emptyState = document.getElementById('empty-state');
+            const countEl = document.getElementById('filtered-count');
+            if (!container || !emptyState) return;
+
+            const mediaFilter = document.getElementById('media-filter').value;
+            const q = searchQuery.toLowerCase().trim();
+
+            let list = localArticles.filter(art => {
+                if (currentCategory !== 'all' && art.categoryKey !== currentCategory) return false;
+                if (q && !(art.title || '').toLowerCase().includes(q)) return false;
+
+                const imgs = getArticleImages(art);
+                const vids = getArticleVideos(art);
+                const pdfs = getArticlePdfs(art);
+
+                if (mediaFilter === 'video' && vids.length === 0) return false;
+                if (mediaFilter === 'pdf' && pdfs.length === 0) return false;
+                if (mediaFilter === 'image' && imgs.length === 0) return false;
+
+                return true;
+            });
+
+            list.sort((a, b) => {
+                if (currentSort === 'az') return (a.title || '').localeCompare(b.title || '', 'vi');
+                if (currentSort === 'za') return (b.title || '').localeCompare(a.title || '', 'vi');
+                return (Number(a.order ?? 999999)) - (Number(b.order ?? 999999));
+            });
+
+            countEl.textContent = list.length;
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            list.forEach((article, idx) => {
+                const images = getArticleImages(article);
+                const videos = getArticleVideos(article);
+                const pdfs = getArticlePdfs(article);
+                const catName = getCategoryDisplayName(article.categoryKey);
+                const articleHref = buildArticleUrl(article);
+                const routeParam = getArticleRouteParam(article);
+
+                const card = document.createElement('a');
+                card.href = articleHref;
+                card.className = 'tech-card rounded-3xl overflow-hidden flex flex-col justify-between cursor-pointer group animate-fade-up block';
+                card.style.animationDelay = `${Math.min(idx * 35, 350)}ms`;
+                card.onclick = (e) => navigateToArticle(routeParam, e);
+
+                let thumbHtml = '';
+                if (images.length > 0) {
+                    thumbHtml = `
+                        <img src="${escapeHtml(images[0].url)}" alt="${escapeHtml(article.title)}" loading="lazy"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                             onerror="this.parentElement.innerHTML = decodeURIComponent('${encodeURIComponent(createFallbackSvgThumb(article.title))}')">
+                    `;
+                } else {
+                    thumbHtml = createFallbackSvgThumb(article.title);
+                }
+
+                let mediaBadges = [];
+                if (images.length > 1) {
+                    mediaBadges.push(`<span class="px-2 py-0.5 rounded-md bg-slate-950/80 backdrop-blur text-emerald-400 text-[10px] font-bold border border-emerald-400/30"><i class="fa-solid fa-images mr-1"></i>+${images.length - 1}</span>`);
+                }
+                if (videos.length > 0) {
+                    mediaBadges.push(`<span class="px-2 py-0.5 rounded-md bg-rose-600/90 backdrop-blur text-white text-[10px] font-bold shadow"><i class="fa-solid fa-play mr-1"></i>Video</span>`);
+                }
+                if (pdfs.length > 0) {
+                    mediaBadges.push(`<span class="px-2 py-0.5 rounded-md bg-emerald-600/90 backdrop-blur text-white text-[10px] font-bold shadow"><i class="fa-solid fa-file-pdf mr-1"></i>PDF</span>`);
+                }
+
+                card.innerHTML = `
+                    <div>
+                        <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-950 border-b border-slate-500/10">
+                            ${thumbHtml}
+                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md text-emerald-300 text-[10px] font-extrabold uppercase tracking-wider border border-white/10 truncate max-w-[65%]">
+                                    ${escapeHtml(catName)}
+                                </span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${mediaBadges.join('')}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-5 pb-3">
+                            <h3 class="text-base sm:text-lg font-extrabold leading-snug line-clamp-2 group-hover:text-emerald-400 transition-colors">
+                                ${escapeHtml(article.title || 'Nội dung chuyên môn')}
+                            </h3>
+                        </div>
+                    </div>
+
+                    <div class="px-5 pb-5 pt-2">
+                        <div class="w-full py-2.5 px-4 rounded-xl bg-emerald-500/10 group-hover:bg-gradient-to-r group-hover:from-emerald-500 group-hover:to-cyan-400 text-emerald-400 group-hover:text-slate-950 border border-emerald-500/20 group-hover:border-transparent text-xs font-extrabold flex items-center justify-between transition-all">
+                            <span>Xem chi tiết</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </div>
+                `;
+
+                container.appendChild(card);
             });
         }
 
-        loadCacheInstant();
-
         document.addEventListener('DOMContentLoaded', async () => {
-            try {
-                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await auth.signInWithCustomToken(__initial_auth_token);
-                } else {
-                    await auth.signInAnonymously();
-                }
-            } catch (e) {
-                await auth.signInAnonymously();
+            await ensureFirebaseAuth();
+            loadCategoriesMetadata();
+
+            const initialId = getUrlContentId();
+            if (initialId) {
+                handleRouteChange();
+            } else {
+                loadListArticles();
             }
         });
-
-        auth.onAuthStateChanged((user) => {
-            if (user) setupRealtimeSync();
-        });
     </script>
+    
+    <div id="footer-placeholder"></div>
+
+    <script type="module" src="/script.js"></script>
 </body>
 </html>

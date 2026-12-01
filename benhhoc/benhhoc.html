@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Bệnh Học — Tài Liệu, Video & Luyện Tập Trực Tuyến</title>
+    <meta name="description" content="Hệ thống bài giảng Video, tài liệu trực tuyến, tóm tắt lý thuyết và luyện tập trắc nghiệm chuyên sâu môn Bệnh học.">
+    <meta property="og:title" content="Bệnh Học — Tài Liệu, Video & Luyện Tập Trực Tuyến">
+    <meta property="og:description" content="Hệ thống bài giảng Video, tài liệu trực tuyến, tóm tắt lý thuyết và luyện tập trắc nghiệm chuyên sâu môn Bệnh học.">
+    <meta property="og:type" content="article">
+    <link rel="canonical" id="canonicalLink" href="">
     <link rel="icon" href="/hinhanh/logo_web.png" onerror="this.href='data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>🩺</text></svg>'">
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" rel="stylesheet">
@@ -163,6 +168,54 @@
 </head>
 <body class="antialiased selection:bg-sky-500 selection:text-white pb-14">
 
+    <!-- ================= CHẾ ĐỘ ĐẶC BIỆT: ĐANG TẢI BÀI VIẾT TRỰC TIẾP TỪ URL (?id=...) ================= -->
+    <section id="routeLoadingView" class="hidden w-full max-w-5xl mx-auto px-3 sm:px-6 pt-8 sm:pt-14 space-y-6 animate-enter">
+        <div class="glass-panel rounded-3xl p-8 sm:p-12 text-center space-y-5 border border-sky-500/25">
+            <div class="w-16 h-16 mx-auto rounded-2xl bg-sky-500/15 border border-sky-400/30 text-sky-400 flex items-center justify-center text-2xl shadow-lg">
+                <i class="fas fa-circle-notch fa-spin"></i>
+            </div>
+            <div class="space-y-2">
+                <span class="px-3 py-1 rounded-full bg-sky-500/15 text-sky-400 text-[11px] font-extrabold uppercase tracking-wider">
+                    Đang truy xuất bài giảng theo đường dẫn
+                </span>
+                <h2 class="text-xl sm:text-2xl font-black">Đang tải nội dung bài học...</h2>
+                <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">
+                    Hệ thống đang kết nối tới cơ sở dữ liệu để nạp bài giảng, video và câu hỏi ôn tập tương ứng.
+                </p>
+            </div>
+            <div class="max-w-2xl mx-auto space-y-3 pt-2">
+                <div class="skeleton h-6 w-3/4 mx-auto"></div>
+                <div class="skeleton h-56 w-full"></div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ================= CHẾ ĐỘ LỖI / KHÔNG TÌM THẤY ID TỪ URL ================= -->
+    <section id="routeErrorView" class="hidden w-full max-w-3xl mx-auto px-3 sm:px-6 pt-10 sm:pt-16 animate-enter">
+        <div class="glass-panel rounded-3xl p-8 sm:p-12 text-center space-y-5 border border-rose-500/30">
+            <div id="routeErrorIcon" class="w-16 h-16 mx-auto rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center text-2xl">
+                <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="space-y-2">
+                <span id="routeErrorBadge" class="px-3 py-1 rounded-full bg-rose-500/15 text-rose-400 text-[11px] font-extrabold uppercase tracking-wider">
+                    Không tìm thấy nội dung
+                </span>
+                <h2 id="routeErrorTitle" class="text-xl sm:text-2xl font-black">Bài học không tồn tại hoặc đã bị gỡ bỏ</h2>
+                <p id="routeErrorDesc" class="text-xs sm:text-sm text-slate-400 max-w-lg mx-auto leading-relaxed">
+                    Đường dẫn bạn truy cập không khớp với bất kỳ bài giảng nào trong hệ thống Bệnh học. Vui lòng kiểm tra lại liên kết hoặc quay về danh sách bài học.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <button type="button" onclick="retryCurrentRoute()" id="routeRetryBtn" class="hidden px-5 py-3 rounded-2xl glass-panel hover:border-sky-400/50 text-sky-400 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all">
+                    <i class="fas fa-sync-alt"></i> <span>Thử kết nối lại</span>
+                </button>
+                <button type="button" onclick="closeDetailView()" class="px-6 py-3 rounded-2xl btn-glow text-white text-xs sm:text-sm font-extrabold flex items-center gap-2 shadow-lg">
+                    <i class="fas fa-th-large"></i> <span>Về danh sách Bệnh học</span>
+                </button>
+            </div>
+        </div>
+    </section>
+
     <!-- ================= CHẾ ĐỘ 1: DANH SÁCH CHỦ ĐỀ & THẺ BÀI HỌC ================= -->
     <main id="catalogView" class="w-full max-w-7xl mx-auto px-3 sm:px-6 pt-5 sm:pt-10 space-y-6 sm:space-y-8">
         
@@ -277,20 +330,11 @@
     <!-- ================= CHẾ ĐỘ 2: CHI TIẾT BÀI HỌC (VIDEO, TÀI LIỆU, NỘI DUNG & LUYỆN TẬP) ================= -->
     <section id="detailView" class="hidden w-full max-w-6xl mx-auto px-3 sm:px-6 pt-4 sm:pt-8 space-y-5 sm:space-y-6 animate-enter">
         
-        <!-- Thanh điều hướng quay lại & Công cụ học tập -->
+        <!-- Thanh điều hướng quay lại & Công cụ chia sẻ / học tập -->
         <div class="flex flex-wrap items-center justify-between gap-3">
             <button onclick="closeDetailView()" class="px-4 py-2.5 rounded-2xl glass-panel hover:border-sky-400/50 text-xs sm:text-sm font-bold flex items-center gap-2 transition-all">
                 <i class="fas fa-arrow-left text-sky-400"></i> <span>Quay lại danh sách</span>
             </button>
-
-            <div class="flex items-center gap-2">
-                <button onclick="toggleCurrentCompleted()" id="markCompletedBtn" class="px-4 py-2.5 rounded-2xl glass-panel text-xs font-bold flex items-center gap-2 transition-all">
-                    <i class="far fa-check-circle"></i> <span>Đánh dấu đã học</span>
-                </button>
-                <button onclick="toggleCurrentBookmark()" id="detailBookmarkBtn" class="w-10 h-10 rounded-2xl glass-panel flex items-center justify-center text-amber-400 hover:scale-105 transition-transform" title="Lưu bài học">
-                    <i class="far fa-bookmark"></i>
-                </button>
-            </div>
         </div>
 
         <!-- PHẦN TRÊN: MÔN HỌC, CHỦ ĐỀ & TÊN BÀI HỌC -->
@@ -336,7 +380,7 @@
                     </div>
                     <div>
                         <div class="flex items-center gap-2">
-                            <h3 class="text-xs sm:text-sm font-extrabold">Video bài giảng trực quan</h3>
+                            <h3 class="text-xs sm:text-sm font-extrabold">Video bài giảng</h3>
                             <span id="videoProviderBadge" class="px-2 py-0.5 rounded-md bg-rose-500/20 text-rose-300 text-[10px] font-extrabold uppercase tracking-wider">HD Video</span>
                         </div>
                         <p class="text-[11px] text-slate-400" id="videoSourceLabel">Phát trực tiếp trên trình duyệt</p>
@@ -367,8 +411,7 @@
                         <i class="fas fa-file-alt"></i>
                     </div>
                     <div>
-                        <h3 class="text-xs sm:text-sm font-extrabold">Tài liệu học tập trực tuyến</h3>
-                        <p class="text-[11px] text-slate-400" id="docSourceLabel">Trình xem nhúng trực tiếp</p>
+                        <h3 class="text-xs sm:text-sm font-extrabold">Tài liệu học tập</h3>
                     </div>
                 </div>
 
@@ -466,27 +509,26 @@
             </div>
         </div>
 
-        <!-- Điều hướng Bài trước / Bài tiếp theo -->
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <button id="prevLessonBtn" onclick="navigateSiblingLesson(-1)" class="glass-panel hover:border-sky-400/40 p-4 rounded-2xl text-left flex items-center gap-3 transition-all disabled:opacity-40 disabled:pointer-events-none">
-                <div class="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center text-sky-400 shrink-0">
-                    <i class="fas fa-chevron-left"></i>
+        <!-- KHU VỰC CÁC THẺ CARD BÀI HỌC LIÊN QUAN TRONG CÙNG CHỦ ĐỀ -->
+        <div id="relatedLessonsSection" class="hidden space-y-4 pt-4 border-t border-slate-500/15">
+            <div class="flex flex-wrap items-center justify-between gap-3 px-1">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-2xl bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-400/30 text-sky-400 flex items-center justify-center shadow-sm shrink-0">
+                        <i class="fas fa-layer-group text-sm"></i>
+                    </div>
+                    <div>
+                        <div class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Cùng chủ đề</div>
+                        <h3 id="relatedTopicTitle" class="text-base sm:text-xl font-black tracking-tight">Bài học liên quan</h3>
+                    </div>
                 </div>
-                <div class="min-w-0">
-                    <div class="text-[11px] font-bold text-slate-400 uppercase">Bài trước</div>
-                    <div id="prevLessonName" class="text-xs sm:text-sm font-extrabold truncate">--</div>
-                </div>
-            </button>
+                <span id="relatedLessonsCount" class="px-3.5 py-1.5 rounded-xl glass-panel text-xs font-bold text-indigo-400">
+                    0 bài học
+                </span>
+            </div>
 
-            <button id="nextLessonBtn" onclick="navigateSiblingLesson(1)" class="glass-panel hover:border-sky-400/40 p-4 rounded-2xl text-right flex items-center justify-end gap-3 transition-all disabled:opacity-40 disabled:pointer-events-none">
-                <div class="min-w-0">
-                    <div class="text-[11px] font-bold text-slate-400 uppercase">Bài tiếp theo</div>
-                    <div id="nextLessonName" class="text-xs sm:text-sm font-extrabold truncate">--</div>
-                </div>
-                <div class="w-10 h-10 rounded-xl bg-slate-500/10 flex items-center justify-center text-sky-400 shrink-0">
-                    <i class="fas fa-chevron-right"></i>
-                </div>
-            </button>
+            <div id="relatedLessonsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+                <!-- Render các thẻ Card bài học cùng chủ đề tại đây -->
+            </div>
         </div>
     </section>
 
@@ -514,7 +556,7 @@
     <script type="module">
         import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
         import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
-        import { getFirestore, collection, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { getFirestore, collection, doc, getDoc, getDocs, query, where, limit, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
         // Nạp cấu hình Firebase an toàn
         let firebaseConfig = null;
@@ -542,8 +584,11 @@
         const STORAGE_BOOKMARKS = `benhhoc_bookmarks_v1`;
         const STORAGE_COMPLETED = `benhhoc_completed_v1`;
 
+        const DEFAULT_PAGE_TITLE = "Bệnh Học — Tài Liệu, Video & Luyện Tập Trực Tuyến";
+        const DEFAULT_PAGE_DESC = "Hệ thống bài giảng Video, tài liệu trực tuyến, tóm tắt lý thuyết và luyện tập trắc nghiệm chuyên sâu môn Bệnh học.";
+
         // =========================================================
-        // TRẠNG THÁI DỮ LIỆU & THÍCH NGHI MÀN HÌNH
+        // TRẠNG THÁI DỮ LIỆU & ĐỊNH TUYẾN ĐỘNG (DYNAMIC URL ROUTING)
         // =========================================================
         let allLinks = [];
         let allQuestions = [];
@@ -562,6 +607,299 @@
         let currentPracticeSession = [];
         let userAnswers = {};
         let isPracticeSubmitted = false;
+        let isFirebaseReady = false;
+        let hasFullCatalogSynced = false;
+
+        // =========================================================
+        // HỆ THỐNG QUERY PARAMETERS & SEO ĐỘNG (URLSearchParams)
+        // =========================================================
+        /**
+         * Chuyển đổi chuỗi tiếng Việt có dấu thành slug chuẩn (ví dụ: "Viêm phổi" -> "viem-phoi")
+         */
+        function toSlug(str) {
+            if (!str) return '';
+            return String(str)
+                .normalize('NFD')
+                .replace(/[\u0300-\u036f]/g, '')
+                .replace(/đ/g, 'd')
+                .replace(/Đ/g, 'D')
+                .toLowerCase()
+                .trim()
+                .replace(/[^a-z0-9\s-]/g, '')
+                .replace(/[\s_-]+/g, '-')
+                .replace(/^-+|-+$/g, '');
+        }
+
+        /**
+         * Lấy giá trị tham số ?id=... (hoặc ?slug=...) từ thanh địa chỉ URL bằng URLSearchParams
+         */
+        function getRouteIdFromUrl() {
+            try {
+                const params = new URLSearchParams(window.location.search);
+                const rawId = params.get('id') || params.get('slug') || '';
+                return rawId.trim();
+            } catch (e) {
+                return '';
+            }
+        }
+
+        /**
+         * Tạo đường dẫn chia sẻ đầy đủ cho một bài học cụ thể (?id=tên-bài-học)
+         */
+        function getLessonRouteIdentifier(lesson) {
+            if (!lesson) return '';
+            if (lesson.title && String(lesson.title).trim()) {
+                return toSlug(lesson.title);
+            }
+            return lesson.slug ? lesson.slug : lesson.id;
+        }
+
+        function buildLessonShareUrl(lesson) {
+            if (!lesson) return window.location.href;
+            const url = new URL(window.location.href);
+            url.search = '';
+            url.searchParams.set('id', getLessonRouteIdentifier(lesson));
+            return url.toString();
+        }
+
+        /**
+         * Đồng bộ URL trên thanh địa chỉ trình duyệt bằng History API (pushState / replaceState)
+         */
+        function syncUrlWithLesson(lesson, replace = false) {
+            try {
+                const url = new URL(window.location.href);
+                if (lesson) {
+                    url.searchParams.set('id', getLessonRouteIdentifier(lesson));
+                    url.searchParams.delete('slug');
+                } else {
+                    url.searchParams.delete('id');
+                    url.searchParams.delete('slug');
+                }
+                const targetUrl = url.toString();
+                if (window.location.href !== targetUrl) {
+                    if (replace) {
+                        window.history.replaceState({ lessonId: lesson ? lesson.id : null }, '', targetUrl);
+                    } else {
+                        window.history.pushState({ lessonId: lesson ? lesson.id : null }, '', targetUrl);
+                    }
+                }
+                const canonicalEl = document.getElementById('canonicalLink');
+                if (canonicalEl) canonicalEl.href = targetUrl;
+            } catch (err) {
+                console.warn("Không thể cập nhật History URL:", err);
+            }
+        }
+
+        /**
+         * Cập nhật SEO động: document.title, meta description và OpenGraph tags
+         */
+        function updateDynamicSeo(lesson) {
+            if (!lesson) {
+                document.title = DEFAULT_PAGE_TITLE;
+                updateMetaTag('name', 'description', DEFAULT_PAGE_DESC);
+                updateMetaTag('property', 'og:title', DEFAULT_PAGE_TITLE);
+                updateMetaTag('property', 'og:description', DEFAULT_PAGE_DESC);
+                return;
+            }
+
+            const topicPart = lesson.topic ? ` — ${lesson.topic}` : '';
+            const pageTitle = `${lesson.title}${topicPart} | Bệnh Học`;
+            document.title = pageTitle;
+
+            const plainSummary = getLessonPlainText(lesson);
+            const desc = plainSummary
+                ? plainSummary.slice(0, 160) + (plainSummary.length > 160 ? '...' : '')
+                : `Bài giảng ${lesson.title} thuộc chủ đề ${lesson.topic || 'Bệnh học'} — Video, tài liệu trực tuyến và luyện tập trắc nghiệm.`;
+
+            updateMetaTag('name', 'description', desc);
+            updateMetaTag('property', 'og:title', pageTitle);
+            updateMetaTag('property', 'og:description', desc);
+        }
+
+        function updateMetaTag(attrName, attrValue, content) {
+            let tag = document.querySelector(`meta[${attrName}="${attrValue}"]`);
+            if (!tag) {
+                tag = document.createElement('meta');
+                tag.setAttribute(attrName, attrValue);
+                document.head.appendChild(tag);
+            }
+            tag.setAttribute('content', content);
+        }
+
+        /**
+         * Điều phối hiển thị giữa 4 trạng thái giao diện:
+         * 'catalog' | 'detail' | 'loading' | 'error'
+         */
+        function switchRouteView(viewMode) {
+            document.getElementById('catalogView').classList.toggle('hidden', viewMode !== 'catalog');
+            document.getElementById('detailView').classList.toggle('hidden', viewMode !== 'detail');
+            document.getElementById('routeLoadingView').classList.toggle('hidden', viewMode !== 'loading');
+            document.getElementById('routeErrorView').classList.toggle('hidden', viewMode !== 'error');
+        }
+
+        function showRouteErrorState(type, routeId) {
+            switchRouteView('error');
+            const badge = document.getElementById('routeErrorBadge');
+            const title = document.getElementById('routeErrorTitle');
+            const desc = document.getElementById('routeErrorDesc');
+            const retryBtn = document.getElementById('routeRetryBtn');
+
+            if (type === 'network') {
+                badge.textContent = "Lỗi kết nối máy chủ";
+                title.textContent = "Không thể tải dữ liệu bài học";
+                desc.textContent = "Kết nối mạng bị gián đoạn hoặc máy chủ dữ liệu tạm thời không phản hồi. Vui lòng kiểm tra đường truyền và thử lại.";
+                retryBtn.classList.remove('hidden');
+            } else {
+                badge.textContent = "Không tìm thấy nội dung (404)";
+                title.textContent = "Bài học không tồn tại hoặc đã thay đổi";
+                desc.innerHTML = `Không tìm thấy bài giảng có mã định danh <code class="px-2 py-0.5 rounded bg-white/10 text-rose-300 font-mono">${escapeHtml(routeId)}</code> trong môn Bệnh học. Bạn có thể chọn bài học khác từ danh sách chính.`;
+                retryBtn.classList.add('hidden');
+            }
+            document.title = "Không tìm thấy bài học | Bệnh Học";
+        }
+
+        /**
+         * Truy vấn tối ưu một tài liệu duy nhất theo ID hoặc Slug từ Firestore
+         * Tránh phải chờ tải toàn bộ cơ sở dữ liệu khi người dùng mở link trực tiếp
+         */
+        async function fetchSingleLessonByRouteId(routeId) {
+            if (!routeId) return null;
+
+            // 1. Kiểm tra trong danh sách đã nạp sẵn (bộ nhớ hiện tại)
+            const localMatch = findLessonInList(benhHocLessons, routeId) || findLessonInList(allLinks, routeId);
+            if (localMatch) return localMatch;
+
+            // 2. Truy vấn trực tiếp đúng document ID trên Firestore (1 document read duy nhất)
+            if (db) {
+                try {
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'links', routeId);
+                    const docSnap = await getDoc(docRef);
+                    if (docSnap.exists()) {
+                        const data = { id: docSnap.id, ...docSnap.data() };
+                        upsertLessonToMemory(data);
+                        return data;
+                    }
+
+                    // 3. Nếu routeId là slug (ví dụ: viem-phoi), truy vấn theo trường slug
+                    const linksCol = collection(db, 'artifacts', appId, 'public', 'data', 'links');
+                    const slugQuery = query(linksCol, where('slug', '==', routeId), limit(1));
+                    const slugSnap = await getDocs(slugQuery);
+                    if (!slugSnap.empty) {
+                        const d = slugSnap.docs[0];
+                        const data = { id: d.id, ...d.data() };
+                        upsertLessonToMemory(data);
+                        return data;
+                    }
+                } catch (err) {
+                    console.error("Lỗi truy vấn document đơn lẻ:", err);
+                    throw err;
+                }
+            }
+            return null;
+        }
+
+        function findLessonInList(list, routeId) {
+            if (!Array.isArray(list) || !routeId) return null;
+            const target = routeId.trim().toLowerCase();
+            const targetSlug = toSlug(routeId);
+            return list.find(item => {
+                if (!item) return false;
+                if (item.title && (toSlug(item.title) === targetSlug || String(item.title).trim().toLowerCase() === target)) return true;
+                if (String(item.id).toLowerCase() === target) return true;
+                if (item.slug && String(item.slug).toLowerCase() === target) return true;
+                return false;
+            }) || null;
+        }
+
+        function upsertLessonToMemory(lessonObj) {
+            if (!lessonObj || !lessonObj.id) return;
+            const idx = allLinks.findIndex(x => x.id === lessonObj.id);
+            if (idx >= 0) allLinks[idx] = lessonObj;
+            else allLinks.push(lessonObj);
+
+            const bIdx = benhHocLessons.findIndex(x => x.id === lessonObj.id);
+            if (bIdx >= 0) benhHocLessons[bIdx] = lessonObj;
+            else benhHocLessons.push(lessonObj);
+        }
+
+        /**
+         * Truy vấn tối ưu câu hỏi trắc nghiệm chỉ cho bài học đang mở
+         */
+        async function ensureQuestionsForLesson(lesson) {
+            if (!lesson || !db) return;
+            const existing = getMatchingQuestionsForLesson(lesson);
+            if (existing.length > 0 || hasFullCatalogSynced) return;
+
+            try {
+                const quizCol = collection(db, 'artifacts', appId, 'public', 'data', 'questions');
+                const qSnap = await getDocs(query(quizCol, where('lesson', '==', lesson.title)));
+                if (!qSnap.empty) {
+                    const fetched = qSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                    fetched.forEach(fq => {
+                        if (!allQuestions.some(x => x.id === fq.id)) {
+                            allQuestions.push(fq);
+                        }
+                    });
+                    updatePracticeButtonInfo();
+                }
+            } catch (e) {
+                console.warn("Không thể tải trước câu hỏi theo bài:", e);
+            }
+        }
+
+        /**
+         * Xử lý điều hướng dựa trên URL hiện tại (khi mở trang mới, tải lại F5, hoặc nhấn Back/Forward)
+         */
+        async function handleRouteChange(isInitialLoad = false) {
+            const routeId = getRouteIdFromUrl();
+
+            // Trường hợp 1: Không có ?id=... -> Hiển thị giao diện danh sách mặc định
+            if (!routeId) {
+                activeLesson = null;
+                document.getElementById('videoPlayerWrapper').innerHTML = '';
+                document.getElementById('mediaEmbedContainer').innerHTML = '';
+                updateDynamicSeo(null);
+                switchRouteView('catalog');
+                renderCatalog();
+                return;
+            }
+
+            // Trường hợp 2: Đã tìm thấy bài học ngay trong bộ nhớ
+            const immediateMatch = findLessonInList(benhHocLessons, routeId) || findLessonInList(allLinks, routeId);
+            if (immediateMatch) {
+                openLessonDetail(immediateMatch.id, { pushHistory: false, replaceHistory: isInitialLoad });
+                return;
+            }
+
+            // Trường hợp 3: Đang mở trực tiếp từ link chia sẻ -> Hiển thị trạng thái Loading & truy vấn Firestore
+            switchRouteView('loading');
+
+            if (db && !isFirebaseReady) {
+                // Chờ phiên xác thực Firebase sẵn sàng trước khi truy vấn
+                return;
+            }
+
+            try {
+                const fetched = await fetchSingleLessonByRouteId(routeId);
+                if (fetched) {
+                    openLessonDetail(fetched.id, { pushHistory: false, replaceHistory: true });
+                    ensureQuestionsForLesson(fetched);
+                } else if (hasFullCatalogSynced || !db) {
+                    showRouteErrorState('not_found', routeId);
+                }
+            } catch (err) {
+                showRouteErrorState('network', routeId);
+            }
+        }
+
+        window.retryCurrentRoute = function() {
+            handleRouteChange(true);
+        };
+
+        // Lắng nghe sự kiện nút Quay lại (Back) / Tiến tới (Forward) của trình duyệt
+        window.addEventListener('popstate', () => {
+            handleRouteChange(false);
+        });
 
         // =========================================================
         // HÀM TIỆN ÍCH CHUẨN HÓA & PHÂN TÍCH VIDEO / TÀI LIỆU / NỘI DUNG
@@ -623,17 +961,10 @@
             return getLessonPlainText(item) !== '';
         }
 
-        /**
-         * Phân tích thông minh đường dẫn Video:
-         * - Hỗ trợ YouTube (watch, youtu.be, shorts, embed) -> tự động trích xuất ID & lấy ảnh bìa YouTube nếu bài chưa có ảnh
-         * - Hỗ trợ Google Drive Video -> chuyển sang /preview
-         * - Hỗ trợ tệp video trực tiếp (.mp4, .webm, .ogg, .mov)
-         */
         function parseVideoSource(rawVideoUrl) {
             const url = normalizeMediaPath(rawVideoUrl, false);
             if (!url) return { embedUrl: '', kind: 'none', provider: '', thumbUrl: '' };
 
-            // 1. YouTube
             const ytMatch = url.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/|v\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/i);
             if (ytMatch && ytMatch[1]) {
                 const vid = ytMatch[1];
@@ -645,7 +976,6 @@
                 };
             }
 
-            // 2. Vimeo
             const vimeoMatch = url.match(/vimeo\.com\/(?:video\/)?(\d+)/i);
             if (vimeoMatch && vimeoMatch[1]) {
                 return {
@@ -656,7 +986,6 @@
                 };
             }
 
-            // 3. Google Drive Video
             const driveMatch = url.match(/drive\.google\.com\/(?:file\/d\/|open\?id=|uc\?id=)([a-zA-Z0-9_-]+)/i);
             if (driveMatch && driveMatch[1]) {
                 return {
@@ -667,7 +996,6 @@
                 };
             }
 
-            // 4. Tệp video trực tiếp (.mp4, .webm, .ogg, .mov, .m4v)
             if (/\.(mp4|webm|ogg|mov|m4v)(\?.*)?$/i.test(url)) {
                 return {
                     embedUrl: url,
@@ -677,7 +1005,6 @@
                 };
             }
 
-            // 5. Các đường dẫn video nhúng khác
             return {
                 embedUrl: url,
                 kind: 'iframe',
@@ -691,7 +1018,6 @@
             const normalized = rawList.map(img => normalizeMediaPath(img, true)).filter(Boolean);
             if (normalized.length > 0) return normalized;
 
-            // Nếu bài chưa có ảnh minh họa nhưng có video YouTube -> tự lấy thumbnail sắc nét từ YouTube
             if (hasLessonVideo(item)) {
                 const vInfo = parseVideoSource(item.videoUrl);
                 if (vInfo.thumbUrl) return [vInfo.thumbUrl];
@@ -721,7 +1047,6 @@
         }
 
         function processBenhHocData() {
-            // Lọc tất cả bài học môn "Bệnh học" có ít nhất một loại học liệu (Video, Tài liệu, hoặc Nội dung chữ)
             benhHocLessons = allLinks
                 .filter(item => {
                     const sub = normalizeCompare(item.subject);
@@ -737,7 +1062,23 @@
 
             updateHeaderStats();
             renderTopicPills();
-            renderCatalog();
+
+            const routeId = getRouteIdFromUrl();
+            if (routeId) {
+                const matched = findLessonInList(benhHocLessons, routeId) || findLessonInList(allLinks, routeId);
+                if (matched) {
+                    if (!activeLesson || activeLesson.id !== matched.id) {
+                        openLessonDetail(matched.id, { pushHistory: false, replaceHistory: true });
+                    } else {
+                        updatePracticeButtonInfo();
+                        renderRelatedTopicLessons();
+                    }
+                } else if (hasFullCatalogSynced) {
+                    showRouteErrorState('not_found', routeId);
+                }
+            } else {
+                renderCatalog();
+            }
         }
 
         function updateHeaderStats() {
@@ -920,6 +1261,7 @@
                     const qCount = getMatchingQuestionsForLesson(card).length;
                     const isBookmarked = bookmarkedIds.has(card.id);
                     const isDone = completedIds.has(card.id);
+                    const shareHref = buildLessonShareUrl(card);
 
                     const hasVid = hasLessonVideo(card);
                     const hasDoc = hasLessonDoc(card);
@@ -964,7 +1306,7 @@
                                         ${isDone ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500 text-white text-[10px] font-extrabold"><i class="fas fa-check mr-0.5"></i>Đã học</span>` : ''}
                                     </div>
                                     <h3 class="font-extrabold text-sm sm:text-base leading-snug group-hover:text-sky-400 transition-colors line-clamp-2">
-                                        ${escapeHtml(card.title)}
+                                        <a href="${escapeHtml(shareHref)}" onclick="event.preventDefault(); openLessonDetail('${card.id}');">${escapeHtml(card.title)}</a>
                                     </h3>
                                     ${mediaPillsHtml}
                                 </div>
@@ -976,10 +1318,10 @@
                                     title="${isBookmarked ? 'Bỏ lưu' : 'Lưu bài học'}">
                                     <i class="${isBookmarked ? 'fas' : 'far'} fa-bookmark text-xs"></i>
                                 </button>
-                                <button type="button" class="flex-1 sm:flex-none py-2.5 px-5 rounded-xl btn-glow text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow-md">
-                                    <span>${hasVid ? 'XEM VIDEO & BÀI' : 'VÀO HỌC'}</span>
+                                <a href="${escapeHtml(shareHref)}" onclick="event.preventDefault(); event.stopPropagation(); openLessonDetail('${card.id}');" class="flex-1 sm:flex-none py-2.5 px-5 rounded-xl btn-glow text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow-md">
+                                    <span>${hasVid ? 'VÀO HỌC' : 'VÀO HỌC'}</span>
                                     <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
-                                </button>
+                                </a>
                             </div>
                         </article>
                         `;
@@ -1015,12 +1357,19 @@
                                 ` : ''}
                             </div>
 
+                            <!-- Cụm nút Chia sẻ & Bookmark nhanh -->
+                            <div class="absolute top-3 right-3 flex items-center gap-1.5">
+                                <button type="button" onclick="event.stopPropagation(); copyLessonShareUrlById('${card.id}')" 
+                                    class="w-9 h-9 rounded-xl bg-slate-950/65 backdrop-blur-md border border-white/10 flex items-center justify-center text-sky-400 hover:scale-110 transition-transform"
+                                    title="Sao chép liên kết chia sẻ">
                             <!-- Nút Bookmark nhanh -->
-                            <button type="button" onclick="event.stopPropagation(); toggleCardBookmark('${card.id}')" 
-                                class="absolute top-3 right-3 w-9 h-9 rounded-xl bg-slate-950/65 backdrop-blur-md border border-white/10 flex items-center justify-center text-amber-400 hover:scale-110 transition-transform"
-                                title="${isBookmarked ? 'Bỏ lưu' : 'Lưu bài học'}">
-                                <i class="${isBookmarked ? 'fas' : 'far'} fa-bookmark text-xs"></i>
-                            </button>
+                            <div class="absolute top-3 right-3 flex items-center gap-1.5">
+                                <button type="button" onclick="event.stopPropagation(); toggleCardBookmark('${card.id}')" 
+                                    class="w-9 h-9 rounded-xl bg-slate-950/65 backdrop-blur-md border border-white/10 flex items-center justify-center text-amber-400 hover:scale-110 transition-transform"
+                                    title="${isBookmarked ? 'Bỏ lưu' : 'Lưu bài học'}">
+                                    <i class="${isBookmarked ? 'fas' : 'far'} fa-bookmark text-xs"></i>
+                                </button>
+                            </div>
 
                             <!-- Badge trạng thái đã học & số câu trắc nghiệm -->
                             <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
@@ -1046,7 +1395,7 @@
 
                                 <!-- Tên bài học -->
                                 <h3 class="font-extrabold text-base leading-snug group-hover:text-sky-400 transition-colors line-clamp-2">
-                                    ${escapeHtml(card.title)}
+                                    <a href="${escapeHtml(shareHref)}" onclick="event.preventDefault(); openLessonDetail('${card.id}');">${escapeHtml(card.title)}</a>
                                 </h3>
 
                                 <!-- Nhãn học liệu đính kèm -->
@@ -1055,10 +1404,10 @@
 
                             <!-- Nút Xem Ngay -->
                             <div class="pt-1">
-                                <button type="button" class="w-full py-3 px-4 rounded-2xl btn-glow text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow-md">
+                                <a href="${escapeHtml(shareHref)}" onclick="event.preventDefault(); event.stopPropagation(); openLessonDetail('${card.id}');" class="w-full py-3 px-4 rounded-2xl btn-glow text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow-md">
                                     <span>${hasVid ? 'XEM VIDEO & BÀI HỌC' : 'XEM BÀI HỌC'}</span>
                                     <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
-                                </button>
+                                </a>
                             </div>
                         </div>
                     </article>
@@ -1101,17 +1450,26 @@
         // =========================================================
         // XEM CHI TIẾT BÀI HỌC (VIDEO, TÀI LIỆU, NỘI DUNG RICH-TEXT)
         // =========================================================
-        window.openLessonDetail = function(lessonId) {
-            const lesson = benhHocLessons.find(l => l.id === lessonId);
-            if (!lesson) return;
+        window.openLessonDetail = function(lessonId, options = {}) {
+            const { pushHistory = true, replaceHistory = false } = options;
+            const lesson = findLessonInList(benhHocLessons, lessonId) || findLessonInList(allLinks, lessonId);
+            if (!lesson) {
+                showRouteErrorState('not_found', lessonId);
+                return;
+            }
 
             activeLesson = lesson;
             activeMediaTab = 'all';
             isPracticeSubmitted = false;
             userAnswers = {};
 
-            document.getElementById('catalogView').classList.add('hidden');
-            document.getElementById('detailView').classList.remove('hidden');
+            // Đồng bộ đường dẫn động (?id=...) và cập nhật SEO
+            if (pushHistory || replaceHistory) {
+                syncUrlWithLesson(lesson, replaceHistory);
+            }
+            updateDynamicSeo(lesson);
+
+            switchRouteView('detail');
             document.getElementById('practiceWorkspace').classList.add('hidden');
             window.scrollTo({ top: 0, behavior: 'smooth' });
 
@@ -1223,7 +1581,7 @@
             renderLearningModeTabs(hasVid, hasDoc, hasTxt);
             updateDetailActionStates();
             updatePracticeButtonInfo();
-            updateSiblingNavigation();
+            renderRelatedTopicLessons();
             applyScreenAdaptation();
         };
 
@@ -1246,17 +1604,17 @@
                 </button>
                 ${hasVid ? `
                     <button type="button" onclick="switchLearningMediaTab('video')" class="${btnStyle('video')}">
-                        <i class="fas fa-play-circle text-rose-400"></i> <span>Chỉ xem Video</span>
+                        <i class="fas fa-play-circle text-rose-400"></i> <span>Video</span>
                     </button>
                 ` : ''}
                 ${hasDoc ? `
                     <button type="button" onclick="switchLearningMediaTab('doc')" class="${btnStyle('doc')}">
-                        <i class="fas fa-file-alt text-sky-400"></i> <span>Chỉ xem Tài liệu</span>
+                        <i class="fas fa-file-alt text-sky-400"></i> <span>Tài liệu</span>
                     </button>
                 ` : ''}
                 ${hasTxt ? `
                     <button type="button" onclick="switchLearningMediaTab('content')" class="${btnStyle('content')}">
-                        <i class="fas fa-book-medical text-emerald-400"></i> <span>Chỉ đọc Lý thuyết</span>
+                        <i class="fas fa-book-medical text-emerald-400"></i> <span>Lý thuyết</span>
                     </button>
                 ` : ''}
             `;
@@ -1296,12 +1654,50 @@
 
         window.closeDetailView = function() {
             activeLesson = null;
-            document.getElementById('detailView').classList.add('hidden');
-            document.getElementById('catalogView').classList.remove('hidden');
+            syncUrlWithLesson(null, false);
+            updateDynamicSeo(null);
+            switchRouteView('catalog');
             // Dừng phát video & iframe khi thoát
             document.getElementById('videoPlayerWrapper').innerHTML = '';
             document.getElementById('mediaEmbedContainer').innerHTML = '';
             renderCatalog();
+        };
+
+        // =========================================================
+        // CHỨC NĂNG SAO CHÉP & CHIA SẺ ĐƯỜNG DẪN ĐỘNG
+        // =========================================================
+        async function copyTextToClipboard(text) {
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(text);
+                    return true;
+                }
+            } catch (e) {}
+
+            try {
+                const ta = document.createElement('textarea');
+                ta.value = text;
+                ta.style.position = 'fixed';
+                ta.style.opacity = '0';
+                document.body.appendChild(ta);
+                ta.focus();
+                ta.select();
+                const ok = document.execCommand('copy');
+                document.body.removeChild(ta);
+                return ok;
+            } catch (e) {
+                return false;
+            }
+        }
+
+        window.copyCurrentLessonUrl = async function() {
+            const shareUrl = activeLesson ? buildLessonShareUrl(activeLesson) : window.location.href;
+            const ok = await copyTextToClipboard(shareUrl);
+            if (ok) {
+                showToast("Đã sao chép đường dẫn bài học vào bộ nhớ tạm!");
+            } else {
+                showToast("Không thể sao chép tự động, vui lòng sao chép trên thanh địa chỉ.");
+            }
         };
 
         function updateDetailActionStates() {
@@ -1351,6 +1747,9 @@
             if (!document.getElementById('catalogView').classList.contains('hidden')) {
                 renderCatalog();
             }
+            if (!document.getElementById('detailView').classList.contains('hidden')) {
+                renderRelatedTopicLessons();
+            }
         };
 
         window.toggleFullscreenViewer = function() {
@@ -1362,33 +1761,132 @@
             }
         };
 
-        function updateSiblingNavigation() {
-            const idx = benhHocLessons.findIndex(l => l.id === activeLesson?.id);
-            const prevBtn = document.getElementById('prevLessonBtn');
-            const nextBtn = document.getElementById('nextLessonBtn');
+        /**
+         * Hiển thị danh sách thẻ Card các bài học khác thuộc cùng Chủ đề với bài đang xem
+         */
+        function renderRelatedTopicLessons() {
+            const section = document.getElementById('relatedLessonsSection');
+            const grid = document.getElementById('relatedLessonsGrid');
+            const titleEl = document.getElementById('relatedTopicTitle');
+            const countEl = document.getElementById('relatedLessonsCount');
 
-            if (idx > 0) {
-                prevBtn.disabled = false;
-                document.getElementById('prevLessonName').textContent = benhHocLessons[idx - 1].title;
-            } else {
-                prevBtn.disabled = true;
-                document.getElementById('prevLessonName').textContent = 'Không có bài trước';
+            if (!activeLesson || !section || !grid) return;
+
+            const currentTopicRaw = (activeLesson.topic || 'Chủ đề chung').trim();
+            const currentTopicNorm = normalizeCompare(currentTopicRaw);
+
+            // Lọc các bài học cùng chủ đề và loại trừ bài đang mở
+            const relatedList = benhHocLessons.filter(item =>
+                item.id !== activeLesson.id &&
+                normalizeCompare((item.topic || 'Chủ đề chung').trim()) === currentTopicNorm
+            );
+
+            if (relatedList.length === 0) {
+                section.classList.add('hidden');
+                grid.innerHTML = '';
+                return;
             }
 
-            if (idx >= 0 && idx < benhHocLessons.length - 1) {
-                nextBtn.disabled = false;
-                document.getElementById('nextLessonName').textContent = benhHocLessons[idx + 1].title;
-            } else {
-                nextBtn.disabled = true;
-                document.getElementById('nextLessonName').textContent = 'Đã đến bài cuối';
-            }
+            section.classList.remove('hidden');
+            titleEl.textContent = `Bài học khác trong "${currentTopicRaw}"`;
+            countEl.textContent = `${relatedList.length} bài liên quan`;
+
+            grid.innerHTML = relatedList.map(card => {
+                const imgs = getLessonCoverImage(card);
+                const coverSrc = imgs.length > 0 ? imgs[0] : '';
+                const qCount = getMatchingQuestionsForLesson(card).length;
+                const isBookmarked = bookmarkedIds.has(card.id);
+                const isDone = completedIds.has(card.id);
+                const shareHref = buildLessonShareUrl(card);
+
+                const hasVid = hasLessonVideo(card);
+                const hasDoc = hasLessonDoc(card);
+                const hasTxt = hasLessonContent(card);
+
+                const fallbackSvg = `data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 400 240%22><defs><linearGradient id=%22g%22 x1=%220%22 y1=%220%22 x2=%221%22 y2=%221%22><stop offset=%220%%22 stop-color=%22%230284c7%22 stop-opacity=%220.28%22/><stop offset=%22100%%22 stop-color=%22%234f46e5%22 stop-opacity=%220.28%22/></linearGradient></defs><rect width=%22400%22 height=%22240%22 fill=%22%230f172a%22/><rect width=%22400%22 height=%22240%22 fill=%22url(%23g)%22/><text x=%2250%%22 y=%2248%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-size=%2254%22>${hasVid ? '🎬' : '🩺'}</text><text x=%2250%%22 y=%2274%%22 dominant-baseline=%22middle%22 text-anchor=%22middle%22 font-family=%22sans-serif%22 font-weight=%22bold%22 font-size=%2214%22 fill=%22%2394a3b8%22>BỆNH HỌC</text></svg>`;
+
+                const mediaPillsHtml = `
+                    <div class="flex flex-wrap items-center gap-1.5">
+                        ${hasVid ? `<span class="px-2 py-0.5 rounded-md bg-rose-500/15 border border-rose-500/30 text-rose-400 text-[10px] font-extrabold flex items-center gap-1"><i class="fas fa-play text-[8px]"></i> Video</span>` : ''}
+                        ${hasDoc ? `<span class="px-2 py-0.5 rounded-md bg-sky-500/15 border border-sky-500/30 text-sky-400 text-[10px] font-extrabold flex items-center gap-1"><i class="fas fa-file-alt text-[9px]"></i> Tài liệu</span>` : ''}
+                        ${hasTxt ? `<span class="px-2 py-0.5 rounded-md bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold flex items-center gap-1"><i class="fas fa-align-left text-[9px]"></i> Lý thuyết</span>` : ''}
+                    </div>
+                `;
+
+                return `
+                <article onclick="openLessonDetail('${card.id}')" class="lesson-card glass-panel rounded-3xl overflow-hidden flex flex-col cursor-pointer group relative">
+                    <!-- Hình ảnh / Video Thumbnail bài học -->
+                    <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-900/80 border-b border-slate-500/10">
+                        <img src="${coverSrc ? escapeHtml(coverSrc) : fallbackSvg}"
+                             alt="${escapeHtml(card.title)}"
+                             loading="lazy"
+                             onerror="this.onerror=null; this.src='${fallbackSvg}'"
+                             class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+
+                        <div class="absolute inset-0 bg-gradient-to-t from-slate-950/90 via-slate-950/20 to-transparent"></div>
+
+                        ${hasVid ? `
+                            <div class="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <div class="w-12 h-12 rounded-full bg-rose-600/90 backdrop-blur-md text-white flex items-center justify-center shadow-xl shadow-rose-600/40 group-hover:scale-110 transition-transform border border-white/25">
+                                    <i class="fas fa-play text-sm ml-0.5"></i>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <div class="absolute top-3 left-3 flex items-center gap-1.5">
+                            ${hasVid ? `
+                                <span class="px-2.5 py-1 rounded-lg bg-rose-600/90 backdrop-blur-md text-white text-[10px] font-extrabold flex items-center gap-1 shadow">
+                                    <i class="fas fa-video"></i> VIDEO
+                                </span>
+                            ` : ''}
+                        </div>
+
+                        <div class="absolute top-3 right-3 flex items-center gap-1.5">
+                            <button type="button" onclick="event.stopPropagation(); toggleCardBookmark('${card.id}')"
+                                class="w-9 h-9 rounded-xl bg-slate-950/65 backdrop-blur-md border border-white/10 flex items-center justify-center text-amber-400 hover:scale-110 transition-transform"
+                                title="${isBookmarked ? 'Bỏ lưu' : 'Lưu bài học'}">
+                                <i class="${isBookmarked ? 'fas' : 'far'} fa-bookmark text-xs"></i>
+                            </button>
+                        </div>
+
+                        <div class="absolute bottom-3 left-3 right-3 flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-950/80 backdrop-blur-md border border-white/10 text-[11px] font-bold text-indigo-300 flex items-center gap-1">
+                                <i class="fas fa-question-circle text-sky-400"></i> ${qCount} câu ôn tập
+                            </span>
+                            ${isDone ? `
+                                <span class="px-2.5 py-1 rounded-lg bg-emerald-500/90 text-white text-[10px] font-extrabold flex items-center gap-1 shadow">
+                                    <i class="fas fa-check"></i> Đã học
+                                </span>
+                            ` : ''}
+                        </div>
+                    </div>
+
+                    <!-- Nội dung thẻ Card -->
+                    <div class="p-5 flex-1 flex flex-col justify-between space-y-4">
+                        <div class="space-y-2.5">
+                            <div class="inline-flex items-center gap-1.5 text-[11px] font-extrabold text-sky-400 uppercase tracking-wider">
+                                <i class="fas fa-folder text-[10px]"></i>
+                                <span class="line-clamp-1">${escapeHtml(currentTopicRaw)}</span>
+                            </div>
+
+                            <h4 class="font-extrabold text-base leading-snug group-hover:text-sky-400 transition-colors line-clamp-2">
+                                <a href="${escapeHtml(shareHref)}" onclick="event.preventDefault(); openLessonDetail('${card.id}');">${escapeHtml(card.title)}</a>
+                            </h4>
+
+                            ${mediaPillsHtml}
+                        </div>
+
+                        <div class="pt-1">
+                            <a href="${escapeHtml(shareHref)}" onclick="event.preventDefault(); event.stopPropagation(); openLessonDetail('${card.id}');" class="w-full py-3 px-4 rounded-2xl btn-glow text-white font-extrabold text-xs tracking-wide flex items-center justify-center gap-2 shadow-md">
+                                <span>${hasVid ? 'XEM VIDEO & BÀI HỌC' : 'XEM BÀI HỌC'}</span>
+                                <i class="fas fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                            </a>
+                        </div>
+                    </div>
+                </article>
+                `;
+            }).join('');
         }
-
-        window.navigateSiblingLesson = function(delta) {
-            const idx = benhHocLessons.findIndex(l => l.id === activeLesson?.id);
-            const target = benhHocLessons[idx + delta];
-            if (target) openLessonDetail(target.id);
-        };
 
         // =========================================================
         // HỆ THỐNG LUYỆN TẬP & XÁO TRỘN ĐÁP ÁN TRẮC NGHIỆM THÔNG MINH
@@ -1661,7 +2159,7 @@
         };
 
         // =========================================================
-        // ĐỒNG BỘ DỮ LIỆU TỨC THÌ TỪ CACHE & FIREBASE
+        // ĐỒNG BỘ DỮ LIỆU TỨC THÌ TỪ CACHE, TRUY VẤN ĐƠN LẺ & FIREBASE
         // =========================================================
         function loadCachedFirst() {
             try {
@@ -1679,12 +2177,22 @@
             return false;
         }
 
+        const initialRouteId = getRouteIdFromUrl();
         const hasCache = loadCachedFirst();
+
+        // Nếu có ?id=... trên URL mà chưa có sẵn trong cache, bật ngay giao diện Loading
+        if (initialRouteId && !activeLesson) {
+            switchRouteView('loading');
+        }
 
         if (!auth || !db) {
             document.getElementById('syncDot').className = 'w-2 h-2 rounded-full bg-amber-400';
             document.getElementById('syncText').textContent = hasCache ? 'Đang dùng dữ liệu bộ nhớ đệm' : 'Chế độ xem độc lập (Chưa kết nối máy chủ)';
+            hasFullCatalogSynced = true;
             if (!hasCache) processBenhHocData();
+            if (initialRouteId && !activeLesson) {
+                showRouteErrorState('not_found', initialRouteId);
+            }
         } else {
             const initAuth = async () => {
                 try {
@@ -1696,25 +2204,81 @@
                 } catch (err) {
                     document.getElementById('syncDot').className = 'w-2 h-2 rounded-full bg-rose-500';
                     document.getElementById('syncText').textContent = 'Chế độ ngoại tuyến';
+                    hasFullCatalogSynced = true;
                     if (!hasCache) processBenhHocData();
+                    if (initialRouteId && !activeLesson) {
+                        showRouteErrorState('network', initialRouteId);
+                    }
                 }
             };
 
-            onAuthStateChanged(auth, (user) => {
+            onAuthStateChanged(auth, async (user) => {
                 if (!user) return;
+                isFirebaseReady = true;
                 document.getElementById('syncDot').className = 'w-2 h-2 rounded-full bg-emerald-400';
                 document.getElementById('syncText').textContent = 'Dữ liệu Bệnh học trực tuyến';
 
+                // Ưu tiên truy vấn đơn lẻ ngay lập tức nếu người dùng mở link có ?id=...
+                const currentRouteId = getRouteIdFromUrl();
+                if (currentRouteId && !activeLesson) {
+                    try {
+                        const directLesson = await fetchSingleLessonByRouteId(currentRouteId);
+                        if (directLesson) {
+                            openLessonDetail(directLesson.id, { pushHistory: false, replaceHistory: true });
+                            ensureQuestionsForLesson(directLesson);
+                        }
+                    } catch (err) {
+                        showRouteErrorState('network', currentRouteId);
+                    }
+                }
+
+                // Đồng bộ danh sách bài học Bệnh học theo thời gian thực
                 const linksCol = collection(db, 'artifacts', appId, 'public', 'data', 'links');
-                onSnapshot(linksCol, (snap) => {
-                    allLinks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                const benhHocQuery = query(linksCol, where('subject', '==', 'Bệnh học'));
+
+                onSnapshot(benhHocQuery, (snap) => {
+                    hasFullCatalogSynced = true;
+                    if (!snap.empty) {
+                        const fetchedLinks = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                        // Gộp với các document đã tải đơn lẻ (nếu subject viết hoa/thường khác nhau)
+                        const mergedMap = new Map(allLinks.map(item => [item.id, item]));
+                        fetchedLinks.forEach(item => mergedMap.set(item.id, item));
+                        allLinks = Array.from(mergedMap.values());
+                    } else {
+                        // Dự phòng nếu trường subject trong Firestore có khoảng trắng hoặc chữ hoa/thường khác
+                        onSnapshot(linksCol, (fullSnap) => {
+                            hasFullCatalogSynced = true;
+                            allLinks = fullSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                            try { localStorage.setItem(CACHE_KEY_LINKS, JSON.stringify(allLinks)); } catch (e) {}
+                            processBenhHocData();
+                        });
+                        return;
+                    }
                     try { localStorage.setItem(CACHE_KEY_LINKS, JSON.stringify(allLinks)); } catch (e) {}
                     processBenhHocData();
+                }, (err) => {
+                    console.error("Lỗi đồng bộ Firestore:", err);
+                    if (getRouteIdFromUrl() && !activeLesson) {
+                        showRouteErrorState('network', getRouteIdFromUrl());
+                    }
                 });
 
                 const quizCol = collection(db, 'artifacts', appId, 'public', 'data', 'questions');
-                onSnapshot(quizCol, (snap) => {
-                    allQuestions = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                const quizBenhHocQuery = query(quizCol, where('subject', '==', 'Bệnh học'));
+                onSnapshot(quizBenhHocQuery, (snap) => {
+                    if (!snap.empty) {
+                        const fetchedQuiz = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+                        const qMap = new Map(allQuestions.map(q => [q.id, q]));
+                        fetchedQuiz.forEach(q => qMap.set(q.id, q));
+                        allQuestions = Array.from(qMap.values());
+                    } else {
+                        onSnapshot(quizCol, (fullQuizSnap) => {
+                            allQuestions = fullQuizSnap.docs.map(d => ({ id: d.id, ...d.data() }));
+                            try { localStorage.setItem(CACHE_KEY_QUIZ, JSON.stringify(allQuestions)); } catch (e) {}
+                            processBenhHocData();
+                        });
+                        return;
+                    }
                     try { localStorage.setItem(CACHE_KEY_QUIZ, JSON.stringify(allQuestions)); } catch (e) {}
                     processBenhHocData();
                 });

@@ -1,9 +1,16 @@
-<!DOCTYPE html>
-<html lang="vi" class="dark">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tra Cứu Giải Phẫu Cơ Học</title>
+    <title>Giải phẩu cơ - Nguyễn Mai Đan Trường</title>
+     <meta name="description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
+    <meta property="og:description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
+    <meta property="og:image" content="/hinhanh/logo_web.png">
+    <meta property="og:url" content="https://dantruongag.id.vn">
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="icon" href="/hinhanh/logo_web.png" type="">
+    <link rel="stylesheet" href="/style.css">
+    <link rel="stylesheet" href="/banner_trang_con.css">    
     <!-- Tailwind CSS CDN -->
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -75,36 +82,100 @@
 </head>
 <body class="bg-darkbg text-slate-100 min-h-screen pt-[20px] px-4 md:px-8 pb-12">
 
-    <div class="max-w-[1600px] mx-auto space-y-6">
+    <!-- Toast Notification (Thay thế alert) -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-[100] transform translate-y-20 opacity-0 transition-all duration-300 pointer-events-none flex items-center gap-3 px-4 py-3 rounded-xl shadow-2xl border bg-slate-800 border-sky-500/50 text-white">
+        <i id="toastIcon" class="fa-solid fa-circle-check text-sky-400 text-lg"></i>
+        <span id="toastMessage" class="text-sm font-medium">Đã sao chép đường dẫn!</span>
+    </div>
 
-        <!-- Toolbar: Tìm kiếm & Lọc vùng -->
-        <div class="bg-cardbg p-5 rounded-2xl border border-borderbg shadow-xl flex flex-col md:flex-row items-center justify-between gap-4">
-            <div class="flex items-center gap-3 w-full md:w-auto">
-                <div class="p-3 bg-sky-500/10 border border-sky-500/20 rounded-xl text-sky-400">
-                    <i class="fa-solid fa-heart-pulse text-2xl"></i>
-                </div>
-                <div>
-                    <h1 class="text-xl md:text-2xl font-black text-white tracking-wide">TRA CỨU GIẢI PHẪU CƠ</h1>
-                    <p class="text-xs text-slate-400">Khám phá & tra cứu chi tiết thông tin hệ cơ trên cơ thể</p>
-                </div>
+    <!-- Overlay Loading khi truy cập trực tiếp qua URL có ID -->
+    <div id="directRouteLoader" class="fixed inset-0 bg-darkbg/90 backdrop-blur-md z-40 hidden flex-col items-center justify-center p-4">
+        <div class="bg-cardbg border border-borderbg p-8 rounded-2xl shadow-2xl flex flex-col items-center text-center max-w-sm w-full space-y-4">
+            <i class="fa-solid fa-dna fa-spin text-4xl text-sky-400"></i>
+            <h3 class="text-lg font-bold text-white">Đang tải dữ liệu giải phẫu...</h3>
+            <p class="text-xs text-slate-400">Hệ thống đang truy xuất thông tin chi tiết từ đường dẫn được chia sẻ.</p>
+        </div>
+    </div>
+
+    <!-- Error / Not Found Modal khi ID không tồn tại hoặc lỗi mạng -->
+    <div id="routeErrorModal" class="fixed inset-0 bg-black/80 backdrop-blur-md z-50 hidden flex items-center justify-center p-4">
+        <div class="bg-cardbg border border-red-500/40 w-full max-w-md rounded-2xl p-6 text-center space-y-4 shadow-2xl">
+            <div class="w-16 h-16 rounded-full bg-red-500/10 border border-red-500/30 flex items-center justify-center mx-auto text-red-400">
+                <i id="routeErrorIcon" class="fa-solid fa-file-circle-question text-3xl"></i>
             </div>
+            <h3 id="routeErrorTitle" class="text-xl font-bold text-white">Không tìm thấy nội dung</h3>
+            <p id="routeErrorDesc" class="text-sm text-slate-300 leading-relaxed">
+                Đường dẫn bạn truy cập không tồn tại hoặc dữ liệu giải phẫu này đã được cập nhật/xóa khỏi hệ thống.
+            </p>
+            <div class="pt-2">
+                <button onclick="resetToHomeRoute()" class="w-full py-2.5 px-4 bg-sky-600 hover:bg-sky-500 text-white font-semibold rounded-xl transition shadow-lg flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-house"></i>
+                    <span>Quay về trang danh sách cơ</span>
+                </button>
+            </div>
+        </div>
+    </div>
 
-            <!-- Search & Filter Controls -->
-            <div class="flex flex-col sm:flex-row items-center gap-3 w-full md:w-auto">
-                <div class="relative w-full sm:w-80">
-                    <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400"></i>
-                    <input type="text" id="searchInput" placeholder="Tìm tên tiếng Việt hoặc tiếng Anh..." 
-                        class="w-full pl-10 pr-4 py-2.5 bg-darkbg border border-borderbg rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-sky-400 focus:ring-1 focus:ring-sky-400 transition-all">
+    <div class="max-w-[1600px] mx-auto space-y-6 mt-[20px]">
+
+        <!-- Banner Hero & Toolbar: Tìm kiếm & Lọc vùng -->
+        <div class="relative overflow-hidden rounded-3xl border border-sky-500/30 shadow-2xl bg-slate-900">
+            <!-- Hình ảnh nền giải phẫu được làm mờ -->
+            <img src="https://images.unsplash.com/photo-1530497610245-94d3c16cda28?auto=format&fit=crop&w=1600&q=80" 
+                 onerror="this.onerror=null; this.src='https://placehold.co/1600x400/0f172a/38bdf8?text=Giai+Phau+He+Co';"
+                 alt="Nền giải phẫu hệ cơ" 
+                 class="absolute inset-0 w-full h-full object-cover object-center scale-110 blur-[6px] opacity-45 pointer-events-none select-none">
+            
+            <!-- Lớp phủ Gradient & Kính mờ (Glassmorphism) giúp chữ và ô tìm kiếm cực kỳ sắc nét -->
+            <div class="absolute inset-0 bg-gradient-to-r from-slate-950/90 via-slate-900/75 to-sky-950/80 backdrop-blur-[3px] pointer-events-none"></div>
+
+            <!-- Hiệu ứng ánh sáng trang trí -->
+            <div class="absolute -top-24 -right-24 w-72 h-72 bg-sky-500/20 rounded-full blur-3xl pointer-events-none"></div>
+            <div class="absolute -bottom-24 -left-24 w-72 h-72 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none"></div>
+
+            <!-- Nội dung chính của Banner -->
+            <div class="relative z-10 p-6 sm:p-8 lg:px-10 lg:py-9 flex flex-col lg:flex-row items-center justify-between gap-6">
+                
+                <!-- Tiêu đề & Giới thiệu -->
+                <a href="?" onclick="event.preventDefault(); resetToHomeRoute();" class="flex flex-col sm:flex-row items-center sm:items-start text-center sm:text-left gap-4 w-full lg:w-auto group cursor-pointer">
+                    <div class="w-16 h-16 shrink-0 bg-gradient-to-br from-sky-500/20 to-indigo-500/20 border border-sky-400/40 rounded-2xl flex items-center justify-center text-sky-400 shadow-lg shadow-sky-500/10 group-hover:scale-105 group-hover:border-sky-400 transition-all duration-300 backdrop-blur-md">
+                        <i class="fa-solid fa-heart-pulse text-3xl"></i>
+                    </div>
+                    <div class="space-y-1.5">
+                        <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-[11px] font-semibold uppercase tracking-wider">
+                            <i class="fa-solid fa-book-medical"></i>
+                            <span>Cơ sở dữ liệu Y học & Giải phẫu</span>
+                        </div>
+                        <h1 class="text-2xl sm:text-3xl font-black text-white tracking-wide group-hover:text-sky-300 transition drop-shadow-md">
+                            TRA CỨU GIẢI PHẪU CƠ
+                        </h1>
+                        <p class="text-xs sm:text-sm text-slate-300 max-w-xl leading-relaxed">
+                            Khám phá chi tiết nguyên ủy, bám tận, chức năng, thần kinh chi phối và bệnh lý lâm sàng của hệ cơ trên cơ thể người.
+                        </p>
+                    </div>
+                </a>
+
+                <!-- Cụm Tìm Kiếm & Lọc Vùng (Hiệu ứng kính mờ) -->
+                <div class="w-full lg:w-auto bg-slate-950/60 backdrop-blur-md p-3 rounded-2xl border border-slate-700/80 shadow-xl flex flex-col sm:flex-row items-center gap-3">
+                    <div class="relative w-full sm:w-80">
+                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-400"></i>
+                        <input type="text" id="searchInput" placeholder="Tìm tên tiếng Việt hoặc tiếng Anh..." 
+                            class="w-full pl-10 pr-4 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 transition-all">
+                    </div>
+
+                    <div class="relative w-full sm:w-52">
+                        <i class="fa-solid fa-filter absolute left-3.5 top-1/2 -translate-y-1/2 text-indigo-400 pointer-events-none text-xs"></i>
+                        <select id="filterRegion" class="w-full pl-9 pr-4 py-2.5 bg-slate-900/90 border border-slate-700 rounded-xl text-sm text-slate-200 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 transition-all cursor-pointer">
+                            <option value="">-- Tất cả các vùng --</option>
+                            <option value="Đầu - Mặt - Cổ">Đầu - Mặt - Cổ</option>
+                            <option value="Ngực - Lưng">Ngực - Lưng</option>
+                            <option value="Bụng - Chậu">Bụng - Chậu</option>
+                            <option value="Chi trên">Chi trên</option>
+                            <option value="Chi dưới">Chi dưới</option>
+                        </select>
+                    </div>
                 </div>
 
-                <select id="filterRegion" class="w-full sm:w-52 bg-darkbg border border-borderbg rounded-xl px-4 py-2.5 text-sm text-slate-200 focus:outline-none focus:border-sky-400 transition-all cursor-pointer">
-                    <option value="">-- Tất cả các vùng --</option>
-                    <option value="Đầu - Mặt - Cổ">Đầu - Mặt - Cổ</option>
-                    <option value="Ngực - Lưng">Ngực - Lưng</option>
-                    <option value="Bụng - Chậu">Bụng - Chậu</option>
-                    <option value="Chi trên">Chi trên</option>
-                    <option value="Chi dưới">Chi dưới</option>
-                </select>
             </div>
         </div>
 
@@ -123,17 +194,38 @@
         <div class="bg-cardbg border border-borderbg w-full max-w-4xl rounded-2xl shadow-2xl overflow-hidden my-auto relative max-h-[92vh] flex flex-col transform transition-all duration-300">
             
             <!-- Modal Header Sticky -->
-            <div class="px-6 py-4 border-b border-borderbg bg-slate-800/90 flex justify-between items-center sticky top-0 z-10 backdrop-blur-md">
-                <span class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-950 text-sky-300 border border-sky-800/60" id="modalVung">
-                    Vùng
-                </span>
-                <button id="btnCloseModal" class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-700 transition">
-                    <i class="fa-solid fa-xmark text-xl"></i>
-                </button>
+            <div class="px-4 sm:px-6 py-3.5 border-b border-borderbg bg-slate-800/95 flex flex-wrap justify-between items-center gap-2 sticky top-0 z-10 backdrop-blur-md">
+                <div class="flex items-center gap-2">
+                    <button id="btnBackModal" title="Quay lại danh sách" class="px-3 py-1.5 rounded-xl bg-slate-700/70 hover:bg-slate-600 text-slate-200 text-xs font-semibold flex items-center gap-1.5 transition">
+                        <i class="fa-solid fa-arrow-left"></i>
+                        <span class="hidden sm:inline">Danh sách</span>
+                    </button>
+                    <span class="text-xs font-semibold px-3 py-1 rounded-full bg-sky-950 text-sky-300 border border-sky-800/60" id="modalVung">
+                        Vùng
+                    </span>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <!-- Nút Sao Chép Liên Kết -->
+                    <button id="btnCopyUrl" onclick="copyCurrentMuscleLink()" class="px-3 py-1.5 rounded-xl bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/40 text-xs font-semibold flex items-center gap-1.5 transition shadow-sm" title="Sao chép đường dẫn để chia sẻ">
+                        <i class="fa-solid fa-link"></i>
+                        <span>Sao chép link</span>
+                    </button>
+
+                    <!-- Nút Chia Sẻ Nhanh (Native Web Share API / Zalo / FB) -->
+                    <button id="btnShareNative" onclick="shareCurrentMuscleLink()" class="px-3 py-1.5 rounded-xl bg-indigo-600/20 hover:bg-indigo-600 text-indigo-300 hover:text-white border border-indigo-500/40 text-xs font-semibold flex items-center gap-1.5 transition shadow-sm" title="Chia sẻ qua Zalo, Facebook, Messenger...">
+                        <i class="fa-solid fa-share-nodes"></i>
+                        <span class="hidden sm:inline">Chia sẻ</span>
+                    </button>
+
+                    <button id="btnCloseModal" class="w-9 h-9 flex items-center justify-center rounded-xl text-slate-400 hover:text-white hover:bg-slate-700 transition" title="Đóng">
+                        <i class="fa-solid fa-xmark text-xl"></i>
+                    </button>
+                </div>
             </div>
 
             <!-- Modal Content Scrollable -->
-            <div class="p-6 overflow-y-auto space-y-6">
+            <div id="modalScrollBody" class="p-6 overflow-y-auto space-y-6">
                 
                 <!-- Tên cơ tiếng Việt & tiếng Anh -->
                 <div class="text-center space-y-1 py-2">
@@ -202,10 +294,24 @@
                     <div id="modalGhiChu" class="text-sm text-slate-300 leading-relaxed formatted-content pt-1">---</div>
                 </div>
 
+                <!-- Liên kết nội bộ: Các cơ cùng vùng giải phẫu -->
+                <div id="relatedMusclesSection" class="pt-4 border-t border-borderbg space-y-3 hidden">
+                    <h4 class="text-sm font-bold text-sky-400 uppercase tracking-wider flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project"></i> Các cơ liên quan cùng vùng giải phẫu
+                    </h4>
+                    <div id="relatedMusclesList" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3">
+                        <!-- Internal links injected dynamically -->
+                    </div>
+                </div>
+
             </div>
 
             <!-- Modal Footer -->
-            <div class="px-6 py-3 border-t border-borderbg bg-slate-800/80 flex justify-end">
+            <div class="px-6 py-3 border-t border-borderbg bg-slate-800/80 flex flex-wrap justify-between items-center gap-2">
+                <button onclick="copyCurrentMuscleLink()" class="px-4 py-2 bg-sky-600/20 hover:bg-sky-600 text-sky-300 hover:text-white border border-sky-500/40 text-xs sm:text-sm font-semibold rounded-xl transition flex items-center gap-2">
+                    <i class="fa-regular fa-copy"></i>
+                    <span>Sao chép URL bài viết</span>
+                </button>
                 <button id="btnCloseModalBottom" class="px-5 py-2 bg-slate-700 hover:bg-slate-600 text-white text-sm font-semibold rounded-xl transition shadow-md">
                     Đóng cửa sổ
                 </button>
@@ -225,6 +331,9 @@
         import { 
             getFirestore, 
             collection, 
+            doc,
+            getDoc,
+            getDocs,
             onSnapshot 
         } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
 
@@ -243,13 +352,341 @@
 
         let allMuscles = [];
         let currentUser = null;
+        let currentActiveMuscle = null;
         let currentCarouselImages = [];
         let currentCarouselIndex = 0;
+
+        // Lưu lại thông tin SEO mặc định ban đầu của trang
+        const DEFAULT_PAGE_TITLE = "Tra Cứu Giải Phẫu Cơ Học";
+        const DEFAULT_PAGE_DESC = "Hệ thống tra cứu chi tiết giải phẫu hệ cơ trên cơ thể người: nguyên ủy, bám tận, chức năng, thần kinh chi phối và bệnh lý liên quan.";
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'giai-phau-app';
         const collectionPath = collection(db, 'artifacts', appId, 'public', 'data', 'co_giai_phau');
 
-        // Hàm xử lý tải lại ảnh thông minh khi tệp HTML ở vị trí thư mục bất kỳ
+        // =========================================================================
+        // 1. HỆ THỐNG DYNAMIC URL & QUERY PARAMETERS (?id=-ten-co)
+        // =========================================================================
+
+        /**
+         * Chuyển đổi chuỗi tiếng Việt có dấu thành slug không dấu chuẩn SEO
+         * Ví dụ: "Cơ Nhị Đầu Cánh Tay" -> "co-nhi-dau-canh-tay"
+         */
+        function createSlug(str) {
+            if (!str) return '';
+            return str
+                .toLowerCase()
+                .normalize("NFD")
+                .replace(/[\u0300-\u036f]/g, "")
+                .replace(/đ/g, "d")
+                .replace(/[^a-z0-9\s-]/g, "")
+                .trim()
+                .replace(/\s+/g, "-")
+                .replace(/-+/g, "-");
+        }
+
+        /**
+         * Tạo giá trị tham số id theo cấu trúc: -{slug-ten-co}
+         * Ví dụ: ?id=-co-nhi-dau-canh-tay
+         */
+        function buildDynamicParamValue(docId, tenVN) {
+            const slug = createSlug(tenVN);
+            return slug ? `-${slug}` : `-${docId}`;
+        }
+
+        /**
+         * Phân tích tham số `id` từ URL hiện tại bằng URLSearchParams
+         * Hỗ trợ dạng `?id=-ten-co` (và vẫn tương thích ngược nếu link cũ có docId)
+         */
+        function getRouteParamFromURL() {
+            const urlParams = new URLSearchParams(window.location.search);
+            const rawIdParam = urlParams.get('id');
+            if (!rawIdParam || !rawIdParam.trim()) return null;
+
+            const trimmed = rawIdParam.trim();
+            // Nếu bắt đầu bằng dấu '-' (cấu trúc mới ?id=-ten-co) -> lấy phần slug sau dấu '-'
+            if (trimmed.startsWith('-')) {
+                return {
+                    type: 'slug',
+                    value: trimmed.substring(1)
+                };
+            }
+
+            // Tương thích ngược nếu có dạng ?id=docId hoặc ?id=docId-ten-co
+            const firstDashIndex = trimmed.indexOf('-');
+            if (firstDashIndex > 0) {
+                return {
+                    type: 'id_and_slug',
+                    docId: trimmed.substring(0, firstDashIndex),
+                    slug: trimmed.substring(firstDashIndex + 1)
+                };
+            }
+
+            return {
+                type: 'id_or_slug',
+                value: trimmed
+            };
+        }
+
+        /**
+         * Cập nhật URL trên thanh địa chỉ bằng History API mà không làm tải lại trang
+         */
+        function updateBrowserURL(muscleItem, replaceState = false) {
+            const url = new URL(window.location.href);
+            if (muscleItem && muscleItem.id) {
+                const paramValue = buildDynamicParamValue(muscleItem.id, muscleItem.tenVN);
+                url.searchParams.set('id', paramValue);
+            } else {
+                url.searchParams.delete('id');
+            }
+
+            if (replaceState) {
+                window.history.replaceState({ muscleId: muscleItem ? muscleItem.id : null }, '', url.toString());
+            } else {
+                // Tránh đẩy trùng lặp state nếu đang ở đúng URL đó
+                if (window.location.href !== url.toString()) {
+                    window.history.pushState({ muscleId: muscleItem ? muscleItem.id : null }, '', url.toString());
+                }
+            }
+        }
+
+        /**
+         * Cập nhật tiêu đề trang (document.title) và thẻ meta description phục vụ SEO & Chia sẻ
+         */
+        function updateSEOMetadata(muscleItem) {
+            let metaDescTag = document.querySelector('meta[name="description"]');
+            if (!metaDescTag) {
+                metaDescTag = document.createElement('meta');
+                metaDescTag.setAttribute('name', 'description');
+                document.head.appendChild(metaDescTag);
+            }
+
+            if (muscleItem) {
+                const vn = muscleItem.tenVN || 'Chi tiết cơ';
+                const en = muscleItem.tenEN ? ` (${muscleItem.tenEN})` : '';
+                const vung = muscleItem.vung ? ` - Vùng ${muscleItem.vung}` : '';
+                document.title = `${vn}${en}${vung} | Tra Cứu Giải Phẫu Cơ`;
+
+                // Làm sạch thẻ HTML trong đại cương để đưa vào meta description
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = muscleItem.daiCuong || '';
+                const cleanSummary = (tempDiv.textContent || tempDiv.innerText || '').trim().replace(/\s+/g, ' ');
+                
+                metaDescTag.setAttribute(
+                    'content',
+                    cleanSummary 
+                        ? `${vn}${en}: ${cleanSummary.substring(0, 155)}...` 
+                        : `Thông tin giải phẫu chi tiết về ${vn}${en}: nguyên ủy, bám tận, chức năng và thần kinh chi phối.`
+                );
+            } else {
+                document.title = DEFAULT_PAGE_TITLE;
+                metaDescTag.setAttribute('content', DEFAULT_PAGE_DESC);
+            }
+        }
+
+        /**
+         * Tìm kiếm cơ trong danh sách theo thông tin phân tích từ URL (slug hoặc docId)
+         */
+        function findMuscleByRouteInfo(list, routeInfo) {
+            if (!routeInfo || !Array.isArray(list)) return null;
+
+            if (routeInfo.type === 'slug') {
+                return list.find(m => createSlug(m.tenVN) === routeInfo.value || m.id === routeInfo.value) || null;
+            }
+            if (routeInfo.type === 'id_and_slug') {
+                return list.find(m => m.id === routeInfo.docId || createSlug(m.tenVN) === routeInfo.slug) || null;
+            }
+            return list.find(m => m.id === routeInfo.value || createSlug(m.tenVN) === routeInfo.value) || null;
+        }
+
+        /**
+         * Truy vấn dữ liệu từ Firestore theo tham số URL (?id=-ten-co)
+         */
+        async function fetchSingleMuscleAndOpen(routeInput) {
+            const loader = document.getElementById('directRouteLoader');
+            const errorModal = document.getElementById('routeErrorModal');
+            errorModal.classList.add('hidden');
+
+            const routeInfo = typeof routeInput === 'string' 
+                ? { type: 'id_or_slug', value: routeInput } 
+                : routeInput;
+
+            if (!routeInfo) return;
+
+            // 1. Kiểm tra nếu dữ liệu đã có sẵn trong mảng allMuscles
+            const cachedItem = findMuscleByRouteInfo(allMuscles, routeInfo);
+            if (cachedItem) {
+                updateBrowserURL(cachedItem, true);
+                renderDetailModalContent(cachedItem, false);
+                return;
+            }
+
+            // 2. Nếu chưa có (mở trực tiếp link từ Zalo/Facebook/F5), hiển thị Loading và truy xuất Firestore
+            loader.classList.remove('hidden');
+            loader.classList.add('flex');
+
+            try {
+                let matchedMuscle = null;
+
+                // Nếu truyền trực tiếp docId, thử gọi getDoc trước để tối ưu tốc độ
+                if (routeInfo.type === 'id_and_slug' || routeInfo.type === 'id_or_slug') {
+                    const candidateId = routeInfo.docId || routeInfo.value;
+                    const docRef = doc(db, 'artifacts', appId, 'public', 'data', 'co_giai_phau', candidateId);
+                    const docSnap = await getDoc(docRef);
+                    if (docSnap.exists()) {
+                        matchedMuscle = { id: docSnap.id, ...docSnap.data() };
+                    }
+                }
+
+                // Nếu tìm theo slug (?id=-ten-co) hoặc chưa khớp docId, đối chiếu slug trong collection
+                if (!matchedMuscle) {
+                    const snapshot = await getDocs(collectionPath);
+                    const fetchedList = [];
+                    snapshot.forEach((docSnap) => {
+                        fetchedList.push({ id: docSnap.id, ...docSnap.data() });
+                    });
+                    if (allMuscles.length === 0) {
+                        allMuscles = fetchedList;
+                    }
+                    matchedMuscle = findMuscleByRouteInfo(fetchedList, routeInfo);
+                }
+
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+
+                if (matchedMuscle) {
+                    // Chuẩn hóa lại URL theo đúng định dạng ?id=-ten-co
+                    updateBrowserURL(matchedMuscle, true);
+                    renderDetailModalContent(matchedMuscle, false);
+                } else {
+                    const displayQuery = routeInfo.value || routeInfo.slug || routeInfo.docId || '';
+                    showRouteError(
+                        'not_found',
+                        'Không tìm thấy cơ giải phẫu',
+                        `Không tìm thấy dữ liệu tương ứng với đường dẫn "${escapeHTML(displayQuery)}". Liên kết có thể bị sai hoặc nội dung đã bị gỡ bỏ.`
+                    );
+                }
+            } catch (error) {
+                console.error("Lỗi truy xuất dữ liệu từ URL:", error);
+                loader.classList.add('hidden');
+                loader.classList.remove('flex');
+                showRouteError(
+                    'network_error',
+                    'Lỗi kết nối dữ liệu',
+                    'Không thể tải thông tin từ máy chủ. Vui lòng kiểm tra kết nối mạng và thử tải lại trang.'
+                );
+            }
+        }
+
+        function showRouteError(type, title, description) {
+            document.getElementById('detailModal').classList.add('hidden');
+            const errorModal = document.getElementById('routeErrorModal');
+            const iconEl = document.getElementById('routeErrorIcon');
+            
+            iconEl.className = type === 'network_error' 
+                ? 'fa-solid fa-wifi text-3xl' 
+                : 'fa-solid fa-file-circle-question text-3xl';
+                
+            document.getElementById('routeErrorTitle').textContent = title;
+            document.getElementById('routeErrorDesc').textContent = description;
+            errorModal.classList.remove('hidden');
+            updateSEOMetadata(null);
+        }
+
+        window.resetToHomeRoute = function() {
+            document.getElementById('routeErrorModal').classList.add('hidden');
+            document.getElementById('detailModal').classList.add('hidden');
+            currentActiveMuscle = null;
+            updateBrowserURL(null, false);
+            updateSEOMetadata(null);
+        };
+
+        // Lắng nghe sự kiện nút Back / Forward của trình duyệt
+        window.addEventListener('popstate', () => {
+            const routeInfo = getRouteParamFromURL();
+            if (routeInfo) {
+                fetchSingleMuscleAndOpen(routeInfo);
+            } else {
+                document.getElementById('routeErrorModal').classList.add('hidden');
+                document.getElementById('detailModal').classList.add('hidden');
+                currentActiveMuscle = null;
+                updateSEOMetadata(null);
+            }
+        });
+
+        // =========================================================================
+        // 2. CHỨC NĂNG SAO CHÉP URL & CHIA SẺ LIÊN KẾT
+        // =========================================================================
+
+        function showToast(message, isSuccess = true) {
+            const toast = document.getElementById('toastNotification');
+            const icon = document.getElementById('toastIcon');
+            const msg = document.getElementById('toastMessage');
+
+            msg.textContent = message;
+            icon.className = isSuccess 
+                ? 'fa-solid fa-circle-check text-sky-400 text-lg' 
+                : 'fa-solid fa-circle-exclamation text-amber-400 text-lg';
+
+            toast.classList.remove('translate-y-20', 'opacity-0');
+            clearTimeout(window.__toastTimer);
+            window.__toastTimer = setTimeout(() => {
+                toast.classList.add('translate-y-20', 'opacity-0');
+            }, 3000);
+        }
+
+        window.copyCurrentMuscleLink = async function() {
+            const shareUrl = window.location.href;
+            try {
+                if (navigator.clipboard && window.isSecureContext) {
+                    await navigator.clipboard.writeText(shareUrl);
+                } else {
+                    // Fallback cho trình duyệt cũ hoặc môi trường không HTTPS
+                    const textArea = document.createElement("textarea");
+                    textArea.value = shareUrl;
+                    textArea.style.position = "fixed";
+                    textArea.style.left = "-9999px";
+                    document.body.appendChild(textArea);
+                    textArea.focus();
+                    textArea.select();
+                    document.execCommand('copy');
+                    document.body.removeChild(textArea);
+                }
+                showToast("Đã sao chép đường dẫn bài viết!");
+            } catch (err) {
+                console.error("Không thể sao chép:", err);
+                showToast("Không thể tự động sao chép, vui lòng copy trên thanh địa chỉ.", false);
+            }
+        };
+
+        window.shareCurrentMuscleLink = async function() {
+            const shareUrl = window.location.href;
+            const shareTitle = document.title;
+            const shareText = currentActiveMuscle 
+                ? `Tìm hiểu giải phẫu ${currentActiveMuscle.tenVN} (${currentActiveMuscle.tenEN || ''})` 
+                : DEFAULT_PAGE_DESC;
+
+            if (navigator.share) {
+                try {
+                    await navigator.share({
+                        title: shareTitle,
+                        text: shareText,
+                        url: shareUrl
+                    });
+                } catch (err) {
+                    if (err.name !== 'AbortError') {
+                        window.copyCurrentMuscleLink();
+                    }
+                }
+            } else {
+                // Nếu trình duyệt máy tính không hỗ trợ Web Share API thì tự động sao chép link
+                window.copyCurrentMuscleLink();
+            }
+        };
+
+        // =========================================================================
+        // 3. XỬ LÝ HÌNH ẢNH & FIREBASE AUTH / FIRESTORE
+        // =========================================================================
+
         window.handleImageError = function(imgElement, originalSrc) {
             const fallbackSrc = 'https://placehold.co/400x500/1e293b/38bdf8?text=Hinh+Anh+Giai+Phau';
             
@@ -263,7 +700,6 @@
             const retryCount = parseInt(imgElement.getAttribute('data-retry-count') || '0', 10);
             imgElement.setAttribute('data-retry-count', retryCount + 1);
 
-            // Các đường dẫn thử nghiệm nếu người dùng gõ tên ảnh trực tiếp
             const candidatePaths = [
                 cleanSrc,
                 'images/' + cleanSrc,
@@ -287,18 +723,35 @@
         async function initAuth() {
             try {
                 if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-                    await signInWithCustomToken(auth, __initial_auth_token);
-                } else {
-                    await signInAnonymously(auth);
+                    try {
+                        await signInWithCustomToken(auth, __initial_auth_token);
+                        return;
+                    } catch (tokenErr) {
+                        // Tự động chuyển sang đăng nhập ẩn danh nếu custom token thuộc project khác
+                        console.warn("Custom token không khớp project, chuyển sang đăng nhập ẩn danh...");
+                    }
                 }
+                await signInAnonymously(auth);
             } catch (err) {
                 console.error("Lỗi xác thực Firebase:", err);
+                const initialRoute = getRouteParamFromURL();
+                if (initialRoute) {
+                    showRouteError('network_error', 'Lỗi xác thực kết nối', 'Không thể kết nối tới cơ sở dữ liệu. Vui lòng tải lại trang.');
+                }
             }
         }
 
         onAuthStateChanged(auth, (user) => {
             if (user) {
                 currentUser = user;
+                
+                // Kiểm tra ngay nếu URL có tham số ?id=-ten-co -> truy vấn và mở chi tiết ngay
+                const initialRoute = getRouteParamFromURL();
+                if (initialRoute) {
+                    fetchSingleMuscleAndOpen(initialRoute);
+                }
+
+                // Tải danh sách nền để hiển thị lưới card và liên kết nội bộ
                 loadMusclesData();
             }
         });
@@ -315,6 +768,11 @@
                     });
                 });
                 renderCards();
+
+                // Cập nhật danh sách cơ liên quan nếu modal đang mở
+                if (currentActiveMuscle) {
+                    renderRelatedMuscles(currentActiveMuscle);
+                }
             }, (error) => {
                 console.error("Lỗi lấy dữ liệu:", error);
                 document.getElementById('cardsGrid').innerHTML = `
@@ -350,13 +808,14 @@
             }
 
             grid.innerHTML = filtered.map(item => {
-                // Lấy duy nhất 1 hình đại diện chính cho thẻ card
                 let coverImg = '';
                 if (Array.isArray(item.danhSachHinhAnh) && item.danhSachHinhAnh.length > 0) {
                     coverImg = item.danhSachHinhAnh[0].url || '';
                 } else if (item.hinhAnh) {
                     coverImg = item.hinhAnh;
                 }
+
+                const dynamicHref = `?id=${encodeURIComponent(buildDynamicParamValue(item.id, item.tenVN))}`;
 
                 return `
                 <div class="relative h-[340px] bg-slate-900 border border-borderbg hover:border-sky-500/60 rounded-2xl overflow-hidden shadow-xl group transition-all duration-300 hover:-translate-y-1">
@@ -382,11 +841,13 @@
                             </p>
                         </div>
 
-                        <button onclick="openDetailModal('${item.id}')" 
-                                class="w-full py-2.5 px-4 bg-slate-900/80 hover:bg-sky-600 text-slate-100 hover:text-white text-sm font-semibold rounded-xl border border-slate-700 hover:border-sky-500 shadow-lg backdrop-blur-sm transition-all duration-200 flex items-center justify-center gap-2">
+                        <!-- Sử dụng thẻ <a> với href chuẩn Query Parameter để hỗ trợ mở tab mới / chuột phải sao chép link -->
+                        <a href="${dynamicHref}"
+                           onclick="event.preventDefault(); openDetailModal('${item.id}')" 
+                           class="w-full py-2.5 px-4 bg-slate-900/80 hover:bg-sky-600 text-slate-100 hover:text-white text-sm font-semibold rounded-xl border border-slate-700 hover:border-sky-500 shadow-lg backdrop-blur-sm transition-all duration-200 flex items-center justify-center gap-2">
                             <span>Xem thêm</span>
                             <i class="fa-solid fa-arrow-right text-xs"></i>
-                        </button>
+                        </a>
                     </div>
                 </div>
             `}).join('');
@@ -399,10 +860,28 @@
             );
         }
 
-        // Mở Modal xem thông tin chi tiết
+        // =========================================================================
+        // 4. HIỂN THỊ MODAL CHI TIẾT & LIÊN KẾT NỘI BỘ
+        // =========================================================================
+
         window.openDetailModal = function(id) {
             const item = allMuscles.find(m => m.id === id);
+            if (item) {
+                renderDetailModalContent(item, true);
+            } else {
+                fetchSingleMuscleAndOpen(id);
+            }
+        };
+
+        function renderDetailModalContent(item, shouldPushHistory = true) {
             if (!item) return;
+            currentActiveMuscle = item;
+
+            // Cập nhật URL và SEO
+            if (shouldPushHistory) {
+                updateBrowserURL(item, false);
+            }
+            updateSEOMetadata(item);
 
             document.getElementById('modalVung').textContent = item.vung || 'Chưa rõ vùng';
             document.getElementById('modalTenVN').textContent = item.tenVN || '';
@@ -487,8 +966,55 @@
             document.getElementById('modalBenhLy').innerHTML = item.benhLy || '<span class="text-slate-500 italic">Chưa ghi nhận bệnh lý liên quan</span>';
             document.getElementById('modalGhiChu').innerHTML = item.ghiChu || '<span class="text-slate-500 italic">Không có ghi chú thêm</span>';
 
-            document.getElementById('detailModal').classList.remove('hidden');
-        };
+            // Hiển thị các cơ liên quan (liên kết nội bộ)
+            renderRelatedMuscles(item);
+
+            const modal = document.getElementById('detailModal');
+            modal.classList.remove('hidden');
+
+            // Cuộn lên đầu nội dung modal khi chuyển sang bài viết khác
+            const scrollBody = document.getElementById('modalScrollBody');
+            if (scrollBody) scrollBody.scrollTop = 0;
+        }
+
+        /**
+         * Tạo liên kết nội bộ đến các cơ khác trong cùng vùng giải phẫu
+         */
+        function renderRelatedMuscles(currentItem) {
+            const section = document.getElementById('relatedMusclesSection');
+            const listContainer = document.getElementById('relatedMusclesList');
+
+            if (!currentItem || !currentItem.vung || allMuscles.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            const related = allMuscles
+                .filter(m => m.id !== currentItem.id && m.vung === currentItem.vung)
+                .slice(0, 6);
+
+            if (related.length === 0) {
+                section.classList.add('hidden');
+                return;
+            }
+
+            listContainer.innerHTML = related.map(rel => {
+                const relHref = `?id=${encodeURIComponent(buildDynamicParamValue(rel.id, rel.tenVN))}`;
+                return `
+                    <a href="${relHref}"
+                       onclick="event.preventDefault(); openDetailModal('${rel.id}')"
+                       class="p-3 rounded-xl bg-slate-800/80 hover:bg-sky-950/60 border border-slate-700 hover:border-sky-500/50 transition flex items-center justify-between gap-2 group">
+                        <div class="min-w-0">
+                            <p class="text-sm font-bold text-slate-100 group-hover:text-sky-300 truncate">${escapeHTML(rel.tenVN)}</p>
+                            <p class="text-xs text-accenten italic truncate">${escapeHTML(rel.tenEN || '')}</p>
+                        </div>
+                        <i class="fa-solid fa-chevron-right text-xs text-slate-500 group-hover:text-sky-400 shrink-0"></i>
+                    </a>
+                `;
+            }).join('');
+
+            section.classList.remove('hidden');
+        }
 
         // Render slide ảnh hiện tại trong Carousel
         function renderCarouselSlide(fallbackName = '') {
@@ -499,7 +1025,6 @@
             const btnPrev = document.getElementById('btnPrevImg');
             const btnNext = document.getElementById('btnNextImg');
 
-            // Lấy tên cơ tiếng Việt làm tên dự phòng nếu không có sẵn
             if (!fallbackName) {
                 fallbackName = document.getElementById('modalTenVN').textContent || '';
             }
@@ -523,12 +1048,10 @@
 
             counterElem.textContent = `${currentCarouselIndex + 1} / ${currentCarouselImages.length}`;
 
-            // Hiển thị chú thích ảnh: Nếu có caption thì dùng caption, nếu không thì dùng tên cơ tiếng Việt
             const captionText = current.caption && current.caption.trim() ? current.caption.trim() : fallbackName;
             captionElem.innerHTML = `<i class="fa-solid fa-circle-info mr-1.5 text-sky-400"></i> ${escapeHTML(captionText)}`;
             captionElem.classList.remove('hidden');
 
-            // Nút trượt
             if (currentCarouselImages.length > 1) {
                 btnPrev.classList.remove('hidden');
                 btnNext.classList.remove('hidden');
@@ -537,7 +1060,6 @@
                 btnNext.classList.add('hidden');
             }
 
-            // Dots Navigation
             dotsElem.innerHTML = currentCarouselImages.map((_, i) => `
                 <button onclick="goToCarouselSlide(${i})" class="w-2.5 h-2.5 rounded-full transition-all ${i === currentCarouselIndex ? 'bg-sky-400 w-6' : 'bg-slate-600 hover:bg-slate-400'}"></button>
             `).join('');
@@ -574,16 +1096,21 @@
             touchContainer.addEventListener('touchend', (e) => {
                 touchEndX = e.changedTouches[0].screenX;
                 if (touchStartX - touchEndX > 40) {
-                    window.changeCarouselSlide(1); // Vuốt sang trái -> xem ảnh tiếp
+                    window.changeCarouselSlide(1);
                 } else if (touchEndX - touchStartX > 40) {
-                    window.changeCarouselSlide(-1); // Vuốt sang phải -> xem ảnh trước
+                    window.changeCarouselSlide(-1);
                 }
             }, { passive: true });
         }
 
-        const closeModal = () => document.getElementById('detailModal').classList.add('hidden');
+        // Đóng modal và đưa URL trở về mặc định
+        const closeModal = () => {
+            resetToHomeRoute();
+        };
+
         document.getElementById('btnCloseModal').addEventListener('click', closeModal);
         document.getElementById('btnCloseModalBottom').addEventListener('click', closeModal);
+        document.getElementById('btnBackModal').addEventListener('click', closeModal);
 
         document.getElementById('detailModal').addEventListener('click', (e) => {
             if (e.target === document.getElementById('detailModal')) {

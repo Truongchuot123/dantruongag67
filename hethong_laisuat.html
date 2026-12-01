@@ -11,6 +11,8 @@
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
     <!-- html2pdf.js -->
     <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- SweetAlert2 -->
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
     <!-- FontAwesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <!-- Google Fonts -->
@@ -29,7 +31,8 @@
                     animation: {
                         'float': 'float 6s ease-in-out infinite',
                         'slide-up': 'slideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards',
-                        'scale-in': 'scaleIn 0.3s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'scale-in': 'scaleIn 0.25s cubic-bezier(0.16, 1, 0.3, 1) forwards',
+                        'pulse-glow': 'pulseGlow 2.5s infinite',
                     },
                     keyframes: {
                         float: {
@@ -37,12 +40,16 @@
                             '50%': { transform: 'translateY(-10px)' },
                         },
                         slideUp: {
-                            '0%': { opacity: 0, transform: 'translateY(16px)' },
+                            '0%': { opacity: 0, transform: 'translateY(14px)' },
                             '100%': { opacity: 1, transform: 'translateY(0)' }
                         },
                         scaleIn: {
-                            '0%': { opacity: 0, transform: 'scale(0.95)' },
+                            '0%': { opacity: 0, transform: 'scale(0.94)' },
                             '100%': { opacity: 1, transform: 'scale(1)' }
+                        },
+                        pulseGlow: {
+                            '0%, 100%': { boxShadow: '0 0 15px rgba(16, 185, 129, 0.2)' },
+                            '50%': { boxShadow: '0 0 28px rgba(16, 185, 129, 0.45)' }
                         }
                     }
                 }
@@ -55,42 +62,43 @@
             font-family: 'Plus Jakarta Sans', sans-serif;
             background-color: #030712;
             background-image: 
-                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.08) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.08) 0px, transparent 50%),
-                radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.05) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.06) 0px, transparent 50%);
             background-attachment: fixed;
+            overflow-x: hidden;
         }
         .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 
         /* Custom Scrollbar */
-        ::-webkit-scrollbar { width: 5px; height: 5px; }
-        ::-webkit-scrollbar-track { background: transparent; }
-        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.2); border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.4); }
+        ::-webkit-scrollbar { width: 6px; height: 6px; }
+        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
 
         /* Modern Bento Glass Cards */
         .bento-card {
-            background: linear-gradient(145deg, rgba(17, 24, 39, 0.72), rgba(9, 13, 22, 0.85));
-            backdrop-filter: blur(20px);
-            -webkit-backdrop-filter: blur(20px);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(255, 255, 255, 0.06);
+            background: linear-gradient(145deg, rgba(17, 24, 39, 0.78), rgba(9, 13, 22, 0.88));
+            backdrop-filter: blur(22px);
+            -webkit-backdrop-filter: blur(22px);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
         }
         .bento-card:hover {
-            border-color: rgba(255, 255, 255, 0.14);
+            border-color: rgba(255, 255, 255, 0.15);
         }
 
         /* Hero Cards */
         .hero-emerald {
-            background: linear-gradient(135deg, rgba(6, 78, 59, 0.55) 0%, rgba(15, 23, 42, 0.9) 65%, rgba(6, 95, 70, 0.35) 100%);
-            border: 1px solid rgba(52, 211, 153, 0.25);
-            box-shadow: 0 25px 50px -12px rgba(16, 185, 129, 0.18), inset 0 1px 0 0 rgba(167, 243, 208, 0.15);
+            background: linear-gradient(135deg, rgba(6, 78, 59, 0.6) 0%, rgba(15, 23, 42, 0.92) 65%, rgba(6, 95, 70, 0.4) 100%);
+            border: 1px solid rgba(52, 211, 153, 0.28);
+            box-shadow: 0 25px 50px -12px rgba(16, 185, 129, 0.22), inset 0 1px 0 0 rgba(167, 243, 208, 0.18);
         }
         .hero-indigo {
-            background: linear-gradient(135deg, rgba(49, 46, 129, 0.55) 0%, rgba(15, 23, 42, 0.9) 65%, rgba(67, 56, 202, 0.35) 100%);
-            border: 1px solid rgba(129, 140, 248, 0.25);
-            box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.18), inset 0 1px 0 0 rgba(199, 210, 254, 0.15);
+            background: linear-gradient(135deg, rgba(49, 46, 129, 0.6) 0%, rgba(15, 23, 42, 0.92) 65%, rgba(67, 56, 202, 0.4) 100%);
+            border: 1px solid rgba(129, 140, 248, 0.28);
+            box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.22), inset 0 1px 0 0 rgba(199, 210, 254, 0.18);
         }
 
         /* Inputs */
@@ -99,32 +107,40 @@
         input[type="number"] { -moz-appearance: textfield; }
 
         .modern-input {
-            background: rgba(3, 7, 18, 0.65);
+            background: rgba(3, 7, 18, 0.7);
             border: 1px solid rgba(71, 85, 105, 0.45);
             color: #f8fafc;
-            transition: all 0.22s ease;
+            transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modern-input:focus {
-            background: rgba(3, 7, 18, 0.95);
+            background: rgba(3, 7, 18, 0.98);
             border-color: #10b981;
-            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.16);
+            box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
             outline: none;
         }
         .modern-input-indigo:focus {
             border-color: #6366f1;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
         }
         .modern-input-rose:focus {
             border-color: #f43f5e;
-            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18);
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+        }
+
+        /* Active Denomination Row Highlight */
+        .denom-row-active {
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.11) 0%, rgba(16, 185, 129, 0.03) 100%);
+        }
+        .denom-row-active td:first-child {
+            border-left: 3px solid #10b981;
         }
 
         /* Micro-interactions */
-        .btn-press { transition: all 0.2s cubic-bezier(0.22, 1, 0.36, 1); }
-        .btn-press:active { transform: scale(0.96); }
+        .btn-press { transition: all 0.18s cubic-bezier(0.22, 1, 0.36, 1); }
+        .btn-press:active { transform: scale(0.95); }
 
         .view-section { display: none; }
-        .view-section.active { display: block; animation: slideUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
+        .view-section.active { display: block; animation: slideUp 0.38s cubic-bezier(0.16, 1, 0.3, 1) forwards; }
 
         /* Range Slider Custom */
         input[type=range] {
@@ -134,8 +150,8 @@
         input[type=range]::-webkit-slider-runnable-track {
             height: 8px;
             border-radius: 99px;
-            background: rgba(30, 41, 59, 0.9);
-            border: 1px solid rgba(255,255,255,0.06);
+            background: rgba(30, 41, 59, 0.95);
+            border: 1px solid rgba(255,255,255,0.08);
         }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
@@ -144,12 +160,12 @@
             border-radius: 50%;
             background: #818cf8;
             border: 3px solid #0f172a;
-            box-shadow: 0 0 12px rgba(99, 102, 241, 0.8);
+            box-shadow: 0 0 14px rgba(99, 102, 241, 0.9);
             cursor: pointer;
             margin-top: -7px;
             transition: transform 0.15s ease;
         }
-        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.22); }
 
         /* PDF Export Container */
         #pdf-export-container {
@@ -161,16 +177,51 @@
         #pdf-export-container table.pdf-table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; border: 1px solid #000000 !important; }
         #pdf-export-container table.pdf-table th, #pdf-export-container table.pdf-table td { border: 1px solid #000000 !important; padding: 7px 8px; font-size: 12px; }
         #pdf-export-container table.pdf-table th { background-color: #f1f5f9 !important; font-weight: 700; text-align: center; }
+
+        /* Custom SweetAlert2 Dark Glass Theme */
+        .swal2-popup.fintrack-swal {
+            background: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(9, 13, 22, 0.98)) !important;
+            backdrop-filter: blur(24px) !important;
+            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            border-radius: 24px !important;
+            color: #f8fafc !important;
+            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85) !important;
+            padding: 1.5rem !important;
+            max-width: 560px !important;
+            width: 95% !important;
+        }
+        .swal2-title.fintrack-swal-title {
+            color: #ffffff !important;
+            font-size: 1.1rem !important;
+            font-weight: 800 !important;
+            padding: 0 0 0.5rem 0 !important;
+        }
+        .swal2-html-container.fintrack-swal-html {
+            margin: 0.5rem 0 0 0 !important;
+            padding: 0 !important;
+            color: #cbd5e1 !important;
+            text-align: left !important;
+            overflow-x: auto !important;
+        }
+        .swal2-confirm.fintrack-swal-btn {
+            background: linear-gradient(135deg, #10b981, #059669) !important;
+            color: #030712 !important;
+            font-weight: 800 !important;
+            font-size: 0.78rem !important;
+            padding: 0.65rem 1.5rem !important;
+            border-radius: 12px !important;
+            box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.35) !important;
+        }
     </style>
 </head>
 <body class="min-h-full flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
 
     <!-- Floating Glass Header -->
     <header class="sticky top-0 z-40 px-4 sm:px-6 lg:px-8 pt-3 pb-2">
-        <div class="max-w-7xl mx-auto bento-card rounded-2xl px-4 sm:px-6 py-3 flex flex-col sm:flex-row justify-between items-center gap-3">
+        <div class="max-w-7xl mx-auto bento-card rounded-2xl px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-3">
             <!-- Brand -->
             <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-indigo-500 p-[1px] shadow-lg shadow-emerald-500/20">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-indigo-500 p-[1px] shadow-lg shadow-emerald-500/25">
                     <div class="w-full h-full bg-slate-950/90 rounded-[11px] flex items-center justify-center">
                         <i class="fa-solid fa-layer-group text-lg bg-gradient-to-tr from-emerald-400 to-indigo-400 bg-clip-text text-transparent"></i>
                     </div>
@@ -178,20 +229,18 @@
                 <div>
                     <div class="flex items-center gap-2">
                         <h1 class="font-extrabold text-xl tracking-tight text-white">FinTrack <span class="text-emerald-400">Pro</span></h1>
-                        <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-white/5 text-slate-400 border border-white/10">v3.0</span>
                     </div>
-                    <p class="text-[11px] text-slate-400 font-medium">Quản lý dòng tiền & Lãi suất thông minh</p>
                 </div>
             </div>
-
-            <!-- Main Module Switcher -->
-            <div class="flex items-center gap-2 bg-slate-950/80 p-1.5 rounded-xl border border-white/10">
-                <button id="module-counter" onclick="switchModule('counter')" class="px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/25">
-                    <i class="fa-solid fa-wallet"></i> Tiền Mặt
-                </button>
-                <button id="module-savings" onclick="switchModule('savings')" class="px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all duration-300 flex items-center gap-2 btn-press">
-                    <i class="fa-solid fa-piggy-bank"></i> Tiết Kiệm
-                </button>
+            <div class="flex items-center gap-2 sm:gap-3">
+                <div class="flex items-center gap-1.5 bg-slate-950/90 p-1.5 rounded-xl border border-white/10">
+                    <button id="module-counter" onclick="switchModule('counter')" class="px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/25">
+                        <i class="fa-solid fa-wallet"></i> Tiền Mặt
+                    </button>
+                    <button id="module-savings" onclick="switchModule('savings')" class="px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all duration-300 flex items-center gap-2 btn-press">
+                        <i class="fa-solid fa-piggy-bank"></i> Tiết Kiệm
+                    </button>
+                </div>
             </div>
         </div>
     </header>
@@ -206,46 +255,51 @@
             
             <!-- Sub-navigation & Quick Action -->
             <div class="flex flex-wrap justify-between items-center gap-3">
-                <div class="inline-flex bg-slate-900/80 p-1 rounded-xl border border-white/10 gap-1">
+                <div class="inline-flex bg-slate-900/85 p-1 rounded-xl border border-white/10 gap-1">
                     <button id="tab-counter-input" onclick="switchTab('counter-input')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-white/10 text-white shadow-sm">
-                        <i class="fa-solid fa-calculator text-emerald-400"></i> Kiểm Kê & Rút Tiền
+                        <i class="fa-solid fa-calculator text-emerald-400"></i> Kiểm Kê
                     </button>
                     <button id="tab-counter-stats" onclick="switchTab('counter-stats')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-chart-pie text-emerald-400"></i> Báo Cáo & Biểu Đồ
+                        <i class="fa-solid fa-chart-pie text-emerald-400"></i> Thống kê
+                    </button>
+                    <button id="tab-counter-splitter" onclick="switchTab('counter-splitter')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Tách Mệnh Giá
                     </button>
                 </div>
 
-                <button onclick="triggerPrint()" class="bento-card hover:border-emerald-500/40 text-emerald-300 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition-all btn-press flex items-center gap-2">
-                    <i class="fa-solid fa-file-pdf text-rose-400"></i> Xuất Biên Bản PDF
-                </button>
+                <div class="flex items-center gap-2">
+                    <button onclick="triggerPrint()" class="bento-card hover:border-emerald-500/40 text-emerald-300 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition-all btn-press flex items-center gap-2">
+                        <i class="fa-solid fa-file-pdf text-rose-400"></i> Xuất PDF
+                    </button>
+                </div>
             </div>
 
             <!-- Hero Summary Card -->
             <div class="hero-emerald rounded-3xl p-6 sm:p-8 relative overflow-hidden">
-                <div class="absolute -right-12 -top-12 w-72 h-72 bg-emerald-400/10 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -right-12 -top-12 w-72 h-72 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                     <div class="lg:col-span-7 space-y-3">
                         <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-xs font-bold">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
                             SỐ DƯ QUỸ TIỀN MẶT HIỆN TẠI
                         </div>
                         <div class="text-4xl sm:text-6xl font-extrabold text-white font-mono-num tracking-tight" id="counter-grand-total">0 ₫</div>
-                        <p class="text-xs sm:text-sm text-emerald-200/80 font-medium flex items-center gap-2" id="counter-grand-words">
+                        <p class="text-xs sm:text-sm text-emerald-200/85 font-medium flex items-center gap-2" id="counter-grand-words">
                             <i class="fa-solid fa-comment-dollar text-emerald-400"></i> Bằng chữ: Không đồng
                         </p>
                     </div>
 
                     <div class="lg:col-span-5 grid grid-cols-3 gap-3">
-                        <div class="bg-slate-950/60 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
+                        <div class="bg-slate-950/65 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
                             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tổng Nạp Vào</p>
                             <p class="text-sm sm:text-base font-extrabold text-emerald-400 font-mono-num mt-1" id="counter-total-in">0 ₫</p>
                         </div>
-                        <div class="bg-slate-950/60 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
+                        <div class="bg-slate-950/65 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
                             <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tổng Đã Rút</p>
                             <p class="text-sm sm:text-base font-extrabold text-rose-400 font-mono-num mt-1" id="counter-total-out">0 ₫</p>
                         </div>
-                        <div class="bg-slate-950/60 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
-                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Số Tờ Đếm</p>
+                        <div class="bg-slate-950/65 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
+                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tổng Tờ Quỹ</p>
                             <p class="text-sm sm:text-base font-extrabold text-sky-400 font-mono-num mt-1" id="counter-total-bills">0 tờ</p>
                         </div>
                     </div>
@@ -261,23 +315,25 @@
                         <div class="p-5 border-b border-white/10 flex flex-wrap justify-between items-center gap-3 bg-white/[0.02]">
                             <div>
                                 <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-money-bills text-emerald-400"></i> Bảng Phân Bổ Mệnh Giá
+                                    <i class="fa-solid fa-money-bills text-emerald-400"></i> BAGR ĐẾM TIỀN THEO MỆNH GIÁ
                                 </h3>
-                                <p class="text-[11px] text-slate-400 mt-0.5">Nhập số tờ cho phiên nạp quỹ hoặc rút tiền theo mệnh giá</p>
                             </div>
-                            <button onclick="clearCurrentBatch()" class="text-xs font-bold text-slate-300 hover:text-rose-400 bg-white/5 hover:bg-rose-500/10 px-3.5 py-2 rounded-xl border border-white/10 btn-press flex items-center gap-1.5">
-                                <i class="fa-solid fa-eraser"></i> Đặt lại 0
-                            </button>
+                            <div class="flex items-center gap-2">
+                                <span class="text-xs font-mono-num font-bold text-sky-300 bg-sky-500/10 border border-sky-500/20 px-3 py-1.5 rounded-xl" id="batch-bills-badge">0 tờ</span>
+                                <button onclick="clearCurrentBatch()" class="text-xs font-bold text-slate-300 hover:text-rose-400 bg-white/5 hover:bg-rose-500/10 px-3.5 py-2 rounded-xl border border-white/10 btn-press flex items-center gap-1.5">
+                                    <i class="fa-solid fa-rotate-left"></i> Đặt lại
+                                </button>
+                            </div>
                         </div>
 
                         <div class="overflow-x-auto flex-grow">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="bg-slate-950/70 border-b border-white/10 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
-                                        <th class="py-3.5 px-4 text-center w-12">#</th>
-                                        <th class="py-3.5 px-4 text-right">Mệnh Giá</th>
-                                        <th class="py-3.5 px-4 text-center">Số Lượng Tờ</th>
-                                        <th class="py-3.5 px-5 text-right">Thành Tiền</th>
+                                    <tr class="bg-slate-950/75 border-b border-white/10 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                                        <th class="py-3.5 px-3 text-center w-10">#</th>
+                                        <th class="py-3.5 px-3 text-right">Mệnh Giá</th>
+                                        <th class="py-3.5 px-3 text-center">Số Tờ</th>
+                                        <th class="py-3.5 px-4 text-right">Thành Tiền</th>
                                     </tr>
                                 </thead>
                                 <tbody id="denom-table-body" class="divide-y divide-white/[0.05] text-sm"></tbody>
@@ -285,15 +341,15 @@
                         </div>
 
                         <!-- Footer bảng đếm -->
-                        <div class="p-5 bg-slate-950/60 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div class="p-5 bg-slate-950/70 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
                             <div class="flex items-center gap-2 w-full sm:w-auto">
                                 <input type="number" id="custom-denom-input" placeholder="Mệnh giá khác..." class="modern-input px-3.5 py-2 rounded-xl text-xs font-mono-num w-full sm:w-40">
                                 <button onclick="addCustomDenom()" class="bg-white/10 hover:bg-white/15 text-emerald-400 px-3.5 py-2 rounded-xl text-xs font-bold btn-press shrink-0 border border-white/10">
                                     + Thêm
                                 </button>
                             </div>
-                            <div class="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto bg-emerald-500/10 px-4 py-2.5 rounded-2xl border border-emerald-500/20">
-                                <span class="text-xs font-bold text-slate-300">Tổng bảng đếm:</span>
+                            <div class="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto bg-emerald-500/15 px-4 py-2.5 rounded-2xl border border-emerald-500/30 animate-pulse-glow">
+                                <span class="text-xs font-bold text-emerald-200">Tổng Tiền:</span>
                                 <span class="text-xl font-extrabold text-emerald-400 font-mono-num" id="current-batch-total">0 ₫</span>
                             </div>
                         </div>
@@ -304,7 +360,6 @@
                         
                         <!-- Card Giao Dịch Tiền Mặt (Chuyển đổi Nạp / Rút) -->
                         <div class="bento-card p-6 rounded-3xl">
-                            <!-- Mode Switcher: Nạp quỹ vs Rút tiền -->
                             <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/90 rounded-2xl border border-white/10 mb-5">
                                 <button id="btn-cash-mode-in" type="button" onclick="switchCashMode('in')" class="py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 shadow-md">
                                     <i class="fa-solid fa-arrow-down-to-bracket"></i> Nạp / Kiểm Kê
@@ -316,8 +371,8 @@
 
                             <!-- Form Nạp Quỹ -->
                             <div id="cash-panel-in" class="space-y-4">
-                                <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex justify-between items-center">
-                                    <span class="text-xs font-bold text-emerald-200">Số tiền từ bảng đếm:</span>
+                                <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex justify-between items-center">
+                                    <span class="text-xs font-bold text-emerald-200">Số tiền:</span>
                                     <span class="text-base font-extrabold text-emerald-400 font-mono-num" id="cash-in-preview">0 ₫</span>
                                 </div>
                                 <div>
@@ -329,7 +384,7 @@
                                     <input type="text" id="counter-note" placeholder="VD: Doanh thu ca sáng, tiền quỹ..." class="modern-input w-full px-4 py-2.5 rounded-xl text-sm">
                                 </div>
                                 <button onclick="saveCounterSession('in')" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-500/25 btn-press flex items-center justify-center gap-2 text-sm">
-                                    <i class="fa-solid fa-circle-plus"></i> Xác Nhận Nạp Quỹ
+                                    <i class="fa-solid fa-circle-plus"></i> Xác Nhận
                                 </button>
                             </div>
 
@@ -337,7 +392,7 @@
                             <div id="cash-panel-out" class="space-y-4 hidden">
                                 <div>
                                     <div class="flex justify-between items-center mb-1.5">
-                                        <label class="text-[11px] font-bold text-rose-300 uppercase tracking-wider">Nhập số tiền muốn rút (VNĐ)</label>
+                                        <label class="text-[11px] font-bold text-rose-300 uppercase tracking-wider">Số tiền muốn rút (VNĐ)</label>
                                         <button type="button" onclick="fillCashFromBatch()" class="text-[11px] font-bold text-sky-400 hover:underline">
                                             Lấy từ bảng đếm
                                         </button>
@@ -346,7 +401,6 @@
                                         <input type="text" id="cash-withdraw-amount" oninput="formatCurrencyInput(this)" placeholder="500.000" class="modern-input modern-input-rose w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-rose-400 text-lg pr-12">
                                         <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-sm">₫</span>
                                     </div>
-                                    <!-- Quick Pills -->
                                     <div class="flex flex-wrap gap-1.5 mt-2">
                                         <button type="button" onclick="quickSetWithdraw('cash-withdraw-amount', 100000)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[11px] font-mono-num font-bold text-slate-300 border border-white/10 transition">+100k</button>
                                         <button type="button" onclick="quickSetWithdraw('cash-withdraw-amount', 500000)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[11px] font-mono-num font-bold text-slate-300 border border-white/10 transition">+500k</button>
@@ -360,23 +414,28 @@
                                 </div>
                                 <div>
                                     <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Lý do rút tiền</label>
-                                    <input type="text" id="cash-withdraw-note" placeholder="VD: Chi tiêu cá nhân, thanh toán hóa đơn..." class="modern-input modern-input-rose w-full px-4 py-2.5 rounded-xl text-sm">
+                                    <input type="text" id="cash-withdraw-note" placeholder="Nhập lý do rút tiền..." class="modern-input modern-input-rose w-full px-4 py-2.5 rounded-xl text-sm">
                                 </div>
                                 <button onclick="saveCounterSession('out')" class="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-rose-600/25 btn-press flex items-center justify-center gap-2 text-sm">
-                                    <i class="fa-solid fa-money-bill-transfer"></i> Xác Nhận Rút Tiền
+                                    <i class="fa-solid fa-money-bill-transfer"></i> Xác Nhận
                                 </button>
                             </div>
                         </div>
 
                         <!-- Lịch sử biến động tiền mặt -->
-                        <div class="bento-card p-6 rounded-3xl flex flex-col h-[370px]">
-                            <div class="flex justify-between items-center mb-4 pb-3 border-b border-white/10">
+                        <div class="bento-card p-6 rounded-3xl flex flex-col h-[380px]">
+                            <div class="flex justify-between items-center mb-3 pb-3 border-b border-white/10">
                                 <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Biến Động Quỹ
+                                    <i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Biến Động Số dư
                                 </h3>
                                 <button onclick="confirmClearCounter()" class="text-xs text-rose-400 hover:text-rose-300 font-bold px-2.5 py-1 rounded-lg hover:bg-rose-500/10 transition">
                                     <i class="fa-solid fa-trash-can mr-1"></i> Xóa tất cả
                                 </button>
+                            </div>
+                            <!-- Thanh tìm kiếm nhanh -->
+                            <div class="relative mb-3">
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                                <input type="text" id="counter-search" oninput="updateCounterUI()" placeholder="Tìm theo ghi chú hoặc ngày..." class="modern-input w-full pl-9 pr-3 py-2 rounded-xl text-xs">
                             </div>
                             <div id="counter-sessions-list" class="space-y-2.5 overflow-y-auto pr-1 flex-grow"></div>
                         </div>
@@ -425,6 +484,47 @@
                     </div>
                 </div>
             </div>
+
+            <!-- VIEW 1.3: CÔNG CỤ TÁCH / ĐỔI TIỀN THÔNG MINH -->
+            <div id="view-counter-splitter" class="view-section">
+                <div class="bento-card p-6 sm:p-8 rounded-3xl max-w-3xl mx-auto space-y-6">
+                    <div class="flex items-center gap-4 pb-5 border-b border-white/10">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl border border-amber-500/25">
+                            <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        </div>
+                        <div>
+                            <h3 class="text-lg font-extrabold text-white">Công Cụ Đổi & Tách Mệnh Giá Tiền Tối Ưu</h3>
+                            <p class="text-xs text-slate-400">Tự động phân bổ số tiền lớn thành các tờ tiền ít nhất hoặc điền thẳng vào bảng đếm</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
+                        <div class="sm:col-span-2">
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Nhập số tiền cần quy đổi (VNĐ)</label>
+                            <input type="text" id="splitter-amount-input" oninput="formatCurrencyInput(this); runMoneySplitter()" placeholder="VD: 13.870.000" class="modern-input w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-amber-400 text-xl">
+                        </div>
+                        <div>
+                            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Mệnh giá tối đa dùng</label>
+                            <select id="splitter-max-denom" onchange="runMoneySplitter()" class="modern-input w-full px-4 py-3.5 rounded-xl font-mono-num font-bold text-sm">
+                                <option value="500000">500.000 ₫ (Tất cả)</option>
+                                <option value="200000">200.000 ₫</option>
+                                <option value="100000">100.000 ₫</option>
+                                <option value="50000">50.000 ₫</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div id="splitter-result-box" class="bg-slate-950/70 rounded-2xl border border-white/10 p-5 space-y-3">
+                        <p class="text-xs text-slate-500 text-center py-6">Nhập số tiền phía trên để xem phân bổ số tờ chi tiết...</p>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button onclick="applySplitterToBatch()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold px-6 py-3 rounded-xl shadow-lg shadow-amber-500/20 btn-press text-xs flex items-center gap-2">
+                            <i class="fa-solid fa-file-import"></i> Đổ Kết Quả Vào Bảng Đếm
+                        </button>
+                    </div>
+                </div>
+            </div>
         </div>
 
 
@@ -435,25 +535,25 @@
             
             <!-- Sub-navigation -->
             <div class="flex flex-wrap justify-between items-center gap-3">
-                <div class="inline-flex bg-slate-900/80 p-1 rounded-xl border border-white/10 gap-1">
+                <div class="inline-flex bg-slate-900/85 p-1 rounded-xl border border-white/10 gap-1">
                     <button id="tab-dashboard" onclick="switchTab('dashboard')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-white/10 text-white shadow-sm">
-                        <i class="fa-solid fa-chart-pie text-indigo-400"></i> Tổng Quan Lãi Suất
+                        <i class="fa-solid fa-chart-pie text-indigo-400"></i> Tổng Quan
                     </button>
                     <button id="tab-transactions" onclick="switchTab('transactions')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2">
                         <i class="fa-solid fa-money-bill-transfer text-indigo-400"></i> Gửi & Rút Tiết Kiệm
                     </button>
                     <button id="tab-settings" onclick="switchTab('settings')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-sliders text-indigo-400"></i> Cấu Hình Kỳ Hạn
+                        <i class="fa-solid fa-sliders text-indigo-400"></i> Cấu Hìn
                     </button>
                 </div>
 
                 <div class="flex items-center gap-2">
                     <div class="inline-flex rounded-xl p-1 bg-slate-900/90 border border-white/10">
                         <button id="btn-calc-today" onclick="setCalculationTarget('today')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
-                            Tính đến hôm nay
+                            Hôm nay
                         </button>
                         <button id="btn-calc-end" onclick="setCalculationTarget('end')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-500 text-white shadow">
-                            Đáo hạn kỳ cuối
+                            Đáo hạn
                         </button>
                     </div>
                 </div>
@@ -501,6 +601,28 @@
                     </div>
                 </div>
 
+                <!-- Mục tiêu tiết kiệm (Savings Goal Tracker) -->
+                <div class="bento-card p-6 rounded-3xl">
+                    <div class="flex flex-wrap justify-between items-center gap-3 mb-3">
+                        <div class="flex items-center gap-3">
+                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-500/25">
+                                <i class="fa-solid fa-trophy"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-extrabold text-white" id="goal-title-display">Mục Tiêu Tích Lũy Tài Chính</h3>
+                                <p class="text-[11px] text-slate-400">Đích đến: <span id="goal-target-display" class="font-mono-num font-bold text-amber-400">50.000.000 ₫</span></p>
+                            </div>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <span id="goal-percent-badge" class="text-xs font-extrabold font-mono-num px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">0%</span>
+                            <button onclick="switchTab('settings')" class="text-xs text-slate-400 hover:text-white underline">Chỉnh mục tiêu</button>
+                        </div>
+                    </div>
+                    <div class="w-full bg-slate-950 rounded-full h-3.5 border border-white/10 overflow-hidden">
+                        <div id="goal-progress-bar" class="bg-gradient-to-r from-amber-500 via-orange-400 to-emerald-400 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
+                    </div>
+                </div>
+
                 <!-- Progress & Interactive Timeline Slider -->
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="bento-card p-6 rounded-3xl flex flex-col justify-center">
@@ -545,7 +667,7 @@
                 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
                     <div class="bento-card p-6 rounded-3xl xl:col-span-2 min-h-[380px] flex flex-col">
                         <h3 class="text-sm font-extrabold text-white mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-column text-indigo-400"></i> Biểu Đồ Tăng Trưởng Gốc & Lãi
+                            <i class="fa-solid fa-chart-column text-indigo-400"></i> Biểu Đồ
                         </h3>
                         <div class="flex-grow relative w-full"><canvas id="growthChart"></canvas></div>
                     </div>
@@ -609,7 +731,7 @@
                                 <datalist id="tx-note-suggestions"></datalist>
                             </div>
                             <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-indigo-600/25 btn-press flex items-center justify-center gap-2 text-sm">
-                                <i class="fa-solid fa-circle-plus"></i> Lưu Khoản Gửi
+                                <i class="fa-solid fa-circle-plus"></i> Xác nhận
                             </button>
                         </form>
 
@@ -617,31 +739,31 @@
                         <form id="transaction-form-clinic" onsubmit="handleSavingsSubmit(event, 'clinic')" class="space-y-4 hidden">
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Số ca (50k/ca)</label>
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Số ca</label>
                                     <input type="number" id="tx-clinic-cases" min="0" oninput="calculateClinicTotal()" placeholder="0" class="modern-input w-full px-4 py-2.5 rounded-xl font-mono-num font-extrabold text-white text-base">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Tiền típ (VNĐ)</label>
+                                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Tiền típ</label>
                                     <input type="text" id="tx-clinic-tips" oninput="formatCurrencyInput(this); calculateClinicTotal()" placeholder="0" class="modern-input w-full px-4 py-2.5 rounded-xl font-mono-num font-extrabold text-white text-base">
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ngày làm việc</label>
+                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ngày</label>
                                 <input type="date" id="tx-clinic-date" required class="modern-input w-full px-4 py-2.5 rounded-xl font-mono-num text-sm">
                             </div>
                             <div class="bg-emerald-500/10 p-4 rounded-2xl border border-emerald-500/25 flex justify-between items-center">
-                                <span class="text-xs font-bold text-emerald-300">Tổng thu nhập ca:</span>
+                                <span class="text-xs font-bold text-emerald-300">Tổng thu nhập</span>
                                 <span id="tx-clinic-total" class="font-extrabold text-emerald-400 font-mono-num text-xl">0 ₫</span>
                             </div>
                             <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-500/25 btn-press flex items-center justify-center gap-2 text-sm">
-                                <i class="fa-solid fa-notes-medical"></i> Nạp Tiền Phòng Khám
+                                <i class="fa-solid fa-notes-medical"></i> Xác nhận
                             </button>
                         </form>
 
                         <!-- Form 3: Rút Tiền Tiết Kiệm -->
                         <form id="transaction-form-withdraw" onsubmit="handleSavingsSubmit(event, 'withdraw')" class="space-y-4 hidden">
                             <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex justify-between items-center">
-                                <span class="text-xs font-bold text-rose-200">Số dư gốc khả dụng:</span>
+                                <span class="text-xs font-bold text-rose-200">Số dư:</span>
                                 <span class="text-sm font-extrabold text-rose-400 font-mono-num" id="savings-available-principal">0 ₫</span>
                             </div>
                             <div>
@@ -658,15 +780,15 @@
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ngày rút tiết kiệm</label>
+                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ngày</label>
                                 <input type="date" id="tx-withdraw-date" required class="modern-input modern-input-rose w-full px-4 py-2.5 rounded-xl font-mono-num text-sm">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ghi chú rút tiền</label>
+                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ghi chú</label>
                                 <input type="text" id="tx-withdraw-note" placeholder="VD: Rút tiền mua sắm, việc gấp..." class="modern-input modern-input-rose w-full px-4 py-2.5 rounded-xl text-sm">
                             </div>
                             <button type="submit" class="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-rose-600/25 btn-press flex items-center justify-center gap-2 text-sm">
-                                <i class="fa-solid fa-arrow-up-from-bracket"></i> Xác Nhận Rút Tiết Kiệm
+                                <i class="fa-solid fa-arrow-up-from-bracket"></i> Xác Nhận
                             </button>
                         </form>
                     </div>
@@ -692,7 +814,7 @@
                 </div>
             </div>
 
-            <!-- VIEW 2.3: CẤU HÌNH LÃI SUẤT -->
+            <!-- VIEW 2.3: CẤU HÌNH LÃI SUẤT & MỤC TIÊU -->
             <div id="view-settings" class="view-section">
                 <div class="bento-card p-6 sm:p-8 rounded-3xl max-w-2xl mx-auto">
                     <div class="flex items-center gap-4 mb-6 pb-5 border-b border-white/10">
@@ -700,8 +822,8 @@
                             <i class="fa-solid fa-sliders"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-extrabold text-white">Cấu Hình Kỳ Hạn & Lãi Suất</h3>
-                            <p class="text-xs text-slate-400">Thiết lập mốc thời gian và mức lãi suất áp dụng theo năm</p>
+                            <h3 class="text-lg font-extrabold text-white">Cấu Hình Kỳ Hạn, Lãi Suất & Mục Tiêu</h3>
+                            <p class="text-xs text-slate-400">Thiết lập mốc thời gian, lãi suất năm và mục tiêu tích lũy của bạn</p>
                         </div>
                     </div>
 
@@ -717,7 +839,7 @@
                             </div>
                         </div>
 
-                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2">
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10">
                                 <label class="block text-xs font-bold text-indigo-300 mb-2">Lãi suất 6 tháng đầu (%/năm)</label>
                                 <div class="relative">
@@ -734,6 +856,21 @@
                             </div>
                         </div>
 
+                        <!-- Goal Settings -->
+                        <div class="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 space-y-3">
+                            <h4 class="text-xs font-extrabold text-amber-300 uppercase tracking-wider"><i class="fa-solid fa-trophy mr-1.5"></i> Mục Tiêu Tiết Kiệm</h4>
+                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Tên mục tiêu</label>
+                                    <input type="text" id="config-goal-name" placeholder="VD: Mua xe, Quỹ dự phòng..." class="modern-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                                </div>
+                                <div>
+                                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Số tiền mục tiêu (VNĐ)</label>
+                                    <input type="text" id="config-goal-amount" oninput="formatCurrencyInput(this)" placeholder="50.000.000" class="modern-input w-full px-3.5 py-2.5 rounded-xl font-mono-num font-bold text-amber-400 text-sm">
+                                </div>
+                            </div>
+                        </div>
+
                         <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-indigo-600/30 btn-press flex items-center justify-center gap-2 text-sm mt-2">
                             <i class="fa-solid fa-check"></i> Lưu Cấu Hình
                         </button>
@@ -742,6 +879,49 @@
             </div>
         </div>
     </main>
+
+    <!-- MODAL CHUYỂN TIỀN MẶT SANG TIẾT KIỆM -->
+    <div id="transfer-savings-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bento-card rounded-3xl w-full max-w-md p-6 space-y-5 animate-scale-in">
+            <div class="flex justify-between items-center border-b border-white/10 pb-3">
+                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-indigo-400"></i> Chuyển Quỹ Sang Tiết Kiệm
+                </h3>
+                <button onclick="closeModal('transfer-savings-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex justify-between items-center">
+                <span class="text-xs font-bold text-emerald-200">Số dư quỹ tiền mặt:</span>
+                <span class="text-sm font-extrabold text-emerald-400 font-mono-num" id="modal-cash-balance">0 ₫</span>
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Số tiền muốn chuyển (VNĐ)</label>
+                <input type="text" id="transfer-amount-input" oninput="formatCurrencyInput(this)" placeholder="1.000.000" class="modern-input modern-input-indigo w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-indigo-400 text-lg">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ghi chú giao dịch</label>
+                <input type="text" id="transfer-note-input" value="Chuyển từ quỹ tiền mặt sang tiết kiệm" class="modern-input w-full px-4 py-2.5 rounded-xl text-sm">
+            </div>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeModal('transfer-savings-modal')" class="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">Hủy</button>
+                <button onclick="executeTransferToSavings()" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30 btn-press">Xác Nhận Chuyển</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- CUSTOM CONFIRM DIALOG -->
+    <div id="custom-confirm-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
+        <div class="bento-card rounded-3xl w-full max-w-sm p-6 space-y-4 animate-scale-in text-center">
+            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-xl mx-auto border border-rose-500/25">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <h3 class="text-base font-extrabold text-white" id="confirm-modal-title">Xác nhận thao tác</h3>
+            <p class="text-xs text-slate-400" id="confirm-modal-message">Bạn có chắc chắn muốn thực hiện hành động này không?</p>
+            <div class="flex gap-3 pt-2">
+                <button onclick="closeModal('custom-confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">Hủy bỏ</button>
+                <button id="confirm-modal-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white shadow-lg shadow-rose-600/30 btn-press">Đồng ý xóa</button>
+            </div>
+        </div>
+    </div>
 
     <!-- KHU VỰC CHUẨN BỊ XUẤT PDF -->
     <div id="pdf-export-container">
@@ -833,15 +1013,19 @@
     <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2.5 pointer-events-none"></div>
 
     <script>
-        const LOCAL_STORAGE_KEY = 'fintrack_pro_data_v3';
+        const LOCAL_STORAGE_KEY = 'fintrack_pro_data_v4';
         
         let appData = {
-            savings: { config: { startDate: '', duration: 12, rate1: 5.5, rate2: 6.5 }, transactions: [] },
+            savings: { 
+                config: { startDate: '', duration: 12, rate1: 5.5, rate2: 6.5, goalName: 'Quỹ Tích Lũy Cá Nhân', goalAmount: 50000000 }, 
+                transactions: [] 
+            },
             counter: { sessions: [], customDenoms: [] }
         };
 
         const defaultDenoms = [1000, 2000, 5000, 10000, 20000, 50000, 100000, 200000, 500000];
         let currentCounterBatch = {};
+        let lastSplitterResult = {};
         let currentModule = 'counter';
         let currentTabCounter = 'counter-input';
         let currentTabSavings = 'dashboard';
@@ -875,14 +1059,20 @@
 
         function saveData() { localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appData)); }
         function loadData() {
-            const saved = localStorage.getItem(LOCAL_STORAGE_KEY) || localStorage.getItem('fintrack_pro_data_v2');
+            const saved = localStorage.getItem(LOCAL_STORAGE_KEY) || localStorage.getItem('fintrack_pro_data_v3') || localStorage.getItem('fintrack_pro_data_v2');
             if (saved) {
                 try {
                     const parsed = JSON.parse(saved);
-                    appData = { ...appData, ...parsed };
-                    if (!appData.counter.sessions) appData.counter.sessions = [];
-                    if (!appData.counter.customDenoms) appData.counter.customDenoms = [];
-                    if (!appData.savings.transactions) appData.savings.transactions = [];
+                    appData = {
+                        savings: {
+                            config: { ...appData.savings.config, ...(parsed.savings?.config || {}) },
+                            transactions: parsed.savings?.transactions || []
+                        },
+                        counter: {
+                            sessions: parsed.counter?.sessions || [],
+                            customDenoms: parsed.counter?.customDenoms || []
+                        }
+                    };
                 } catch(e) {}
             }
         }
@@ -911,6 +1101,51 @@
             const input = document.getElementById(inputId);
             const current = parseVND(input.value);
             input.value = (current + addAmount).toLocaleString('vi-VN');
+        }
+
+        // Smooth Number Roll Animation
+        function animateValue(elementId, endValue, suffix = ' ₫') {
+            const el = document.getElementById(elementId);
+            if (!el) return;
+            const startValue = parseVND(el.innerText);
+            if (startValue === endValue) {
+                el.innerText = Math.round(endValue).toLocaleString('vi-VN') + suffix;
+                return;
+            }
+            const duration = 380;
+            const startTime = performance.now();
+            function update(currentTime) {
+                const elapsed = currentTime - startTime;
+                const progress = Math.min(elapsed / duration, 1);
+                const ease = 1 - Math.pow(1 - progress, 3);
+                const current = Math.round(startValue + (endValue - startValue) * ease);
+                el.innerText = current.toLocaleString('vi-VN') + suffix;
+                if (progress < 1) requestAnimationFrame(update);
+            }
+            requestAnimationFrame(update);
+        }
+
+        // Custom Confirm Dialog (No native confirm/alert)
+        function showCustomConfirm(title, message, onConfirm) {
+            document.getElementById('confirm-modal-title').innerText = title;
+            document.getElementById('confirm-modal-message').innerText = message;
+            const okBtn = document.getElementById('confirm-modal-ok-btn');
+            okBtn.onclick = () => {
+                closeModal('custom-confirm-modal');
+                onConfirm();
+            };
+            openModal('custom-confirm-modal');
+        }
+
+        function openModal(id) {
+            const m = document.getElementById(id);
+            m.classList.remove('hidden');
+            m.classList.add('flex');
+        }
+        function closeModal(id) {
+            const m = document.getElementById(id);
+            m.classList.add('hidden');
+            m.classList.remove('flex');
         }
 
         function showToast(msg, type = 'success') {
@@ -945,14 +1180,14 @@
             const containerS = document.getElementById('module-savings-container');
 
             if (module === 'counter') {
-                btnC.className = 'px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/25';
-                btnS.className = 'px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all duration-300 flex items-center gap-2 btn-press';
+                btnC.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/25';
+                btnS.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all duration-300 flex items-center gap-2 btn-press';
                 containerC.classList.remove('hidden');
                 containerS.classList.add('hidden');
                 switchTab(currentTabCounter);
             } else {
-                btnS.className = 'px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-indigo-500 text-white shadow-lg shadow-indigo-500/25';
-                btnC.className = 'px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all duration-300 flex items-center gap-2 btn-press';
+                btnS.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-indigo-500 text-white shadow-lg shadow-indigo-500/25';
+                btnC.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all duration-300 flex items-center gap-2 btn-press';
                 containerS.classList.remove('hidden');
                 containerC.classList.add('hidden');
                 switchTab(currentTabSavings);
@@ -960,13 +1195,14 @@
         }
 
         function switchTab(tabId) {
-            const views = currentModule === 'counter' ? ['counter-input', 'counter-stats'] : ['dashboard', 'transactions', 'settings'];
+            const views = currentModule === 'counter' ? ['counter-input', 'counter-stats', 'counter-splitter'] : ['dashboard', 'transactions', 'settings'];
             if (currentModule === 'counter') currentTabCounter = tabId;
             else currentTabSavings = tabId;
 
             views.forEach(t => {
                 const el = document.getElementById(`view-${t}`);
                 const btn = document.getElementById(`tab-${t}`);
+                if (!el || !btn) return;
                 if (t === tabId) {
                     el.classList.add('active');
                     btn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-white/10 text-white shadow-sm';
@@ -982,7 +1218,7 @@
             else if (tabId === 'transactions') { updateAvailableSavingsDisplay(); }
         }
 
-        // ================= MODULE 1: TIỀN MẶT (NẠP & RÚT) =================
+        // ================= MODULE 1: TIỀN MẶT (REAL-TIME DENOMINATION UPDATE) =================
         function initCounter() { renderDenomTable(); updateCounterUI(); }
         function getSortedDenoms() { return [...new Set([...defaultDenoms, ...appData.counter.customDenoms])].sort((a, b) => a - b); }
 
@@ -1005,17 +1241,21 @@
             }
         }
 
-        function getCurrentBatchTotal() {
-            let total = 0;
-            for (let denom in currentCounterBatch) total += parseInt(denom) * (currentCounterBatch[denom] || 0);
-            return total;
+        function getCurrentBatchStats() {
+            let total = 0, bills = 0;
+            for (let denom in currentCounterBatch) {
+                const c = currentCounterBatch[denom] || 0;
+                total += parseInt(denom) * c;
+                bills += c;
+            }
+            return { total, bills };
         }
 
         function fillCashFromBatch() {
-            const batchVal = getCurrentBatchTotal();
-            if (batchVal <= 0) return showToast("Bảng đếm mệnh giá đang bằng 0!", "info");
-            document.getElementById('cash-withdraw-amount').value = batchVal.toLocaleString('vi-VN');
-            showToast(`Đã lấy ${formatVND(batchVal)} từ bảng đếm`);
+            const { total } = getCurrentBatchStats();
+            if (total <= 0) return showToast("Bảng đếm mệnh giá đang bằng 0!", "info");
+            document.getElementById('cash-withdraw-amount').value = total.toLocaleString('vi-VN');
+            showToast(`Đã lấy ${formatVND(total)} từ bảng đếm`);
         }
 
         function setMaxCashWithdraw() {
@@ -1030,55 +1270,81 @@
             let html = '';
             denoms.forEach((denom, idx) => {
                 const count = currentCounterBatch[denom] || '';
-                const total = (currentCounterBatch[denom] || 0) * denom;
+                const numCount = currentCounterBatch[denom] || 0;
+                const total = numCount * denom;
                 const isCustom = !defaultDenoms.includes(denom);
                 html += `
-                <tr class="hover:bg-white/[0.03] transition-colors group">
-                    <td class="py-3 px-4 text-center font-bold text-slate-500 text-xs">${idx + 1}</td>
-                    <td class="py-3 px-4 text-right font-extrabold text-white font-mono-num">
+                <tr id="denom-row-${denom}" class="hover:bg-white/[0.03] transition-colors group ${numCount > 0 ? 'denom-row-active' : ''}">
+                    <td class="py-3 px-3 text-center font-bold text-slate-500 text-xs">${idx + 1}</td>
+                    <td class="py-3 px-3 text-right font-extrabold text-white font-mono-num whitespace-nowrap">
                         ${isCustom ? `<button onclick="removeCustomDenom(${denom})" class="text-rose-400 mr-1.5 opacity-0 group-hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>` : ''}
                         ${denom.toLocaleString('vi-VN')} ₫
                     </td>
-                    <td class="py-3 px-4">
-                        <div class="flex items-center justify-center gap-1.5">
-                            <button onclick="adjustDenomCount(${denom}, -1)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-rose-500/80 hover:text-white text-slate-400 font-bold btn-press border border-white/10">-</button>
-                            <input type="number" min="0" value="${count}" placeholder="0" oninput="setDenomCount(${denom}, this.value)" class="w-20 text-center modern-input rounded-lg py-1 text-emerald-400 font-mono-num font-extrabold text-sm">
-                            <button onclick="adjustDenomCount(${denom}, 1)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-emerald-500 hover:text-slate-950 text-slate-400 font-bold btn-press border border-white/10">+</button>
+                    <td class="py-3 px-3">
+                        <div class="flex items-center justify-center gap-1">
+                            <button type="button" onclick="adjustDenomCount(${denom}, -1)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-rose-500/80 hover:text-white text-slate-400 font-bold btn-press border border-white/10">-</button>
+                            <input type="number" id="denom-input-${denom}" min="0" value="${count}" placeholder="0" oninput="setDenomCount(${denom}, this.value)" class="w-16 sm:w-20 text-center modern-input rounded-lg py-1 text-emerald-400 font-mono-num font-extrabold text-sm">
+                            <button type="button" onclick="adjustDenomCount(${denom}, 1)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-emerald-500 hover:text-slate-950 text-slate-400 font-bold btn-press border border-white/10">+</button>
+                            <button type="button" onclick="adjustDenomCount(${denom}, 10)" class="hidden sm:inline-block px-1.5 h-7 rounded-lg bg-white/[0.04] hover:bg-emerald-500/20 text-emerald-400/80 hover:text-emerald-300 font-mono-num text-[10px] font-bold btn-press border border-white/5">+10</button>
+                            <button type="button" onclick="adjustDenomCount(${denom}, 50)" class="hidden md:inline-block px-1.5 h-7 rounded-lg bg-white/[0.04] hover:bg-emerald-500/20 text-emerald-400/80 hover:text-emerald-300 font-mono-num text-[10px] font-bold btn-press border border-white/5">+50</button>
                         </div>
                     </td>
-                    <td class="py-3 px-5 text-right font-extrabold ${total > 0 ? 'text-emerald-400' : 'text-slate-600'} font-mono-num">
+                    <td id="denom-subtotal-${denom}" class="py-3 px-4 text-right font-extrabold ${total > 0 ? 'text-emerald-400' : 'text-slate-600'} font-mono-num whitespace-nowrap">
                         ${total > 0 ? formatVND(total) : '—'}
                     </td>
                 </tr>`;
             });
             tbody.innerHTML = html;
+            updateCurrentBatchTotal();
+        }
+
+        // Cập nhật trực tiếp từng dòng mà không re-render toàn bộ bảng (giữ focus mượt mà và hiển thị thành tiền tức thì)
+        function updateSingleDenomRowUI(denom) {
+            const count = currentCounterBatch[denom] || 0;
+            const total = count * denom;
+
+            const rowEl = document.getElementById(`denom-row-${denom}`);
+            const inputEl = document.getElementById(`denom-input-${denom}`);
+            const subtotalEl = document.getElementById(`denom-subtotal-${denom}`);
+
+            if (rowEl) {
+                if (count > 0) rowEl.classList.add('denom-row-active');
+                else rowEl.classList.remove('denom-row-active');
+            }
+            if (inputEl && document.activeElement !== inputEl) {
+                inputEl.value = count > 0 ? count : '';
+            }
+            if (subtotalEl) {
+                subtotalEl.innerText = total > 0 ? formatVND(total) : '—';
+                subtotalEl.className = `py-3 px-4 text-right font-extrabold ${total > 0 ? 'text-emerald-400' : 'text-slate-600'} font-mono-num whitespace-nowrap transition-all`;
+            }
+            updateCurrentBatchTotal();
         }
 
         function adjustDenomCount(denom, delta) {
             let current = (currentCounterBatch[denom] || 0) + delta;
             if (current <= 0) delete currentCounterBatch[denom];
             else currentCounterBatch[denom] = current;
-            renderDenomTable();
-            updateCurrentBatchTotal();
+            updateSingleDenomRowUI(denom);
         }
 
         function setDenomCount(denom, val) {
             const count = parseInt(val);
             if (isNaN(count) || count <= 0) delete currentCounterBatch[denom];
             else currentCounterBatch[denom] = count;
-            updateCurrentBatchTotal();
+            updateSingleDenomRowUI(denom);
         }
 
         function updateCurrentBatchTotal() {
-            const total = getCurrentBatchTotal();
+            const { total, bills } = getCurrentBatchStats();
             document.getElementById('current-batch-total').innerText = formatVND(total);
             document.getElementById('cash-in-preview').innerText = formatVND(total);
+            document.getElementById('batch-bills-badge').innerText = `${bills.toLocaleString('vi-VN')} tờ`;
         }
 
         function clearCurrentBatch() {
             currentCounterBatch = {};
             renderDenomTable();
-            updateCurrentBatchTotal();
         }
 
         function addCustomDenom() {
@@ -1098,12 +1364,11 @@
             delete currentCounterBatch[denom];
             saveData();
             renderDenomTable();
-            updateCurrentBatchTotal();
         }
 
         function saveCounterSession(type = 'in') {
             if (type === 'in') {
-                const total = getCurrentBatchTotal();
+                const { total } = getCurrentBatchStats();
                 if (total <= 0) return showToast("Vui lòng nhập số tờ tiền trước khi nạp!", "error");
 
                 const session = {
@@ -1129,8 +1394,7 @@
                     return showToast(`Số dư quỹ (${formatVND(stats.balance)}) không đủ để rút!`, "error");
                 }
 
-                // Kiểm tra xem người dùng có chọn mệnh giá tờ rút trên bảng không
-                const batchTotal = getCurrentBatchTotal();
+                const { total: batchTotal } = getCurrentBatchStats();
                 const countsToSave = (batchTotal === withdrawAmt) ? { ...currentCounterBatch } : {};
 
                 const session = {
@@ -1159,12 +1423,16 @@
         }
 
         function confirmClearCounter() {
-            if (confirm("Xóa toàn bộ lịch sử nạp & rút tiền mặt?")) {
-                appData.counter.sessions = [];
-                saveData();
-                updateCounterUI();
-                showToast("Đã làm sạch dữ liệu tiền mặt");
-            }
+            showCustomConfirm(
+                "Xóa Lịch Sử Tiền Mặt?",
+                "Toàn bộ lịch sử nạp và rút tiền mặt sẽ bị xóa vĩnh viễn.",
+                () => {
+                    appData.counter.sessions = [];
+                    saveData();
+                    updateCounterUI();
+                    showToast("Đã làm sạch dữ liệu tiền mặt");
+                }
+            );
         }
 
         function calculateCounterStats() {
@@ -1203,46 +1471,76 @@
 
         function updateCounterUI() {
             const stats = calculateCounterStats();
-            document.getElementById('counter-grand-total').innerText = formatVND(stats.balance);
+            animateValue('counter-grand-total', stats.balance, ' ₫');
             document.getElementById('counter-grand-words').innerHTML = `<i class="fa-solid fa-comment-dollar text-emerald-400"></i> Bằng chữ: ${docso(stats.balance)}`;
-            document.getElementById('counter-total-in').innerText = formatVND(stats.totalIn);
-            document.getElementById('counter-total-out').innerText = formatVND(stats.totalOut);
-            document.getElementById('counter-total-bills').innerText = stats.totalBills.toLocaleString('vi-VN') + ' tờ';
+            animateValue('counter-total-in', stats.totalIn, ' ₫');
+            animateValue('counter-total-out', stats.totalOut, ' ₫');
+            animateValue('counter-total-bills', stats.totalBills, ' tờ');
 
             const container = document.getElementById('counter-sessions-list');
-            if (appData.counter.sessions.length === 0) {
-                container.innerHTML = `<div class="text-center py-10 text-slate-500 text-xs border border-dashed border-white/10 rounded-2xl">Chưa có giao dịch tiền mặt nào.</div>`;
+            const searchQuery = (document.getElementById('counter-search')?.value || '').toLowerCase().trim();
+
+            let filtered = [...appData.counter.sessions].reverse();
+            if (searchQuery) {
+                filtered = filtered.filter(s => 
+                    (s.note && s.note.toLowerCase().includes(searchQuery)) || 
+                    formatDate(s.date).includes(searchQuery)
+                );
+            }
+
+            if (filtered.length === 0) {
+                container.innerHTML = `<div class="text-center py-10 text-slate-500 text-xs border border-dashed border-white/10 rounded-2xl">Không tìm thấy giao dịch tiền mặt nào.</div>`;
             } else {
                 let html = '';
-                [...appData.counter.sessions].reverse().forEach(s => {
+                filtered.forEach(s => {
                     const isOut = s.type === 'out';
                     let amt = s.amount || 0;
                     let sbills = 0;
-                    if (s.counts) {
+                    let denomBadgesHtml = '';
+
+                    if (s.counts && Object.keys(s.counts).length > 0) {
+                        let hasAnyCount = false;
                         for (let d in s.counts) {
-                            if (!amt) amt += parseInt(d) * (s.counts[d] || 0);
-                            sbills += (s.counts[d] || 0);
+                            const count = s.counts[d] || 0;
+                            if (count > 0) {
+                                hasAnyCount = true;
+                                if (!s.amount) amt += parseInt(d) * count;
+                                sbills += count;
+                            }
+                        }
+                        if (hasAnyCount) {
+                            denomBadgesHtml = `
+                            <div class="mt-2 pt-2 border-t border-white/[0.06] flex items-center">
+                                <button type="button" onclick="openSessionDenomSweetAlert('${s.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${isOut ? 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30' : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30'} transition btn-press cursor-pointer">
+                                    <i class="fa-solid fa-table-list text-[10px]"></i>
+                                    <span>Xem chi tiết/span>
+                                    <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-80"></i>
+                                </button>
+                            </div>`;
                         }
                     }
 
                     html += `
-                    <div class="p-3.5 bg-slate-950/60 rounded-2xl border ${isOut ? 'border-rose-500/20 hover:border-rose-500/40' : 'border-white/5 hover:border-emerald-500/30'} flex justify-between items-center group transition-all">
-                        <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl ${isOut ? 'bg-rose-500/15 text-rose-400' : 'bg-emerald-500/15 text-emerald-400'} flex items-center justify-center shrink-0">
-                                <i class="fa-solid ${isOut ? 'fa-arrow-up-right-from-square' : 'fa-arrow-down-left'} text-xs"></i>
+                    <div class="p-3.5 bg-slate-950/60 rounded-2xl border ${isOut ? 'border-rose-500/20 hover:border-rose-500/40' : 'border-white/5 hover:border-emerald-500/30'} group transition-all">
+                        <div class="flex justify-between items-start gap-2">
+                            <div class="flex items-start gap-3">
+                                <div class="w-9 h-9 rounded-xl ${isOut ? 'bg-rose-500/15 text-rose-400' : 'bg-emerald-500/15 text-emerald-400'} flex items-center justify-center shrink-0 mt-0.5">
+                                    <i class="fa-solid ${isOut ? 'fa-arrow-up-right-from-square' : 'fa-arrow-down-left'} text-xs"></i>
+                                </div>
+                                <div>
+                                    <p class="font-extrabold ${isOut ? 'text-rose-400' : 'text-emerald-400'} text-sm font-mono-num">
+                                        ${isOut ? '-' : '+'}${formatVND(amt)}
+                                    </p>
+                                    <p class="text-[11px] text-slate-400 mt-0.5">
+                                        ${formatDate(s.date)} ${sbills > 0 ? `• <span class="text-sky-300 font-semibold">${sbills} tờ</span>` : ''} ${s.note ? `• <span class="text-slate-300">${s.note}</span>` : ''}
+                                    </p>
+                                </div>
                             </div>
-                            <div>
-                                <p class="font-extrabold ${isOut ? 'text-rose-400' : 'text-emerald-400'} text-sm font-mono-num">
-                                    ${isOut ? '-' : '+'}${formatVND(amt)}
-                                </p>
-                                <p class="text-[11px] text-slate-400 mt-0.5">
-                                    ${formatDate(s.date)} ${sbills > 0 ? `• ${sbills} tờ` : ''} ${s.note ? `• <span class="text-slate-300">${s.note}</span>` : ''}
-                                </p>
-                            </div>
+                            <button onclick="deleteCounterSession('${s.id}')" class="text-slate-500 hover:text-rose-400 p-2 rounded-lg hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition shrink-0">
+                                <i class="fa-solid fa-trash-can text-xs"></i>
+                            </button>
                         </div>
-                        <button onclick="deleteCounterSession('${s.id}')" class="text-slate-500 hover:text-rose-400 p-2 rounded-lg hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition">
-                            <i class="fa-solid fa-trash-can text-xs"></i>
-                        </button>
+                        ${denomBadgesHtml}
                     </div>`;
                 });
                 container.innerHTML = html;
@@ -1254,6 +1552,117 @@
             }
         }
 
+        // Hiển thị bảng kê chi tiết mệnh giá của giao dịch bằng SweetAlert2
+        function openSessionDenomSweetAlert(sessionId) {
+            const session = appData.counter.sessions.find(item => item.id === sessionId);
+            if (!session) return showToast("Không tìm thấy dữ liệu giao dịch!", "error");
+
+            const isOut = session.type === 'out';
+            const dateStr = formatDate(session.date) || 'Không rõ ngày';
+            const noteStr = session.note && session.note.trim() !== '' ? session.note.trim() : (isOut ? 'Rút tiền mặt' : 'Nạp quỹ tiền mặt');
+
+            const countsObj = session.counts || {};
+            const sortedDenoms = Object.keys(countsObj)
+                .map(Number)
+                .filter(d => (countsObj[d] || 0) > 0)
+                .sort((a, b) => b - a);
+
+            let totalBills = 0;
+            let totalAmount = 0;
+            let rowsHtml = '';
+
+            if (sortedDenoms.length === 0) {
+                totalAmount = session.amount || 0;
+                rowsHtml = `
+                    <tr>
+                        <td colspan="3" class="py-5 px-3 text-center text-slate-400 text-xs italic">
+                            Giao dịch này không có kê khai từng tờ mệnh giá.
+                        </td>
+                    </tr>`;
+            } else {
+                sortedDenoms.forEach((denom, i) => {
+                    const qty = countsObj[denom] || 0;
+                    const lineTotal = denom * qty;
+                    totalBills += qty;
+                    totalAmount += lineTotal;
+
+                    rowsHtml += `
+                        <tr class="${i % 2 === 0 ? 'bg-slate-900/50' : 'bg-slate-950/50'} border-b border-white/[0.06] hover:bg-white/[0.03]">
+                            <td class="py-2.5 px-3 text-right font-mono-num font-bold text-white text-xs">${denom.toLocaleString('vi-VN')} ₫</td>
+                            <td class="py-2.5 px-3 text-center font-mono-num font-extrabold ${isOut ? 'text-rose-300' : 'text-emerald-300'} text-xs">${qty.toLocaleString('vi-VN')} tờ</td>
+                            <td class="py-2.5 px-3 text-right font-mono-num font-extrabold text-white text-xs">${formatVND(lineTotal)}</td>
+                        </tr>`;
+                });
+            }
+
+            const finalTotal = totalAmount > 0 ? totalAmount : (session.amount || 0);
+            const accentColor = isOut ? 'text-rose-400' : 'text-emerald-400';
+            const badgeText = isOut ? 'Rút tiền mặt' : 'Nạp quỹ tiền mặt';
+            const badgeClass = isOut
+                ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+                : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+
+            const htmlContent = `
+                <div class="space-y-3.5 pt-1">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-950/80 p-3.5 rounded-2xl border border-white/10">
+                        <div>
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Ngày giao dịch</span>
+                            <span class="text-xs font-extrabold text-white font-mono-num mt-0.5 inline-block">
+                                <i class="fa-regular fa-calendar text-sky-400 mr-1.5"></i>${dateStr}
+                            </span>
+                        </div>
+                        <div>
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Loại giao dịch</span>
+                            <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold border mt-1 ${badgeClass}">
+                                ${badgeText}
+                            </span>
+                        </div>
+                        <div class="sm:col-span-2 pt-1.5 border-t border-white/[0.06]">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Ghi chú</span>
+                            <span class="text-xs font-semibold text-slate-200 mt-0.5 inline-block">${noteStr}</span>
+                        </div>
+                    </div>
+
+                    <div class="rounded-2xl border border-white/10 overflow-hidden bg-slate-950/60">
+                        <table class="w-full text-left border-collapse">
+                            <thead>
+                                <tr class="bg-slate-900/90 border-b border-white/10 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                    <th class="py-2.5 px-3 text-right">Mệnh giá</th>
+                                    <th class="py-2.5 px-3 text-center">Số tờ</th>
+                                    <th class="py-2.5 px-3 text-right">Thành tiền</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                ${rowsHtml}
+                            </tbody>
+                            <tfoot>
+                                <tr class="bg-white/[0.04] border-t-2 border-white/15 font-mono-num">
+                                    <td class="py-3 px-3 text-right text-xs font-extrabold uppercase text-slate-200">Tổng</td>
+                                    <td class="py-3 px-3 text-center text-xs font-extrabold text-sky-400">${totalBills.toLocaleString('vi-VN')} tờ</td>
+                                    <td class="py-3 px-3 text-right text-sm font-extrabold ${accentColor}">${isOut ? '-' : '+'}${formatVND(finalTotal)}</td>
+                                </tr>
+                            </tfoot>
+                        </table>
+                    </div>
+                </div>
+            `;
+
+            Swal.fire({
+                title: `<span class="flex items-center justify-center gap-2"><i class="fa-solid fa-money-bill-transfer ${accentColor}"></i> Bảng Kê Mệnh Giá Giao Dịch</span>`,
+                html: htmlContent,
+                showCloseButton: true,
+                showConfirmButton: true,
+                confirmButtonText: 'Đóng',
+                buttonsStyling: false,
+                customClass: {
+                    popup: 'fintrack-swal',
+                    title: 'fintrack-swal-title',
+                    htmlContainer: 'fintrack-swal-html',
+                    confirmButton: 'fintrack-swal-btn'
+                }
+            });
+        }
+
         function renderAggregateDenomTable() {
             const stats = calculateCounterStats();
             const tbody = document.getElementById('aggregate-denom-table-body');
@@ -1261,10 +1670,9 @@
             const denoms = getSortedDenoms();
 
             let html = '', hasData = false, totalDenomValue = 0;
-            denoms.forEach((denom, idx) => {
+            denoms.forEach(denom => {
                 const totalBills = stats.denomSums[denom] || 0;
-                const totalVal = denom * totalBills;
-                totalDenomValue += totalVal;
+                totalDenomValue += denom * totalBills;
                 if (totalBills > 0) hasData = true;
             });
 
@@ -1353,6 +1761,101 @@
             });
         }
 
+        // ================= CÔNG CỤ TÁCH / ĐỔI TIỀN THÔNG MINH =================
+        function runMoneySplitter() {
+            const amount = parseVND(document.getElementById('splitter-amount-input').value);
+            const maxDenom = parseInt(document.getElementById('splitter-max-denom').value);
+            const box = document.getElementById('splitter-result-box');
+
+            if (amount <= 0) {
+                lastSplitterResult = {};
+                box.innerHTML = `<p class="text-xs text-slate-500 text-center py-6">Nhập số tiền phía trên để xem phân bổ số tờ chi tiết...</p>`;
+                return;
+            }
+
+            const denoms = getSortedDenoms().filter(d => d <= maxDenom).sort((a, b) => b - a);
+            let remaining = amount;
+            let result = {};
+            let totalBills = 0;
+
+            denoms.forEach(d => {
+                if (remaining >= d) {
+                    const count = Math.floor(remaining / d);
+                    result[d] = count;
+                    remaining -= count * d;
+                    totalBills += count;
+                }
+            });
+
+            lastSplitterResult = result;
+            let html = `<div class="flex justify-between items-center pb-2 border-b border-white/10 text-xs font-bold text-slate-300">
+                            <span>Tổng số tờ quy đổi: <strong class="text-amber-400 font-mono-num">${totalBills} tờ</strong></span>
+                            ${remaining > 0 ? `<span class="text-rose-400">Số dư lẻ không chia hết: ${formatVND(remaining)}</span>` : '<span class="text-emerald-400">Chia hết 100%</span>'}
+                        </div><div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">`;
+
+            for (const d of denoms) {
+                if (result[d]) {
+                    html += `<div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 flex justify-between items-center">
+                                <span class="text-xs font-bold text-white font-mono-num">${d.toLocaleString('vi-VN')} ₫</span>
+                                <span class="text-xs font-extrabold text-amber-400 font-mono-num">× ${result[d]} tờ</span>
+                             </div>`;
+                }
+            }
+            html += `</div>`;
+            box.innerHTML = html;
+        }
+
+        function applySplitterToBatch() {
+            if (Object.keys(lastSplitterResult).length === 0) {
+                return showToast("Chưa có kết quả quy đổi để áp dụng!", "info");
+            }
+            currentCounterBatch = { ...lastSplitterResult };
+            switchTab('counter-input');
+            showToast("Đã đổ phân bổ mệnh giá vào bảng đếm!");
+        }
+
+        // ================= CHUYỂN TIỀN MẶT SANG TIẾT KIỆM =================
+        function openDepositToSavingsModal() {
+            const stats = calculateCounterStats();
+            document.getElementById('modal-cash-balance').innerText = formatVND(stats.balance);
+            document.getElementById('transfer-amount-input').value = stats.balance > 0 ? stats.balance.toLocaleString('vi-VN') : '';
+            openModal('transfer-savings-modal');
+        }
+
+        function executeTransferToSavings() {
+            const amt = parseVND(document.getElementById('transfer-amount-input').value);
+            const note = document.getElementById('transfer-note-input').value.trim() || 'Chuyển từ quỹ tiền mặt';
+            const stats = calculateCounterStats();
+
+            if (amt <= 0) return showToast("Vui lòng nhập số tiền cần chuyển!", "error");
+            if (amt > stats.balance) return showToast("Số dư quỹ tiền mặt không đủ!", "error");
+
+            const today = new Date().toISOString().split('T')[0];
+            appData.counter.sessions.push({
+                id: Date.now().toString() + '_out',
+                type: 'out',
+                amount: amt,
+                date: today,
+                note: `[Chuyển tiết kiệm] ${note}`,
+                counts: {}
+            });
+
+            appData.savings.transactions.push({
+                id: Date.now().toString() + '_in',
+                type: 'deposit',
+                amount: amt,
+                date: today,
+                note: note
+            });
+
+            saveData();
+            closeModal('transfer-savings-modal');
+            updateCounterUI();
+            updateSavingsDashboard();
+            renderSavingsTransactions();
+            showToast(`Đã chuyển ${formatVND(amt)} sang sổ tiết kiệm!`);
+        }
+
         // ================= MODULE 2: TIẾT KIỆM (GỬI & RÚT) =================
         function initSavings() {
             const conf = appData.savings.config;
@@ -1360,6 +1863,9 @@
             document.getElementById('config-duration').value = conf.duration;
             document.getElementById('config-rate-1').value = conf.rate1;
             document.getElementById('config-rate-2').value = conf.rate2;
+            document.getElementById('config-goal-name').value = conf.goalName || 'Quỹ Tích Lũy Cá Nhân';
+            document.getElementById('config-goal-amount').value = (conf.goalAmount || 50000000).toLocaleString('vi-VN');
+
             updateNoteDropdowns();
             renderSavingsTransactions();
             updateSavingsDashboard();
@@ -1475,14 +1981,19 @@
         }
 
         function confirmClearSavings() {
-            if (confirm("Xóa toàn bộ lịch sử gửi & rút tiết kiệm?")) {
-                appData.savings.transactions = [];
-                saveData();
-                updateNoteDropdowns();
-                updateAvailableSavingsDisplay();
-                renderSavingsTransactions();
-                updateSavingsDashboard();
-            }
+            showCustomConfirm(
+                "Xóa Toàn Bộ Sổ Tiết Kiệm?",
+                "Mọi giao dịch gửi và rút tiết kiệm sẽ bị xóa sạch.",
+                () => {
+                    appData.savings.transactions = [];
+                    saveData();
+                    updateNoteDropdowns();
+                    updateAvailableSavingsDisplay();
+                    renderSavingsTransactions();
+                    updateSavingsDashboard();
+                    showToast("Đã xóa dữ liệu tiết kiệm");
+                }
+            );
         }
 
         function getUniqueSavingsNotes() {
@@ -1567,10 +2078,12 @@
                 startDate: document.getElementById('config-start-date').value,
                 duration: parseInt(document.getElementById('config-duration').value),
                 rate1: parseFloat(document.getElementById('config-rate-1').value),
-                rate2: parseFloat(document.getElementById('config-rate-2').value)
+                rate2: parseFloat(document.getElementById('config-rate-2').value),
+                goalName: document.getElementById('config-goal-name').value.trim() || 'Mục Tiêu Tích Lũy',
+                goalAmount: parseVND(document.getElementById('config-goal-amount').value) || 50000000
             };
             saveData();
-            showToast("Đã cập nhật cấu hình lãi suất!");
+            showToast("Đã cập nhật cấu hình lãi suất & mục tiêu!");
             switchTab('dashboard');
         }
 
@@ -1653,6 +2166,18 @@
             return { startDate, endDate, monthlyData, totalWithdrawn };
         }
 
+        function updateGoalProgress(currentBalance) {
+            const conf = appData.savings.config;
+            const goalName = conf.goalName || 'Quỹ Tích Lũy Cá Nhân';
+            const goalAmt = conf.goalAmount || 50000000;
+            const pct = goalAmt > 0 ? Math.min(100, (currentBalance / goalAmt) * 100) : 0;
+
+            document.getElementById('goal-title-display').innerText = goalName;
+            document.getElementById('goal-target-display').innerText = formatVND(goalAmt);
+            document.getElementById('goal-percent-badge').innerText = pct.toFixed(1) + '%';
+            document.getElementById('goal-progress-bar').style.width = pct + '%';
+        }
+
         function updateSavingsDashboard() {
             const res = calculateSavingsTimeline();
             const slider = document.getElementById('timeline-slider');
@@ -1663,6 +2188,7 @@
                 document.getElementById('card-total-interest').innerText = '0 ₫';
                 document.getElementById('card-current-balance').innerText = '0 ₫';
                 document.getElementById('card-yield').innerText = '0%';
+                updateGoalProgress(0);
                 slider.max = 0; slider.value = 0;
                 document.getElementById('time-widget-progress-bar').style.width = '0%';
                 document.getElementById('monthly-table-body').innerHTML = `<tr><td colspan="3" class="text-center p-8 text-slate-500">Chưa có dữ liệu</td></tr>`;
@@ -1706,6 +2232,8 @@
                 document.getElementById('card-current-balance').innerText = formatVND(d.balance);
                 const yieldPct = d.accumulatedPrincipal > 0 ? ((d.totalInterest / d.accumulatedPrincipal) * 100).toFixed(2) : 0;
                 document.getElementById('card-yield').innerText = yieldPct + '%';
+
+                updateGoalProgress(d.balance);
             }
         }
 
