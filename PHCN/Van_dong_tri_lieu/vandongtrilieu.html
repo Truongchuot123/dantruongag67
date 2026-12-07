@@ -9,16 +9,19 @@
     
     <!-- Open Graph / Social Meta Tags -->
     <meta property="og:type" content="article">
-    <meta property="og:title" id="og-title" content="Phục Hồi Chức Năng Dựa Vào Cộng Đồng - Phục Hồi Chức Năng">
+    <meta property="og:title" id="og-title" content="Vận Động Trị Liệu - Phục Hồi Chức Năng">
     <meta property="og:description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
     <meta property="og:image" content="/hinhanh/logo_web.png">
-    <meta property="og:url" content="https://dantruongag.id.vn">`
+    <meta property="og:url" content="https://dantruongag.id.vn">
     <link rel="stylesheet" href="/style.css">
     <link rel="icon" href="/hinhanh/logo_web.png" type="image/x-icon">
     <!-- Tailwind CSS & Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- PDF.js Library để render PDF theo số trang mong muốn -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
     <!-- Firebase SDKs v11.6.1 Compat -->
     <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
@@ -85,6 +88,14 @@
         .formatted-prose ul { list-style-type: disc; padding-left: 1.4rem; margin: 0.25rem 0; }
         .formatted-prose ol { list-style-type: decimal; padding-left: 1.4rem; margin: 0.25rem 0; }
         .formatted-prose a { color: #34d399; text-decoration: underline; }
+
+        .pdf-canvas-list canvas {
+            max-width: 100%;
+            height: auto;
+            background: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
 
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
@@ -383,6 +394,10 @@
 
     <!-- JAVASCRIPT APPLICATION LOGIC -->
     <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
         const firebaseConfig = {
             apiKey: "AIzaSyDyXmxsZAg6JxgcsujSIwMfbZTHscfJSCg",
             authDomain: "dulieuweb-6541e.firebaseapp.com",
@@ -442,6 +457,144 @@
         let currentDetailArticle = null;
         let currentDetailVideos = [];
         let activeRequestedId = null;
+
+        // =========================================================
+        // BỘ XỬ LÝ HIỂN THỊ PDF THEO SỐ TRANG MONG MUỐN (PDF.JS)
+        // =========================================================
+        const pdfInstancesState = {};
+
+        function parseSelectedPages(pagesInputStr, totalPages) {
+            if (!pagesInputStr || !String(pagesInputStr).trim()) {
+                return Array.from({ length: totalPages }, (_, i) => i + 1);
+            }
+            const result = new Set();
+            const parts = String(pagesInputStr).split(/[,;\s]+/);
+
+            for (const part of parts) {
+                if (!part) continue;
+                if (part.includes('-')) {
+                    const [startStr, endStr] = part.split('-');
+                    const start = parseInt(startStr, 10);
+                    const end = parseInt(endStr, 10);
+                    if (!isNaN(start) && !isNaN(end)) {
+                        const minP = Math.max(1, Math.min(start, end));
+                        const maxP = Math.min(totalPages, Math.max(start, end));
+                        for (let p = minP; p <= maxP; p++) {
+                            result.add(p);
+                        }
+                    }
+                } else {
+                    const pageNum = parseInt(part, 10);
+                    if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
+                        result.add(pageNum);
+                    }
+                }
+            }
+
+            if (result.size === 0) {
+                return Array.from({ length: totalPages }, (_, i) => i + 1);
+            }
+            return Array.from(result).sort((a, b) => a - b);
+        }
+
+        function getFirstPageNumber(pagesStr) {
+            if (!pagesStr || !String(pagesStr).trim()) return 1;
+            const match = String(pagesStr).match(/\d+/);
+            return match ? Math.max(1, parseInt(match[0], 10)) : 1;
+        }
+
+        async function initEmbeddedPdfViewer(idx, pdfObj) {
+            const stageEl = document.getElementById(`pdf-stage-${idx}`);
+            if (!stageEl) return;
+
+            pdfInstancesState[idx] = {
+                pdfDoc: null,
+                pdfObj,
+                pagesStr: pdfObj.pages || '',
+                scale: 1.15,
+                renderToken: 0,
+                isFallback: false
+            };
+
+            try {
+                if (typeof pdfjsLib === 'undefined') {
+                    throw new Error('PDF.js chưa sẵn sàng');
+                }
+                const loadingTask = pdfjsLib.getDocument(pdfObj.directUrl);
+                const pdfDoc = await loadingTask.promise;
+                pdfInstancesState[idx].pdfDoc = pdfDoc;
+                await renderEmbeddedPdfPages(idx);
+            } catch (err) {
+                console.warn('PDF.js fallback sang iframe:', err);
+                pdfInstancesState[idx].isFallback = true;
+                const firstPage = getFirstPageNumber(pdfObj.pages);
+                const fallbackSrc = pdfObj.previewUrl.includes('drive.google.com')
+                    ? pdfObj.previewUrl
+                    : `${pdfObj.previewUrl}#page=${firstPage}`;
+
+                stageEl.innerHTML = `
+                    <div class="relative w-full h-[500px] sm:h-[640px] bg-slate-950">
+                        <iframe src="${escapeHtml(fallbackSrc)}"
+                                class="w-full h-full border-0"
+                                title="${escapeHtml(pdfObj.label || `Tài liệu PDF ${idx + 1}`)}"
+                                loading="lazy"
+                                allow="autoplay">
+                        </iframe>
+                    </div>
+                `;
+            }
+        }
+
+        async function renderEmbeddedPdfPages(idx) {
+            const state = pdfInstancesState[idx];
+            if (!state || !state.pdfDoc) return;
+
+            const currentToken = ++state.renderToken;
+            const stageEl = document.getElementById(`pdf-stage-${idx}`);
+            if (!stageEl) return;
+
+            const total = state.pdfDoc.numPages;
+            const pagesToShow = parseSelectedPages(state.pagesStr, total);
+
+            stageEl.innerHTML = `
+                <div id="pdf-canvas-list-${idx}" class="pdf-canvas-list max-h-[78vh] overflow-y-auto custom-scrollbar p-4 sm:p-6 flex flex-col items-center gap-5 bg-slate-950/80">
+                </div>
+            `;
+            const listEl = document.getElementById(`pdf-canvas-list-${idx}`);
+
+            const containerWidth = Math.max(280, (stageEl.clientWidth || 720) - 48);
+
+            for (const pageNum of pagesToShow) {
+                if (currentToken !== state.renderToken) return;
+                const page = await state.pdfDoc.getPage(pageNum);
+                const unscaledViewport = page.getViewport({ scale: 1 });
+                const fitScale = Math.min(1.6, containerWidth / unscaledViewport.width) * (state.scale / 1.15);
+                const viewport = page.getViewport({ scale: fitScale });
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-center gap-1.5 max-w-full';
+
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+
+                wrapper.appendChild(canvas);
+                listEl.appendChild(wrapper);
+
+                await page.render({
+                    canvasContext: ctx,
+                    viewport: viewport
+                }).promise;
+            }
+        }
+
+        window.zoomEmbeddedPdf = async function(idx, delta) {
+            const state = pdfInstancesState[idx];
+            if (!state || state.isFallback || !state.pdfDoc) return;
+            state.scale = Math.max(0.6, Math.min(2.4, state.scale + delta));
+            await renderEmbeddedPdfPages(idx);
+        };
 
         function isTargetDisciplineArticle(art) {
             if (!art) return false;
@@ -780,36 +933,42 @@
                         <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
                             <i class="fa-solid fa-file-pdf"></i> Tài liệu PDF đính kèm (${pdfs.length})
                         </div>
-                        <div class="space-y-4">
+                        <div class="space-y-5">
                             ${pdfs.map((pdf, idx) => `
                                 <div class="rounded-2xl overflow-hidden bg-slate-900/90 border border-slate-700/60 hover:border-emerald-400/50 transition-all shadow-lg">
-                                    <div class="px-4 py-3 bg-slate-900 border-b border-slate-700/60 flex items-center justify-between gap-3">
-                                        <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
-                                           class="flex items-center gap-3 min-w-0 group">
+                                    <div class="px-4 py-3 bg-slate-900 border-b border-slate-700/60 flex flex-wrap items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0">
                                             <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-base shrink-0">
                                                 <i class="fa-solid fa-file-pdf"></i>
                                             </div>
-                                            <span class="text-xs sm:text-sm font-bold truncate group-hover:text-emerald-300 transition-colors">${escapeHtml(pdf.label)}</span>
-                                        </a>
-                                        <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
-                                           class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 transition-all">
-                                            <i class="fa-brands fa-google-drive"></i>
-                                            <span>Mở Google Drive</span>
-                                        </a>
+                                            <div class="min-w-0">
+                                                <span class="text-xs sm:text-sm font-bold truncate block text-slate-100">${escapeHtml(pdf.label)}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <div class="hidden sm:flex items-center gap-1 bg-slate-950/90 border border-slate-700 rounded-xl p-1">
+                                                <button type="button" onclick="zoomEmbeddedPdf(${idx}, -0.15)" class="w-6 h-6 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center justify-center" title="Thu nhỏ">
+                                                    <i class="fa-solid fa-minus text-[10px]"></i>
+                                                </button>
+                                                <button type="button" onclick="zoomEmbeddedPdf(${idx}, 0.15)" class="w-6 h-6 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center justify-center" title="Phóng to">
+                                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                                </button>
+                                            </div>
+
+                                            <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
+                                               class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 transition-all">
+                                                <i class="fa-solid fa-up-right-from-square"></i>
+                                                <span>Mở tệp gốc</span>
+                                            </a>
+                                        </div>
                                     </div>
-                                    <div class="relative w-full h-[460px] sm:h-[600px] bg-slate-950 group">
-                                        <iframe src="${escapeHtml(pdf.previewUrl)}"
-                                                class="w-full h-full border-0"
-                                                title="${escapeHtml(pdf.label || `Tài liệu PDF ${idx + 1}`)}"
-                                                loading="lazy"
-                                                allow="autoplay">
-                                        </iframe>
-                                        <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
-                                           title="Nhấp để mở tài liệu trên Google Drive"
-                                           class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-500/40 backdrop-blur-md text-[11px] font-extrabold flex items-center gap-1.5 shadow-xl transition-all">
-                                            <i class="fa-solid fa-up-right-from-square"></i>
-                                            <span>Mở trên Google Drive</span>
-                                        </a>
+
+                                    <div id="pdf-stage-${idx}" class="w-full min-h-[320px] bg-slate-950">
+                                        <div class="py-16 flex flex-col items-center justify-center text-slate-400 gap-2.5">
+                                            <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-400"></i>
+                                            <span class="text-xs font-semibold">Đang tải tài liệu PDF...</span>
+                                        </div>
                                     </div>
                                 </div>
                             `).join('')}
@@ -820,8 +979,36 @@
 
             mediaContainer.classList.toggle('hidden', !hasMedia);
 
+            if (pdfs.length > 0) {
+                pdfs.forEach((pdf, idx) => initEmbeddedPdfViewer(idx, pdf));
+            }
+
+            let combinedContentBlocks = [];
+            if (videos.length > 0) {
+                videos.forEach(v => {
+                    if (v.sections && Object.values(v.sections).some(html => !isHtmlEmpty(html))) {
+                        const vidSecHtml = buildStructuredContentHtml(v.sections);
+                        if (vidSecHtml) {
+                            combinedContentBlocks.push(`
+                                <div class="pb-4 mb-4 border-b border-emerald-500/20 space-y-3">
+                                    <div class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
+                                        <i class="fa-solid fa-circle-play"></i> <span>${escapeHtml(v.label)}</span>
+                                    </div>
+                                    ${vidSecHtml}
+                                </div>
+                            `);
+                        }
+                    }
+                });
+            }
+
             const structuredHtml = article.sections ? buildStructuredContentHtml(article.sections) : '';
-            const finalBodyHtml = structuredHtml && structuredHtml.trim() !== '' ? structuredHtml : (article.content || '');
+            const generalBodyHtml = structuredHtml && structuredHtml.trim() !== '' ? structuredHtml : (article.content || '');
+            if (generalBodyHtml && generalBodyHtml.trim() !== '') {
+                combinedContentBlocks.push(generalBodyHtml);
+            }
+
+            const finalBodyHtml = combinedContentBlocks.join('\n');
 
             if (finalBodyHtml && finalBodyHtml.trim() !== '') {
                 bodyWrapper.classList.remove('hidden');
@@ -864,7 +1051,7 @@
                 rawText = article.content;
             }
             if (!rawText) {
-                return `Tài liệu chuyên môn chi tiết về ${article.title} - Hệ thống Vận Động Trị Liệu.`;
+                return `Tài liệu chuyên môn chi tiết về kỹ thuật ${article.title} - Hệ thống Vận Động Trị Liệu.`;
             }
             const tmp = document.createElement('div');
             tmp.innerHTML = rawText;
@@ -1064,29 +1251,32 @@
         }
 
         function parsePdfSource(rawUrl) {
-            if (!rawUrl) return { previewUrl: '', driveUrl: '' };
+            if (!rawUrl) return { previewUrl: '', driveUrl: '', directUrl: '' };
             let url = String(rawUrl).trim();
-            if (!url) return { previewUrl: '', driveUrl: '' };
+            if (!url) return { previewUrl: '', driveUrl: '', directUrl: '' };
 
             const gdFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
             if (gdFileMatch && gdFileMatch[1]) {
                 return {
                     previewUrl: `https://drive.google.com/file/d/${gdFileMatch[1]}/preview`,
-                    driveUrl: `https://drive.google.com/file/d/${gdFileMatch[1]}/view`
+                    driveUrl: `https://drive.google.com/file/d/${gdFileMatch[1]}/view`,
+                    directUrl: `https://drive.google.com/uc?export=download&id=${gdFileMatch[1]}`
                 };
             }
             const gdOpenMatch = url.match(/drive\.google\.com\/(?:open|uc)\?.*id=([a-zA-Z0-9_-]+)/);
             if (gdOpenMatch && gdOpenMatch[1]) {
                 return {
                     previewUrl: `https://drive.google.com/file/d/${gdOpenMatch[1]}/preview`,
-                    driveUrl: `https://drive.google.com/file/d/${gdOpenMatch[1]}/view`
+                    driveUrl: `https://drive.google.com/file/d/${gdOpenMatch[1]}/view`,
+                    directUrl: `https://drive.google.com/uc?export=download&id=${gdOpenMatch[1]}`
                 };
             }
             const lh3Match = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
             if (lh3Match && lh3Match[1]) {
                 return {
                     previewUrl: `https://drive.google.com/file/d/${lh3Match[1]}/preview`,
-                    driveUrl: `https://drive.google.com/file/d/${lh3Match[1]}/view`
+                    driveUrl: `https://drive.google.com/file/d/${lh3Match[1]}/view`,
+                    directUrl: `https://drive.google.com/uc?export=download&id=${lh3Match[1]}`
                 };
             }
 
@@ -1096,7 +1286,8 @@
             }
             return {
                 previewUrl: url,
-                driveUrl: url
+                driveUrl: url,
+                directUrl: url
             };
         }
 
@@ -1150,12 +1341,13 @@
                     if (raw && raw.trim()) {
                         list.push({
                             rawUrl: raw.trim(),
-                            label: (typeof v === 'object' && v.label) ? v.label : `Video hướng dẫn ${i + 1}`
+                            label: (typeof v === 'object' && v.label) ? v.label : `Video hướng dẫn ${i + 1}`,
+                            sections: (typeof v === 'object' && v.sections) ? v.sections : null
                         });
                     }
                 });
             } else if (art.videoUrl && art.videoUrl.trim()) {
-                list.push({ rawUrl: art.videoUrl.trim(), label: 'Video hướng dẫn thực hành' });
+                list.push({ rawUrl: art.videoUrl.trim(), label: 'Video hướng dẫn thực hành', sections: null });
             }
             return list;
         }
@@ -1171,6 +1363,8 @@
                             url: parsed.driveUrl,
                             previewUrl: parsed.previewUrl,
                             driveUrl: parsed.driveUrl,
+                            directUrl: parsed.directUrl,
+                            pages: (typeof p === 'object' && p.pages) ? String(p.pages).trim() : '',
                             label: (typeof p === 'object' && p.label) ? p.label : `Tài liệu PDF ${i + 1}`
                         });
                     }
@@ -1181,6 +1375,8 @@
                     url: parsed.driveUrl,
                     previewUrl: parsed.previewUrl,
                     driveUrl: parsed.driveUrl,
+                    directUrl: parsed.directUrl,
+                    pages: art.pdfPages ? String(art.pdfPages).trim() : '',
                     label: 'Tài liệu hướng dẫn PDF'
                 });
             }

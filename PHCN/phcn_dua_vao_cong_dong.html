@@ -3,23 +3,25 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>Phục Hồi Chức Năng Dựa Vào Cộng Đồng - Phục Hồi Chức Năng</title>
-    <meta name="description" content="Hệ thống tra cứu tài liệu và kỹ thuật Phục Hồi Chức Năng Dựa Vào Cộng Đồng (CBR) chuyên sâu, trực quan và hiện đại.">
+    <title>PHCN Dựa Vào Cộng Đồng - Phục Hồi Chức Năng</title>
+    <meta name="description" content="Hệ thống tra cứu kiến thức và hướng dẫn Phục Hồi Chức Năng Dựa Vào Cộng Đồng (CBR) trực quan và hiện đại.">
     <link rel="canonical" id="canonical-url" href="">
     
     <!-- Open Graph / Social Meta Tags -->
     <meta property="og:type" content="article">
-    <meta property="og:title" id="og-title" content="Phục Hồi Chức Năng Dựa Vào Cộng Đồng - Phục Hồi Chức Năng">
+    <meta property="og:title" id="og-title" content="PHCN Dựa Vào Cộng Đồng - Phục Hồi Chức Năng">
     <meta property="og:description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
     <meta property="og:image" content="/hinhanh/logo_web.png">
-    <meta property="og:url" content="https://dantruongag.id.vn">`
+    <meta property="og:url" content="https://dantruongag.id.vn">
     <link rel="icon" href="/hinhanh/logo_web.png" type="image/x-icon">
     <link rel="stylesheet" href="/style.css">
-
     <!-- Tailwind CSS & Fonts -->
     <script src="https://cdn.tailwindcss.com"></script>
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- PDF.js Library để render PDF theo số trang mong muốn -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 
     <!-- Firebase SDKs v11.6.1 Compat -->
     <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
@@ -41,8 +43,8 @@
 
     <style>
         :root {
-            --bg-gradient: radial-gradient(circle at 12% 10%, rgba(59, 130, 246, 0.14) 0%, transparent 45%),
-                           radial-gradient(circle at 88% 85%, rgba(20, 184, 166, 0.14) 0%, transparent 45%),
+            --bg-gradient: radial-gradient(circle at 12% 10%, rgba(20, 184, 166, 0.14) 0%, transparent 45%),
+                           radial-gradient(circle at 88% 85%, rgba(245, 158, 11, 0.14) 0%, transparent 45%),
                            #070b14;
             --card-bg: rgba(15, 23, 42, 0.68);
             --card-border: rgba(255, 255, 255, 0.08);
@@ -79,13 +81,21 @@
 
         .tech-card:hover {
             transform: translateY(-6px);
-            border-color: rgba(59, 130, 246, 0.48);
-            box-shadow: 0 22px 44px -14px rgba(59, 130, 246, 0.24);
+            border-color: rgba(20, 184, 166, 0.48);
+            box-shadow: 0 22px 44px -14px rgba(20, 184, 166, 0.24);
         }
 
         .formatted-prose ul { list-style-type: disc; padding-left: 1.4rem; margin: 0.25rem 0; }
         .formatted-prose ol { list-style-type: decimal; padding-left: 1.4rem; margin: 0.25rem 0; }
-        .formatted-prose a { color: #60a5fa; text-decoration: underline; }
+        .formatted-prose a { color: #2dd4bf; text-decoration: underline; }
+
+        .pdf-canvas-list canvas {
+            max-width: 100%;
+            height: auto;
+            background: #ffffff;
+            border-radius: 0.75rem;
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.45);
+        }
 
         .custom-scrollbar::-webkit-scrollbar { width: 6px; height: 6px; }
         .custom-scrollbar::-webkit-scrollbar-track { background: transparent; }
@@ -104,14 +114,14 @@
         }
     </style>
 </head>
-<body class="antialiased selection:bg-blue-500 selection:text-white flex flex-col">
+<body class="antialiased selection:bg-teal-500 selection:text-slate-950 flex flex-col">
 
     <!-- Header & Search Placeholders -->
     <div id="header-placeholder"></div>
     <div id="search-placeholder"></div>
 
     <!-- TOAST NOTIFICATION -->
-    <div id="toast-notification" class="fixed bottom-6 right-6 z-[100] hidden items-center gap-3 px-4 py-3 rounded-2xl glass-panel border border-blue-500/40 shadow-2xl text-xs sm:text-sm font-bold text-slate-100 animate-fade-up">
+    <div id="toast-notification" class="fixed bottom-6 right-6 z-[100] hidden items-center gap-3 px-4 py-3 rounded-2xl glass-panel border border-teal-500/40 shadow-2xl text-xs sm:text-sm font-bold text-slate-100 animate-fade-up">
         <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
         <span id="toast-message">Đã sao chép đường dẫn bài viết!</span>
     </div>
@@ -119,11 +129,11 @@
     <!-- =====================================================================
          CHẾ ĐỘ 1: TRANG CHI TIẾT ĐỘNG KHI CÓ QUERY PARAMETER (?id=...)
          ===================================================================== -->
-    <section id="dynamic-detail-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-[40px] pb-16 w-full space-y-6 animate-fade-up">
+    <section id="dynamic-detail-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16 w-full space-y-6 animate-fade-up">
 
         <!-- LOADING STATE -->
         <div id="detail-loading-state" class="glass-panel rounded-3xl p-8 sm:p-12 space-y-6 animate-pulse">
-            <div class="flex items-center justify-center gap-3 text-blue-400 text-sm font-bold">
+            <div class="flex items-center justify-center gap-3 text-teal-400 text-sm font-bold">
                 <i class="fa-solid fa-circle-notch fa-spin text-xl"></i>
                 <span>Đang tải dữ liệu nội dung từ máy chủ...</span>
             </div>
@@ -148,10 +158,10 @@
                 </p>
             </div>
             <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button type="button" id="detail-retry-btn" onclick="retryLoadCurrentId()" class="hidden px-5 py-2.5 rounded-xl glass-panel hover:border-blue-400 text-blue-400 text-xs font-extrabold transition-all">
+                <button type="button" id="detail-retry-btn" onclick="retryLoadCurrentId()" class="hidden px-5 py-2.5 rounded-xl glass-panel hover:border-teal-400 text-teal-400 text-xs font-extrabold transition-all">
                     <i class="fa-solid fa-rotate-right mr-1.5"></i> Thử tải lại
                 </button>
-                <a href="?" onclick="navigateToList(event)" class="px-6 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-extrabold transition-all shadow-lg shadow-blue-500/20">
+                <a href="?" onclick="navigateToList(event)" class="px-6 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition-all shadow-lg shadow-teal-500/20">
                     <i class="fa-solid fa-house mr-1.5"></i> Về trang danh sách
                 </a>
             </div>
@@ -162,13 +172,13 @@
             <div class="px-4 sm:px-8 pt-[40px] pb-4 border-b border-slate-500/15 bg-slate-900/50 flex flex-wrap items-center justify-between gap-2.5 sm:gap-3">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 min-w-0">
                     <a href="?" onclick="navigateToList(event, 'all')" title="Quay về tất cả bài viết PHCN Dựa Vào Cộng Đồng"
-                       class="px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider bg-teal-500/15 hover:bg-teal-500/30 text-teal-400 hover:text-teal-200 border border-teal-500/25 hover:border-teal-400/50 flex items-center gap-1.5 transition-all cursor-pointer">
-                        <i class="fa-solid fa-users"></i>
+                       class="px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider bg-amber-500/15 hover:bg-amber-500/30 text-amber-400 hover:text-amber-200 border border-amber-500/25 hover:border-amber-400/50 flex items-center gap-1.5 transition-all cursor-pointer">
+                        <i class="fa-solid fa-people-group"></i>
                         <span id="detail-discipline-name">PHCN Dựa Vào Cộng Đồng</span>
                     </a>
                     <i class="fa-solid fa-chevron-right text-[9px] sm:text-[10px] text-slate-500"></i>
                     <a href="?" id="detail-category-link" onclick="navigateToList(event, currentDetailArticle ? currentDetailArticle.categoryKey : 'all')" title="Xem các bài viết trong chuyên đề này"
-                       class="px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider bg-blue-500/15 hover:bg-blue-500/30 text-blue-400 hover:text-blue-200 border border-blue-500/25 hover:border-blue-400/50 truncate transition-all cursor-pointer">
+                       class="px-2.5 sm:px-3 py-1 rounded-lg text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider bg-teal-500/15 hover:bg-teal-500/30 text-teal-400 hover:text-teal-200 border border-teal-500/25 hover:border-teal-400/50 truncate transition-all cursor-pointer">
                         <span id="detail-category-badge">Chuyên đề</span>
                     </a>
                 </div>
@@ -179,20 +189,20 @@
 
             <div class="p-5 sm:p-8 lg:p-10 space-y-8">
                 <div class="text-center space-y-3 max-w-3xl mx-auto">
-                    <h1 id="detail-title" class="text-2xl sm:text-4xl font-black tracking-tight leading-snug bg-gradient-to-r from-blue-300 via-white to-teal-300 bg-clip-text text-transparent">
+                    <h1 id="detail-title" class="text-2xl sm:text-4xl font-black tracking-tight leading-snug bg-gradient-to-r from-teal-300 via-white to-amber-300 bg-clip-text text-transparent">
                         Tiêu đề nội dung
                     </h1>
-                    <div class="w-24 h-1 rounded-full bg-gradient-to-r from-blue-400 to-teal-500 mx-auto"></div>
+                    <div class="w-24 h-1 rounded-full bg-gradient-to-r from-teal-400 to-amber-500 mx-auto"></div>
                 </div>
 
                 <!-- Social Share Bar -->
                 <div class="p-4 rounded-2xl bg-slate-950/50 border border-slate-500/15 flex flex-col sm:flex-row items-center justify-between gap-3">
                     <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
-                        <i class="fa-solid fa-share-nodes text-blue-400"></i>
+                        <i class="fa-solid fa-share-nodes text-teal-400"></i>
                         <span>Chia sẻ bài viết này:</span>
                     </div>
                     <div class="flex flex-wrap items-center justify-center gap-2">
-                        <button type="button" onclick="copyCurrentArticleUrl()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-blue-500 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                        <button type="button" onclick="copyCurrentArticleUrl()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-teal-500 text-slate-200 hover:text-slate-950 text-xs font-bold flex items-center gap-1.5 transition-all">
                             <i class="fa-regular fa-copy"></i> <span>Sao chép URL</span>
                         </button>
                         <button type="button" onclick="shareSocial('facebook')" class="px-3.5 py-2 rounded-xl bg-[#1877F2]/20 hover:bg-[#1877F2] text-[#60a5fa] hover:text-white border border-[#1877F2]/30 text-xs font-bold flex items-center gap-1.5 transition-all">
@@ -212,7 +222,7 @@
 
                 <!-- Hình ảnh minh họa -->
                 <div id="detail-images-section" class="hidden space-y-3">
-                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-blue-400">
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-teal-400">
                         <i class="fa-solid fa-images"></i> Hình ảnh minh họa
                     </div>
                     <div id="detail-images-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-4"></div>
@@ -223,7 +233,7 @@
 
                 <!-- Nội dung chuyên môn -->
                 <div id="detail-body-wrapper" class="space-y-3">
-                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-blue-400">
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-teal-400">
                         <i class="fa-solid fa-book-medical"></i> Nội dung chuyên môn chi tiết
                     </div>
                     <div id="detail-body-content" class="p-5 sm:p-7 rounded-2xl bg-slate-950/45 border border-slate-500/15 text-slate-200 space-y-5 leading-relaxed text-sm sm:text-base formatted-prose">
@@ -239,10 +249,10 @@
         <div id="related-articles-section" class="hidden space-y-4 pt-4">
             <div class="flex items-center justify-between">
                 <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2 text-slate-100">
-                    <i class="fa-solid fa-layer-group text-blue-400"></i>
-                    <span>Bài viết & Tài liệu liên quan</span>
+                    <i class="fa-solid fa-layer-group text-teal-400"></i>
+                    <span>Bài viết & Chuyên đề liên quan</span>
                 </h3>
-                <a href="?" onclick="navigateToList(event)" class="text-xs font-bold text-blue-400 hover:underline">
+                <a href="?" onclick="navigateToList(event)" class="text-xs font-bold text-teal-400 hover:underline">
                     Xem tất cả &rarr;
                 </a>
             </div>
@@ -254,12 +264,12 @@
          CHẾ ĐỘ 2: GIAO DIỆN DANH SÁCH MẶC ĐỊNH
          ===================================================================== -->
     <div id="default-list-view" class="flex-grow flex flex-col">
-        <!-- HERO SECTION (Tăng khoảng cách lề trên pt-[40px]) -->
-        <section id="top" class="relative pt-[40px] pb-6 px-4 sm:px-6">
+        <!-- HERO SECTION -->
+        <section id="top" class="relative pt-8 sm:pt-12 pb-6 px-4 sm:px-6">
             <div class="max-w-7xl mx-auto text-center space-y-5 animate-fade-up">
                 <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12]">
                     PHỤC HỒI CHỨC NĂNG <br class="hidden sm:inline">
-                    <span class="bg-gradient-to-r from-blue-400 via-sky-300 to-teal-400 bg-clip-text text-transparent">
+                    <span class="bg-gradient-to-r from-teal-400 via-emerald-300 to-amber-400 bg-clip-text text-transparent">
                         DỰA VÀO CỘNG ĐỒNG
                     </span>
                 </h1>
@@ -267,9 +277,9 @@
                 <!-- Search Bar -->
                 <div class="max-w-2xl mx-auto pt-2">
                     <div class="relative group">
-                        <div class="absolute -inset-0.5 bg-gradient-to-r from-blue-500/40 to-teal-500/40 rounded-2xl blur opacity-40 group-focus-within:opacity-90 transition duration-300"></div>
+                        <div class="absolute -inset-0.5 bg-gradient-to-r from-teal-500/40 to-amber-500/40 rounded-2xl blur opacity-40 group-focus-within:opacity-90 transition duration-300"></div>
                         <div class="relative flex items-center glass-panel rounded-2xl px-4 sm:px-5 py-3 sm:py-3.5">
-                            <i class="fa-solid fa-magnifying-glass text-slate-400 mr-3 text-base group-focus-within:text-blue-400 transition-colors"></i>
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 mr-3 text-base group-focus-within:text-teal-400 transition-colors"></i>
                             <input type="text" id="article-search" oninput="handleSearch(this.value)"
                                    placeholder="Nhập từ khóa tìm kiếm..."
                                    class="w-full bg-transparent border-none text-sm sm:text-base font-medium placeholder:text-slate-500 focus:outline-none">
@@ -288,7 +298,7 @@
             <!-- CATEGORY TABS NAVIGATION -->
             <div class="relative group">
                 <button type="button" id="slide-left-btn" onclick="scrollTabs('left')" aria-label="Cuộn trái"
-                        class="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-20 w-9 h-9 rounded-full glass-panel text-slate-300 hover:text-blue-400 items-center justify-center shadow-xl transition-all opacity-0 pointer-events-none">
+                        class="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-20 w-9 h-9 rounded-full glass-panel text-slate-300 hover:text-teal-400 items-center justify-center shadow-xl transition-all opacity-0 pointer-events-none">
                     <i class="fa-solid fa-chevron-left text-xs"></i>
                 </button>
 
@@ -297,7 +307,7 @@
                 </div>
 
                 <button type="button" id="slide-right-btn" onclick="scrollTabs('right')" aria-label="Cuộn phải"
-                        class="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-20 w-9 h-9 rounded-full glass-panel text-slate-300 hover:text-blue-400 items-center justify-center shadow-xl transition-all opacity-0 pointer-events-none">
+                        class="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-20 w-9 h-9 rounded-full glass-panel text-slate-300 hover:text-teal-400 items-center justify-center shadow-xl transition-all opacity-0 pointer-events-none">
                     <i class="fa-solid fa-chevron-right text-xs"></i>
                 </button>
             </div>
@@ -305,13 +315,13 @@
             <!-- ACTIVE CATEGORY BANNER + SORT & FILTER CONTROLS -->
             <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
                 <div class="flex items-start sm:items-center gap-4">
-                    <div id="cat-icon-badge" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-blue-500 to-teal-500 text-white flex items-center justify-center text-xl sm:text-2xl shadow-lg shrink-0">
-                        <i class="fa-solid fa-users"></i>
+                    <div id="cat-icon-badge" class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-teal-400 to-amber-500 text-slate-950 flex items-center justify-center text-xl sm:text-2xl shadow-lg shrink-0">
+                        <i class="fa-solid fa-people-group"></i>
                     </div>
                     <div class="space-y-1">
                         <div class="flex flex-wrap items-center gap-2">
-                            <h2 id="cat-headline" class="text-lg sm:text-xl font-extrabold">PHCN dựa vào cộng đồng</h2>
-                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-blue-500/15 text-blue-400 border border-blue-500/25">
+                            <h2 id="cat-headline" class="text-lg sm:text-xl font-extrabold">PHCN Dựa Vào Cộng Đồng</h2>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-teal-500/15 text-teal-400 border border-teal-500/25">
                                 <span id="filtered-count">0</span> bài viết
                             </span>
                         </div>
@@ -323,14 +333,14 @@
 
                 <!-- Filter & Sort Controls -->
                 <div class="flex flex-wrap items-center gap-2.5 shrink-0">
-                    <select id="media-filter" onchange="renderArticles()" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-300 focus:outline-none focus:border-blue-400 cursor-pointer">
+                    <select id="media-filter" onchange="renderArticles()" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-300 focus:outline-none focus:border-teal-400 cursor-pointer">
                         <option value="all" class="bg-slate-900">Tất cả định dạng</option>
                         <option value="video" class="bg-slate-900">Có Video hướng dẫn</option>
                         <option value="pdf" class="bg-slate-900">Có Tài liệu PDF</option>
                         <option value="image" class="bg-slate-900">Có Hình ảnh</option>
                     </select>
 
-                    <select id="sort-selector" onchange="handleSortChange(this.value)" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-blue-400 focus:outline-none focus:border-blue-400 cursor-pointer">
+                    <select id="sort-selector" onchange="handleSortChange(this.value)" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-teal-400 focus:outline-none focus:border-teal-400 cursor-pointer">
                         <option value="index" class="bg-slate-900 text-slate-200">Thứ tự chuẩn</option>
                         <option value="az" class="bg-slate-900 text-slate-200">Tên (A → Z)</option>
                         <option value="za" class="bg-slate-900 text-slate-200">Tên (Z → A)</option>
@@ -375,7 +385,7 @@
                     <h3 class="text-lg font-extrabold">Không tìm thấy nội dung phù hợp</h3>
                     <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">Thử thay đổi từ khóa tìm kiếm hoặc chọn sang chuyên đề khác.</p>
                 </div>
-                <button type="button" onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-blue-500 hover:bg-blue-400 text-white text-xs font-extrabold transition-all shadow-lg shadow-blue-500/20">
+                <button type="button" onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 text-xs font-extrabold transition-all shadow-lg shadow-teal-500/20">
                     Xem tất cả bài viết
                 </button>
             </div>
@@ -384,6 +394,10 @@
 
     <!-- JAVASCRIPT APPLICATION LOGIC -->
     <script>
+        if (typeof pdfjsLib !== 'undefined') {
+            pdfjsLib.GlobalWorkerOptions.workerSrc = 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+        }
+
         const firebaseConfig = {
             apiKey: "AIzaSyDyXmxsZAg6JxgcsujSIwMfbZTHscfJSCg",
             authDomain: "dulieuweb-6541e.firebaseapp.com",
@@ -398,10 +412,10 @@
         const auth = firebase.auth();
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'dulieuweb-6541e';
 
-        // Cấu hình chuyên ngành Phục Hồi Chức Năng Dựa Vào Cộng Đồng (PHCNDVCD)
-        const TARGET_DISCIPLINE = 'PHCNDVCD';
-        const DEFAULT_PAGE_TITLE = 'Phục Hồi Chức Năng Dựa Vào Cộng Đồng - Kỹ Thuật Phục Hồi Chức Năng';
-        const DEFAULT_PAGE_DESC = 'Hệ thống tra cứu tài liệu, hướng dẫn Phục Hồi Chức Năng Dựa Vào Cộng Đồng (CBR) cho trẻ em, người lớn, gia đình và nhân viên y tế cơ sở.';
+        // Cấu hình chuyên ngành PHCN Dựa Vào Cộng Đồng
+        const TARGET_DISCIPLINE = 'phcn_cong_dong';
+        const DEFAULT_PAGE_TITLE = 'PHCN Dựa Vào Cộng Đồng - Kỹ Thuật Phục Hồi Chức Năng';
+        const DEFAULT_PAGE_DESC = 'Hệ thống tra cứu kiến thức và kỹ thuật Phục Hồi Chức Năng Dựa Vào Cộng Đồng (CBR): hòa nhập xã hội, chăm sóc tại nhà, dụng cụ thích nghi và video hướng dẫn.';
 
         const getArticlesCollection = () => db.collection('artifacts/' + appId + '/public/data/articles');
         const getCategoriesCollection = () => db.collection('artifacts/' + appId + '/public/data/categories');
@@ -423,38 +437,19 @@
             'đo_tam_van_dong': 'Đo Tầm Vận Động',
             hoat_dong_tl: 'Hoạt Động Trị Liệu',
             ngon_ngu_tl: 'Ngôn Ngữ Trị Liệu',
-            PHCNDVCD: 'PHCN Dựa Vào Cộng Đồng',
-            vdtl: 'Vận Động Trị Liệu'
-        };
-
-        const DEFAULT_CATEGORIES = {
-            phcndvcd_1: {
-                name: 'Chung',
-                icon: 'fa-people-group',
-                desc: 'Tài liệu nền tảng và hướng dẫn chung về Phục hồi chức năng dựa vào cộng đồng.'
-            },
-            phcndvcd_2: {
-                name: 'Trẻ em',
-                icon: 'fa-child-reaching',
-                desc: 'Can thiệp sớm, chăm sóc và phục hồi chức năng cho trẻ khuyết tật tại cộng đồng.'
-            },
-            phcndvcd_3: {
-                name: 'Người lớn',
-                icon: 'fa-person-cane',
-                desc: 'Phục hồi chức năng, hòa nhập xã hội và hỗ trợ sinh hoạt cho người lớn và người cao tuổi.'
-            }
+            vdtl: 'Vận Động Trị Liệu',
+            phcn_cong_dong: 'PHCN Dựa Vào Cộng Đồng'
         };
 
         const CATEGORY_ICON_MAP = {
-            phcndvcd_1: 'fa-people-group',
-            phcndvcd_2: 'fa-child-reaching',
-            phcndvcd_3: 'fa-person-cane',
-            phcn_dvcd_1: 'fa-people-group',
-            phcn_dvcd_2: 'fa-child-reaching',
-            phcn_dvcd_3: 'fa-person-cane'
+            cbr_1: 'fa-people-group',
+            cbr_2: 'fa-house-medical',
+            cbr_3: 'fa-hand-holding-heart',
+            cbr_4: 'fa-universal-access',
+            cbr_5: 'fa-book-open-reader'
         };
 
-        let dynamicCategories = { ...DEFAULT_CATEGORIES };
+        let dynamicCategories = {};
         let localArticles = [];
         let isListLoaded = false;
         let currentCategory = 'all';
@@ -463,6 +458,144 @@
         let currentDetailArticle = null;
         let currentDetailVideos = [];
         let activeRequestedId = null;
+
+        // =========================================================
+        // BỘ XỬ LÝ HIỂN THỊ PDF THEO SỐ TRANG MONG MUỐN (PDF.JS)
+        // =========================================================
+        const pdfInstancesState = {};
+
+        function parseSelectedPages(pagesInputStr, totalPages) {
+            if (!pagesInputStr || !String(pagesInputStr).trim()) {
+                return Array.from({ length: totalPages }, (_, i) => i + 1);
+            }
+            const result = new Set();
+            const parts = String(pagesInputStr).split(/[,;\s]+/);
+
+            for (const part of parts) {
+                if (!part) continue;
+                if (part.includes('-')) {
+                    const [startStr, endStr] = part.split('-');
+                    const start = parseInt(startStr, 10);
+                    const end = parseInt(endStr, 10);
+                    if (!isNaN(start) && !isNaN(end)) {
+                        const minP = Math.max(1, Math.min(start, end));
+                        const maxP = Math.min(totalPages, Math.max(start, end));
+                        for (let p = minP; p <= maxP; p++) {
+                            result.add(p);
+                        }
+                    }
+                } else {
+                    const pageNum = parseInt(part, 10);
+                    if (!isNaN(pageNum) && pageNum >= 1 && pageNum <= totalPages) {
+                        result.add(pageNum);
+                    }
+                }
+            }
+
+            if (result.size === 0) {
+                return Array.from({ length: totalPages }, (_, i) => i + 1);
+            }
+            return Array.from(result).sort((a, b) => a - b);
+        }
+
+        function getFirstPageNumber(pagesStr) {
+            if (!pagesStr || !String(pagesStr).trim()) return 1;
+            const match = String(pagesStr).match(/\d+/);
+            return match ? Math.max(1, parseInt(match[0], 10)) : 1;
+        }
+
+        async function initEmbeddedPdfViewer(idx, pdfObj) {
+            const stageEl = document.getElementById(`pdf-stage-${idx}`);
+            if (!stageEl) return;
+
+            pdfInstancesState[idx] = {
+                pdfDoc: null,
+                pdfObj,
+                pagesStr: pdfObj.pages || '',
+                scale: 1.15,
+                renderToken: 0,
+                isFallback: false
+            };
+
+            try {
+                if (typeof pdfjsLib === 'undefined') {
+                    throw new Error('PDF.js chưa sẵn sàng');
+                }
+                const loadingTask = pdfjsLib.getDocument(pdfObj.directUrl);
+                const pdfDoc = await loadingTask.promise;
+                pdfInstancesState[idx].pdfDoc = pdfDoc;
+                await renderEmbeddedPdfPages(idx);
+            } catch (err) {
+                console.warn('PDF.js fallback sang iframe:', err);
+                pdfInstancesState[idx].isFallback = true;
+                const firstPage = getFirstPageNumber(pdfObj.pages);
+                const fallbackSrc = pdfObj.previewUrl.includes('drive.google.com')
+                    ? pdfObj.previewUrl
+                    : `${pdfObj.previewUrl}#page=${firstPage}`;
+
+                stageEl.innerHTML = `
+                    <div class="relative w-full h-[500px] sm:h-[640px] bg-slate-950">
+                        <iframe src="${escapeHtml(fallbackSrc)}"
+                                class="w-full h-full border-0"
+                                title="${escapeHtml(pdfObj.label || `Tài liệu PDF ${idx + 1}`)}"
+                                loading="lazy"
+                                allow="autoplay">
+                        </iframe>
+                    </div>
+                `;
+            }
+        }
+
+        async function renderEmbeddedPdfPages(idx) {
+            const state = pdfInstancesState[idx];
+            if (!state || !state.pdfDoc) return;
+
+            const currentToken = ++state.renderToken;
+            const stageEl = document.getElementById(`pdf-stage-${idx}`);
+            if (!stageEl) return;
+
+            const total = state.pdfDoc.numPages;
+            const pagesToShow = parseSelectedPages(state.pagesStr, total);
+
+            stageEl.innerHTML = `
+                <div id="pdf-canvas-list-${idx}" class="pdf-canvas-list max-h-[78vh] overflow-y-auto custom-scrollbar p-4 sm:p-6 flex flex-col items-center gap-5 bg-slate-950/80">
+                </div>
+            `;
+            const listEl = document.getElementById(`pdf-canvas-list-${idx}`);
+
+            const containerWidth = Math.max(280, (stageEl.clientWidth || 720) - 48);
+
+            for (const pageNum of pagesToShow) {
+                if (currentToken !== state.renderToken) return;
+                const page = await state.pdfDoc.getPage(pageNum);
+                const unscaledViewport = page.getViewport({ scale: 1 });
+                const fitScale = Math.min(1.6, containerWidth / unscaledViewport.width) * (state.scale / 1.15);
+                const viewport = page.getViewport({ scale: fitScale });
+
+                const wrapper = document.createElement('div');
+                wrapper.className = 'flex flex-col items-center gap-1.5 max-w-full';
+
+                const canvas = document.createElement('canvas');
+                const ctx = canvas.getContext('2d');
+                canvas.width = viewport.width;
+                canvas.height = viewport.height;
+
+                wrapper.appendChild(canvas);
+                listEl.appendChild(wrapper);
+
+                await page.render({
+                    canvasContext: ctx,
+                    viewport: viewport
+                }).promise;
+            }
+        }
+
+        window.zoomEmbeddedPdf = async function(idx, delta) {
+            const state = pdfInstancesState[idx];
+            if (!state || state.isFallback || !state.pdfDoc) return;
+            state.scale = Math.max(0.6, Math.min(2.4, state.scale + delta));
+            await renderEmbeddedPdfPages(idx);
+        };
 
         function isTargetDisciplineArticle(art) {
             if (!art) return false;
@@ -651,7 +784,7 @@
                 if (!foundArticle) {
                     showDetailError(
                         'Không tìm thấy nội dung PHCN Dựa Vào Cộng Đồng',
-                        `Không tìm thấy tài liệu tương ứng với đường dẫn "?id=${contentId}". Nội dung có thể thuộc chuyên ngành khác hoặc không tồn tại.`,
+                        `Không tìm thấy bài viết tương ứng với đường dẫn "?id=${contentId}". Nội dung có thể thuộc chuyên ngành khác hoặc không tồn tại.`,
                         false
                     );
                     updateSeoMetadata({
@@ -729,7 +862,7 @@
             if (images.length > 0) {
                 imagesSec.classList.remove('hidden');
                 imagesGrid.innerHTML = images.map((img, i) => `
-                    <a href="${escapeHtml(img.url)}" target="_blank" rel="noopener" class="group block rounded-2xl overflow-hidden border border-slate-500/20 bg-slate-950/70 hover:border-blue-400 transition-all shadow-lg">
+                    <a href="${escapeHtml(img.url)}" target="_blank" rel="noopener" class="group block rounded-2xl overflow-hidden border border-slate-500/20 bg-slate-950/70 hover:border-teal-400 transition-all shadow-lg">
                         <div class="aspect-video w-full overflow-hidden bg-slate-950">
                             <img src="${escapeHtml(img.url)}" alt="${escapeHtml(img.label || `Hình ${i + 1}`)}"
                                  class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
@@ -737,7 +870,7 @@
                         </div>
                         <div class="px-3.5 py-2 text-xs font-semibold text-slate-300 flex items-center justify-between gap-2">
                             <span class="truncate">${escapeHtml(img.label || `Hình minh họa ${i + 1}`)}</span>
-                            <i class="fa-solid fa-up-right-from-square text-[10px] text-blue-400 shrink-0"></i>
+                            <i class="fa-solid fa-up-right-from-square text-[10px] text-teal-400 shrink-0"></i>
                         </div>
                     </a>
                 `).join('');
@@ -782,7 +915,7 @@
                                 <span id="detail-active-video-label">${escapeHtml(videos[0].label)}</span>
                             </span>
                             <a id="detail-video-direct-link" href="${escapeHtml(videos[0].rawUrl)}" target="_blank" rel="noopener"
-                               class="text-[11px] font-bold text-slate-400 hover:text-blue-400 flex items-center gap-1">
+                               class="text-[11px] font-bold text-slate-400 hover:text-teal-400 flex items-center gap-1">
                                 <span>Mở nguồn gốc</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
                             </a>
                         </div>
@@ -801,36 +934,42 @@
                         <div class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
                             <i class="fa-solid fa-file-pdf"></i> Tài liệu PDF đính kèm (${pdfs.length})
                         </div>
-                        <div class="space-y-4">
+                        <div class="space-y-5">
                             ${pdfs.map((pdf, idx) => `
                                 <div class="rounded-2xl overflow-hidden bg-slate-900/90 border border-slate-700/60 hover:border-emerald-400/50 transition-all shadow-lg">
-                                    <div class="px-4 py-3 bg-slate-900 border-b border-slate-700/60 flex items-center justify-between gap-3">
-                                        <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
-                                           class="flex items-center gap-3 min-w-0 group">
+                                    <div class="px-4 py-3 bg-slate-900 border-b border-slate-700/60 flex flex-wrap items-center justify-between gap-3">
+                                        <div class="flex items-center gap-3 min-w-0">
                                             <div class="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center text-base shrink-0">
                                                 <i class="fa-solid fa-file-pdf"></i>
                                             </div>
-                                            <span class="text-xs sm:text-sm font-bold truncate group-hover:text-emerald-300 transition-colors">${escapeHtml(pdf.label)}</span>
-                                        </a>
-                                        <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
-                                           class="px-3.5 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 transition-all">
-                                            <i class="fa-brands fa-google-drive"></i>
-                                            <span>Mở Google Drive</span>
-                                        </a>
+                                            <div class="min-w-0">
+                                                <span class="text-xs sm:text-sm font-bold truncate block text-slate-100">${escapeHtml(pdf.label)}</span>
+                                            </div>
+                                        </div>
+
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <div class="hidden sm:flex items-center gap-1 bg-slate-950/90 border border-slate-700 rounded-xl p-1">
+                                                <button type="button" onclick="zoomEmbeddedPdf(${idx}, -0.15)" class="w-6 h-6 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center justify-center" title="Thu nhỏ">
+                                                    <i class="fa-solid fa-minus text-[10px]"></i>
+                                                </button>
+                                                <button type="button" onclick="zoomEmbeddedPdf(${idx}, 0.15)" class="w-6 h-6 rounded-lg hover:bg-slate-800 text-slate-300 flex items-center justify-center" title="Phóng to">
+                                                    <i class="fa-solid fa-plus text-[10px]"></i>
+                                                </button>
+                                            </div>
+
+                                            <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
+                                               class="px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-[11px] font-extrabold shrink-0 flex items-center gap-1.5 transition-all">
+                                                <i class="fa-solid fa-up-right-from-square"></i>
+                                                <span>Mở tệp gốc</span>
+                                            </a>
+                                        </div>
                                     </div>
-                                    <div class="relative w-full h-[460px] sm:h-[600px] bg-slate-950 group">
-                                        <iframe src="${escapeHtml(pdf.previewUrl)}"
-                                                class="w-full h-full border-0"
-                                                title="${escapeHtml(pdf.label || `Tài liệu PDF ${idx + 1}`)}"
-                                                loading="lazy"
-                                                allow="autoplay">
-                                        </iframe>
-                                        <a href="${escapeHtml(pdf.driveUrl)}" target="_blank" rel="noopener"
-                                           title="Nhấp để mở tài liệu trên Google Drive"
-                                           class="absolute bottom-3 right-3 px-3 py-1.5 rounded-xl bg-slate-950/85 hover:bg-emerald-500 text-emerald-300 hover:text-slate-950 border border-emerald-500/40 backdrop-blur-md text-[11px] font-extrabold flex items-center gap-1.5 shadow-xl transition-all">
-                                            <i class="fa-solid fa-up-right-from-square"></i>
-                                            <span>Mở trên Google Drive</span>
-                                        </a>
+
+                                    <div id="pdf-stage-${idx}" class="w-full min-h-[320px] bg-slate-950">
+                                        <div class="py-16 flex flex-col items-center justify-center text-slate-400 gap-2.5">
+                                            <i class="fa-solid fa-circle-notch fa-spin text-2xl text-emerald-400"></i>
+                                            <span class="text-xs font-semibold">Đang tải tài liệu PDF...</span>
+                                        </div>
                                     </div>
                                 </div>
                             `).join('')}
@@ -841,7 +980,10 @@
 
             mediaContainer.classList.toggle('hidden', !hasMedia);
 
-            // Kết hợp nội dung chi tiết từng video (nếu có) và nội dung chung của bài viết
+            if (pdfs.length > 0) {
+                pdfs.forEach((pdf, idx) => initEmbeddedPdfViewer(idx, pdf));
+            }
+
             let combinedContentBlocks = [];
             if (videos.length > 0) {
                 videos.forEach(v => {
@@ -849,7 +991,7 @@
                         const vidSecHtml = buildStructuredContentHtml(v.sections);
                         if (vidSecHtml) {
                             combinedContentBlocks.push(`
-                                <div class="pb-4 mb-4 border-b border-blue-500/20 space-y-3">
+                                <div class="pb-4 mb-4 border-b border-teal-500/20 space-y-3">
                                     <div class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-1.5">
                                         <i class="fa-solid fa-circle-play"></i> <span>${escapeHtml(v.label)}</span>
                                     </div>
@@ -882,7 +1024,7 @@
                 extLinkBox.classList.remove('hidden');
                 extLinkBox.innerHTML = `
                     <a href="${escapeHtml(normArticleUrl)}" target="_blank" rel="noopener"
-                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-blue-500/15 hover:bg-blue-500 text-blue-400 hover:text-white border border-blue-500/30 text-xs font-extrabold transition-all">
+                       class="inline-flex items-center gap-2 px-5 py-2.5 rounded-xl bg-teal-500/15 hover:bg-teal-500 text-teal-400 hover:text-slate-950 border border-teal-500/30 text-xs font-extrabold transition-all">
                         <i class="fa-solid fa-globe"></i> Mở trang tài liệu chi tiết đầy đủ
                     </a>
                 `;
@@ -975,14 +1117,14 @@
                             <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-900 border border-slate-700/50 shrink-0">
                                 ${imgs.length > 0
                                     ? `<img src="${escapeHtml(imgs[0].url)}" alt="${escapeHtml(rel.title)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">`
-                                    : `<div class="w-full h-full flex items-center justify-center text-blue-400 bg-blue-500/10"><i class="fa-solid fa-users"></i></div>`
+                                    : `<div class="w-full h-full flex items-center justify-center text-teal-400 bg-teal-500/10"><i class="fa-solid fa-people-group"></i></div>`
                                 }
                             </div>
                             <div class="min-w-0 flex-grow space-y-1">
-                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-blue-400 block truncate">
+                                <span class="text-[10px] font-extrabold uppercase tracking-wider text-teal-400 block truncate">
                                     ${escapeHtml(catName)}
                                 </span>
-                                <h4 class="text-xs sm:text-sm font-bold text-slate-100 group-hover:text-blue-400 line-clamp-2 transition-colors">
+                                <h4 class="text-xs sm:text-sm font-bold text-slate-100 group-hover:text-teal-400 line-clamp-2 transition-colors">
                                     ${escapeHtml(rel.title)}
                                 </h4>
                             </div>
@@ -1110,29 +1252,32 @@
         }
 
         function parsePdfSource(rawUrl) {
-            if (!rawUrl) return { previewUrl: '', driveUrl: '' };
+            if (!rawUrl) return { previewUrl: '', driveUrl: '', directUrl: '' };
             let url = String(rawUrl).trim();
-            if (!url) return { previewUrl: '', driveUrl: '' };
+            if (!url) return { previewUrl: '', driveUrl: '', directUrl: '' };
 
             const gdFileMatch = url.match(/drive\.google\.com\/file\/d\/([a-zA-Z0-9_-]+)/);
             if (gdFileMatch && gdFileMatch[1]) {
                 return {
                     previewUrl: `https://drive.google.com/file/d/${gdFileMatch[1]}/preview`,
-                    driveUrl: `https://drive.google.com/file/d/${gdFileMatch[1]}/view`
+                    driveUrl: `https://drive.google.com/file/d/${gdFileMatch[1]}/view`,
+                    directUrl: `https://drive.google.com/uc?export=download&id=${gdFileMatch[1]}`
                 };
             }
             const gdOpenMatch = url.match(/drive\.google\.com\/(?:open|uc)\?.*id=([a-zA-Z0-9_-]+)/);
             if (gdOpenMatch && gdOpenMatch[1]) {
                 return {
                     previewUrl: `https://drive.google.com/file/d/${gdOpenMatch[1]}/preview`,
-                    driveUrl: `https://drive.google.com/file/d/${gdOpenMatch[1]}/view`
+                    driveUrl: `https://drive.google.com/file/d/${gdOpenMatch[1]}/view`,
+                    directUrl: `https://drive.google.com/uc?export=download&id=${gdOpenMatch[1]}`
                 };
             }
             const lh3Match = url.match(/lh3\.googleusercontent\.com\/d\/([a-zA-Z0-9_-]+)/);
             if (lh3Match && lh3Match[1]) {
                 return {
                     previewUrl: `https://drive.google.com/file/d/${lh3Match[1]}/preview`,
-                    driveUrl: `https://drive.google.com/file/d/${lh3Match[1]}/view`
+                    driveUrl: `https://drive.google.com/file/d/${lh3Match[1]}/view`,
+                    directUrl: `https://drive.google.com/uc?export=download&id=${lh3Match[1]}`
                 };
             }
 
@@ -1142,7 +1287,8 @@
             }
             return {
                 previewUrl: url,
-                driveUrl: url
+                driveUrl: url,
+                directUrl: url
             };
         }
 
@@ -1218,6 +1364,8 @@
                             url: parsed.driveUrl,
                             previewUrl: parsed.previewUrl,
                             driveUrl: parsed.driveUrl,
+                            directUrl: parsed.directUrl,
+                            pages: (typeof p === 'object' && p.pages) ? String(p.pages).trim() : '',
                             label: (typeof p === 'object' && p.label) ? p.label : `Tài liệu PDF ${i + 1}`
                         });
                     }
@@ -1228,6 +1376,8 @@
                     url: parsed.driveUrl,
                     previewUrl: parsed.previewUrl,
                     driveUrl: parsed.driveUrl,
+                    directUrl: parsed.directUrl,
+                    pages: art.pdfPages ? String(art.pdfPages).trim() : '',
                     label: 'Tài liệu hướng dẫn PDF'
                 });
             }
@@ -1317,13 +1467,13 @@
 
         function inferDiscipline(art) {
             if (art.disciplineKey) return art.disciplineKey;
-            const ck = (art.categoryKey || '').toLowerCase();
+            const ck = art.categoryKey || '';
+            if (ck.startsWith('cbr_') || ck.startsWith('cd_')) return 'phcn_cong_dong';
             if (ck.startsWith('dtl_')) return 'dien_tri_lieu';
             if (ck.startsWith('tc_')) return 'thu_co';
             if (ck.startsWith('dt_')) return 'đo_tam_van_dong';
             if (ck.startsWith('ot_')) return 'hoat_dong_tl';
             if (ck.startsWith('st_')) return 'ngon_ngu_tl';
-            if (ck.startsWith('phcndvcd_') || ck.startsWith('phcn_dvcd_')) return 'PHCNDVCD';
             if (ck.startsWith('vltl_benh_ly_')) return 'vltl_benh_ly';
             return 'vdtl';
         }
@@ -1338,9 +1488,9 @@
         function createFallbackSvgThumb(title) {
             const safeText = escapeHtml((title || 'PHCN Dựa Vào Cộng Đồng').slice(0, 28));
             return `
-                <div class="w-full h-full bg-gradient-to-br from-slate-900 via-blue-950/50 to-teal-950/70 flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
-                    <div class="w-12 h-12 rounded-2xl bg-blue-500/15 border border-blue-400/25 text-blue-400 flex items-center justify-center text-xl mb-2">
-                        <i class="fa-solid fa-users"></i>
+                <div class="w-full h-full bg-gradient-to-br from-slate-900 via-teal-950/50 to-amber-950/70 flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
+                    <div class="w-12 h-12 rounded-2xl bg-teal-500/15 border border-teal-400/25 text-teal-400 flex items-center justify-center text-xl mb-2">
+                        <i class="fa-solid fa-people-group"></i>
                     </div>
                     <span class="text-[11px] font-bold text-slate-300/80 line-clamp-1">${safeText}</span>
                 </div>
@@ -1372,17 +1522,16 @@
             try {
                 await ensureFirebaseAuth();
                 const snap = await getCategoriesCollection().get();
-                const updatedCats = { ...DEFAULT_CATEGORIES };
+                const updatedCats = {};
                 snap.forEach(doc => {
                     const d = doc.data();
                     const k = d.key || doc.id;
-                    const kLower = String(k).toLowerCase();
-                    const isTargetCat = d.disciplineKey === TARGET_DISCIPLINE || kLower.startsWith('phcndvcd_') || kLower.startsWith('phcn_dvcd_');
+                    const isTargetCat = d.disciplineKey === TARGET_DISCIPLINE || String(k).startsWith('cbr_') || String(k).startsWith('cd_');
                     if (d.name && isTargetCat) {
                         updatedCats[k] = {
                             name: d.name,
-                            icon: d.icon || CATEGORY_ICON_MAP[kLower] || 'fa-users',
-                            desc: d.desc || `Chuyên đề ${d.name} thuộc hệ thống Phục Hồi Chức Năng Dựa Vào Cộng Đồng.`
+                            icon: d.icon || CATEGORY_ICON_MAP[k] || 'fa-people-group',
+                            desc: d.desc || `Chuyên đề ${d.name} thuộc hệ thống PHCN Dựa Vào Cộng Đồng.`
                         };
                     }
                 });
@@ -1412,11 +1561,11 @@
                 map.set(doc.id, { id: doc.id, ...doc.data() });
             });
 
-            const qByPrefix1 = await getArticlesCollection()
-                .where('categoryKey', '>=', 'phcndvcd_')
-                .where('categoryKey', '<=', 'phcndvcd_\uf8ff')
+            const qByPrefixCbr = await getArticlesCollection()
+                .where('categoryKey', '>=', 'cbr_')
+                .where('categoryKey', '<=', 'cbr_\uf8ff')
                 .get();
-            qByPrefix1.forEach(doc => {
+            qByPrefixCbr.forEach(doc => {
                 if (!map.has(doc.id)) {
                     const item = { id: doc.id, ...doc.data() };
                     if (isTargetDisciplineArticle(item)) {
@@ -1425,11 +1574,11 @@
                 }
             });
 
-            const qByPrefix2 = await getArticlesCollection()
-                .where('categoryKey', '>=', 'phcn_dvcd_')
-                .where('categoryKey', '<=', 'phcn_dvcd_\uf8ff')
+            const qByPrefixCd = await getArticlesCollection()
+                .where('categoryKey', '>=', 'cd_')
+                .where('categoryKey', '<=', 'cd_\uf8ff')
                 .get();
-            qByPrefix2.forEach(doc => {
+            qByPrefixCd.forEach(doc => {
                 if (!map.has(doc.id)) {
                     const item = { id: doc.id, ...doc.data() };
                     if (isTargetDisciplineArticle(item)) {
@@ -1473,19 +1622,19 @@
             const isAll = currentCategory === 'all';
             allBtn.className = `snap-start shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition-all ${
                 isAll
-                    ? 'bg-gradient-to-r from-blue-500 to-teal-500 text-white shadow-lg shadow-blue-500/25'
-                    : 'glass-panel text-slate-400 hover:text-blue-400'
+                    ? 'bg-gradient-to-r from-teal-500 to-amber-400 text-slate-950 shadow-lg shadow-teal-500/25'
+                    : 'glass-panel text-slate-400 hover:text-teal-400'
             }`;
             allBtn.innerHTML = `
                 <i class="fa-solid fa-border-all"></i>
                 <span>Tất cả</span>
-                <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono ${isAll ? 'bg-white/20 text-white' : 'bg-slate-500/15 text-slate-400'}">${localArticles.length}</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono ${isAll ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-500/15 text-slate-400'}">${localArticles.length}</span>
             `;
             allBtn.onclick = () => selectCategory('all', allBtn);
             container.appendChild(allBtn);
 
             const activeCatKeys = Object.keys(dynamicCategories).filter(key =>
-                localArticles.some(a => a.categoryKey === key) || DEFAULT_CATEGORIES[key]
+                localArticles.some(a => a.categoryKey === key)
             );
 
             activeCatKeys.forEach(key => {
@@ -1497,13 +1646,13 @@
                 btn.type = 'button';
                 btn.className = `snap-start shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
                     isActive
-                        ? 'bg-gradient-to-r from-blue-500 to-teal-500 text-white font-extrabold shadow-lg shadow-blue-500/25'
-                        : 'glass-panel text-slate-400 hover:text-blue-400'
+                        ? 'bg-gradient-to-r from-teal-500 to-amber-400 text-slate-950 font-extrabold shadow-lg shadow-teal-500/25'
+                        : 'glass-panel text-slate-400 hover:text-teal-400'
                 }`;
                 btn.innerHTML = `
-                    <i class="fa-solid ${item.icon || 'fa-users'}"></i>
+                    <i class="fa-solid ${item.icon || 'fa-people-group'}"></i>
                     <span>${escapeHtml(item.name)}</span>
-                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono ${isActive ? 'bg-white/20 text-white' : 'bg-slate-500/15 text-slate-400'}">${count}</span>
+                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono ${isActive ? 'bg-slate-950/20 text-slate-950' : 'bg-slate-500/15 text-slate-400'}">${count}</span>
                 `;
                 btn.onclick = () => selectCategory(key, btn);
                 container.appendChild(btn);
@@ -1514,14 +1663,14 @@
             const iconBadge = document.getElementById('cat-icon-badge');
 
             if (currentCategory === 'all') {
-                headline.textContent = 'PHCN dựa vào cộng đồng';
-                subline.textContent = 'Tổng hợp toàn bộ các bài viết, tài liệu và hướng dẫn phục hồi chức năng dựa vào cộng đồng.';
-                iconBadge.innerHTML = '<i class="fa-solid fa-users"></i>';
+                headline.textContent = 'PHCN Dựa Vào Cộng Đồng';
+                subline.textContent = 'Tổng hợp toàn bộ các bài viết và kiến thức phục hồi chức năng dựa vào cộng đồng.';
+                iconBadge.innerHTML = '<i class="fa-solid fa-people-group"></i>';
             } else {
-                const catObj = dynamicCategories[currentCategory] || { name: 'Chuyên đề', icon: 'fa-users', desc: '' };
+                const catObj = dynamicCategories[currentCategory] || { name: 'Chuyên đề', icon: 'fa-people-group', desc: '' };
                 headline.textContent = catObj.name;
                 subline.textContent = catObj.desc;
-                iconBadge.innerHTML = `<i class="fa-solid ${catObj.icon || 'fa-users'}"></i>`;
+                iconBadge.innerHTML = `<i class="fa-solid ${catObj.icon || 'fa-people-group'}"></i>`;
             }
         }
 
@@ -1600,7 +1749,7 @@
 
             let list = localArticles.filter(art => {
                 if (currentCategory !== 'all' && art.categoryKey !== currentCategory) return false;
-                if (q && !(art.title || '').toLowerCase().includes(q) && !(art.region || '').toLowerCase().includes(q)) return false;
+                if (q && !(art.title || '').toLowerCase().includes(q)) return false;
 
                 const imgs = getArticleImages(art);
                 const vids = getArticleVideos(art);
@@ -1658,7 +1807,7 @@
 
                 let mediaBadges = [];
                 if (images.length > 1) {
-                    mediaBadges.push(`<span class="px-2 py-0.5 rounded-md bg-slate-950/80 backdrop-blur text-blue-400 text-[10px] font-bold border border-blue-400/30"><i class="fa-solid fa-images mr-1"></i>+${images.length - 1}</span>`);
+                    mediaBadges.push(`<span class="px-2 py-0.5 rounded-md bg-slate-950/80 backdrop-blur text-teal-400 text-[10px] font-bold border border-teal-400/30"><i class="fa-solid fa-images mr-1"></i>+${images.length - 1}</span>`);
                 }
                 if (videos.length > 0) {
                     mediaBadges.push(`<span class="px-2 py-0.5 rounded-md bg-rose-600/90 backdrop-blur text-white text-[10px] font-bold shadow"><i class="fa-solid fa-play mr-1"></i>Video</span>`);
@@ -1672,7 +1821,7 @@
                         <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-950 border-b border-slate-500/10">
                             ${thumbHtml}
                             <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
-                                <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md text-blue-300 text-[10px] font-extrabold uppercase tracking-wider border border-white/10 truncate max-w-[65%]">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md text-teal-300 text-[10px] font-extrabold uppercase tracking-wider border border-white/10 truncate max-w-[65%]">
                                     ${escapeHtml(catName)}
                                 </span>
                                 <div class="flex items-center gap-1 shrink-0">
@@ -1682,14 +1831,14 @@
                         </div>
 
                         <div class="p-5 pb-3">
-                            <h3 class="text-base sm:text-lg font-extrabold leading-snug line-clamp-2 group-hover:text-blue-400 transition-colors">
+                            <h3 class="text-base sm:text-lg font-extrabold leading-snug line-clamp-2 group-hover:text-teal-400 transition-colors">
                                 ${escapeHtml(article.title || 'Nội dung chuyên môn')}
                             </h3>
                         </div>
                     </div>
 
                     <div class="px-5 pb-5 pt-2">
-                        <div class="w-full py-2.5 px-4 rounded-xl bg-blue-500/10 group-hover:bg-gradient-to-r group-hover:from-blue-500 group-hover:to-teal-500 text-blue-400 group-hover:text-white border border-blue-500/20 group-hover:border-transparent text-xs font-extrabold flex items-center justify-between transition-all">
+                        <div class="w-full py-2.5 px-4 rounded-xl bg-teal-500/10 group-hover:bg-gradient-to-r group-hover:from-teal-500 group-hover:to-amber-400 text-teal-400 group-hover:text-slate-950 border border-teal-500/20 group-hover:border-transparent text-xs font-extrabold flex items-center justify-between transition-all">
                             <span>Xem chi tiết</span>
                             <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
                         </div>
@@ -1712,5 +1861,9 @@
             }
         });
     </script>
+    
+    <div id="footer-placeholder"></div>
+
+    <script type="module" src="/script.js"></script>
 </body>
 </html>

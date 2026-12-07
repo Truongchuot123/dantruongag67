@@ -1,13 +1,13 @@
+<!DOCTYPE html>
 <html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>CSDL - GIẢI PHẨU</title>
-     <meta name="description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
+    <meta name="description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
     <meta property="og:description" content="Chào bạn! Đây là không gian cá nhân của Đan Trường. Khám phá thôi nào!.">
     <meta property="og:image" content="/hinhanh/logo_web.png">
     <meta property="og:url" content="https://dantruongag.id.vn">
-    <script src="https://cdn.tailwindcss.com"></script>
     <link rel="icon" href="/hinhanh/logo_web.png" type="">
     <link rel="stylesheet" href="/style.css">
     <link rel="stylesheet" href="/banner_trang_con.css">
@@ -160,69 +160,73 @@
         .drag-handle:active {
             cursor: grabbing;
         }
+
+        /* Floating Bottom Search Dock Animations & Effects */
+        @keyframes dockSlideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 28px) scale(0.96);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0) scale(1);
+            }
+        }
+        .bottom-search-dock {
+            animation: dockSlideUp 0.45s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            box-shadow: 
+                0 20px 40px -10px rgba(0, 0, 0, 0.85),
+                0 0 0 1px rgba(148, 163, 184, 0.16),
+                0 0 24px -4px rgba(99, 102, 241, 0.25);
+            transition: transform 0.25s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.25s ease, border-color 0.25s ease;
+        }
+        .bottom-search-dock:focus-within {
+            transform: translate(-50%, -3px) scale(1.01);
+            box-shadow: 
+                0 25px 50px -12px rgba(0, 0, 0, 0.9),
+                0 0 0 1px rgba(99, 102, 241, 0.65),
+                0 0 32px 0 rgba(56, 189, 248, 0.32);
+        }
     </style>
 </head>
-<body class="bg-darkbg text-slate-100 min-h-screen pt-[20px] px-3 sm:px-6 lg:px-8 pb-12">
+<!-- Tăng padding-bottom (pb-32 sm:pb-28) để nội dung cuối trang không bị che khuất bởi thanh tìm kiếm cố định phía dưới -->
+<body class="bg-darkbg text-slate-100 min-h-screen pt-[20px] px-3 sm:px-6 lg:px-8 pb-32 sm:pb-28">
 
     <div class="max-w-[1760px] mx-auto space-y-6">
 
-        <!-- MODERN TOOLBAR (Đã bỏ thanh nút lọc nhanh) -->
-        <header class="relative overflow-hidden rounded-2xl bg-cardbg/85 backdrop-blur-xl border border-slate-700/70 shadow-2xl shadow-black/40 p-4 sm:p-5 lg:p-6">
+        <!-- COMPACT HEADER BAR (Tiêu đề & Nút Thêm Mới) -->
+        <header class="relative overflow-hidden rounded-2xl bg-cardbg/85 backdrop-blur-xl border border-slate-700/70 shadow-2xl shadow-black/40 p-4 sm:p-5">
             <!-- Decorative subtle gradient bar on top -->
             <div class="absolute top-0 left-0 right-0 h-[3px] bg-gradient-to-r from-indigo-500 via-sky-400 to-emerald-400"></div>
 
-            <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 lg:gap-6">
+            <div class="flex items-center justify-between gap-4">
                 
                 <!-- Brand & Stats Title -->
-                <div class="flex items-center justify-between gap-3">
-                    <div class="flex items-center gap-3.5">
-                        <div class="w-12 h-12 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
-                            <i class="fa-solid fa-bone text-xl"></i>
-                        </div>
-                        <div>
-                            <div class="flex items-center gap-2 flex-wrap">
-                                <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight">
-                                    QUẢN LÝ NỘI DUNG GIẢI PHẪU CƠ
-                                </h1>
-                                <span id="totalCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
-                                    0 cơ
-                                </span>
-                            </div>
-                        </div>
+                <div class="flex items-center gap-3.5">
+                    <div class="w-11 h-11 sm:w-12 sm:h-12 rounded-xl bg-gradient-to-br from-indigo-600 via-indigo-500 to-sky-500 flex items-center justify-center text-white shadow-lg shadow-indigo-500/25 shrink-0">
+                        <i class="fa-solid fa-bone text-lg sm:text-xl"></i>
                     </div>
-
-                    <!-- Mobile Quick Add Button -->
-                    <button id="btnOpenModalMobile" type="button" class="sm:hidden flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-indigo-500 text-white shadow-lg shadow-indigo-600/30 active:scale-95 transition shrink-0" title="Thêm cơ mới">
-                        <i class="fa-solid fa-plus"></i>
-                    </button>
+                    <div>
+                        <div class="flex items-center gap-2.5 flex-wrap">
+                            <h1 class="text-base sm:text-xl font-extrabold text-white tracking-tight">
+                                QUẢN LÝ NỘI DUNG GIẢI PHẪU CƠ
+                            </h1>
+                            <span id="totalCountBadge" class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                                0 cơ
+                            </span>
+                        </div>
+                        <p class="hidden sm:block text-xs text-slate-400 mt-0.5">
+                            Hệ thống tra cứu & quản lý dữ liệu giải phẫu hệ cơ trực quan
+                        </p>
+                    </div>
                 </div>
 
-                <!-- Search, Region Filter & Primary Action -->
-                <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 xl:max-w-3xl justify-end">
-                    
-                    <!-- Enhanced Search Input with Clear Button -->
-                    <div class="relative flex-1 min-w-[220px]">
-                        <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
-                        <input type="text" id="searchInput" placeholder="Tìm tên cơ (VN/EN), vùng, bệnh lý..." 
-                            class="w-full pl-10 pr-9 py-2.5 bg-darkbg/90 border border-slate-700 hover:border-slate-600 rounded-xl text-sm text-slate-100 placeholder-slate-500 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 transition-all">
-                        <button type="button" id="btnClearSearch" class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white p-1 rounded-md transition" title="Xóa tìm kiếm">
-                            <i class="fa-solid fa-circle-xmark text-sm"></i>
-                        </button>
-                    </div>
-                    
-                    <!-- Enhanced Region Select Dropdown -->
-                    <div class="relative sm:w-52 shrink-0">
-                        <i class="fa-solid fa-layer-group absolute left-3.5 top-1/2 -translate-y-1/2 text-sky-400 text-xs pointer-events-none"></i>
-                        <select id="filterRegion" class="w-full appearance-none pl-9 pr-9 py-2.5 bg-darkbg/90 border border-slate-700 hover:border-slate-600 rounded-xl text-sm font-medium text-slate-200 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/20 transition-all cursor-pointer">
-                            <option value="">Tất cả các vùng</option>
-                            <option value="Đầu - Mặt - Cổ">Đầu - Mặt - Cổ</option>
-                            <option value="Ngực - Lưng">Ngực - Lưng</option>
-                            <option value="Bụng - Chậu">Bụng - Chậu</option>
-                            <option value="Chi trên">Chi trên</option>
-                            <option value="Chi dưới">Chi dưới</option>
-                        </select>
-                        <i class="fa-solid fa-chevron-down absolute right-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs pointer-events-none"></i>
-                    </div>
+                <!-- Primary Action Buttons -->
+                <div class="flex items-center gap-2.5">
+                    <!-- Mobile Quick Add Button -->
+                    <button id="btnOpenModalMobile" type="button" class="sm:hidden flex items-center justify-center w-10 h-10 rounded-xl bg-gradient-to-r from-indigo-600 to-sky-600 text-white shadow-lg shadow-indigo-600/30 active:scale-95 transition shrink-0" title="Thêm cơ mới">
+                        <i class="fa-solid fa-plus"></i>
+                    </button>
 
                     <!-- Desktop/Tablet Add Button -->
                     <button id="btnOpenModal" type="button" class="hidden sm:inline-flex items-center justify-center gap-2 bg-gradient-to-r from-indigo-600 to-sky-600 hover:from-indigo-500 hover:to-sky-500 text-white font-semibold px-5 py-2.5 rounded-xl text-sm shadow-lg shadow-indigo-600/25 transition-all duration-200 active:scale-95 shrink-0 cursor-pointer">
@@ -275,6 +279,60 @@
             </div>
         </div>
 
+    </div>
+
+    <!-- FIXED FLOATING BOTTOM SEARCH & FILTER DOCK (Adaptive across Mobile, Tablet, Desktop) -->
+    <div id="bottomSearchDock" class="bottom-search-dock fixed bottom-3 sm:bottom-5 left-1/2 -translate-x-1/2 z-40 w-[94%] sm:w-[90%] md:w-[760px] lg:w-[880px] max-w-4xl bg-slate-900/90 backdrop-blur-2xl border border-slate-700/80 rounded-2xl p-2 sm:p-2.5">
+        <!-- Subtle top glow line -->
+        <div class="absolute -top-[1px] left-8 right-8 h-[1.5px] bg-gradient-to-r from-transparent via-sky-400/70 to-transparent pointer-events-none"></div>
+
+        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-2.5">
+            <!-- Search Input Container -->
+            <div class="relative flex-1 flex items-center">
+                <span class="absolute left-3.5 text-indigo-400 pointer-events-none flex items-center justify-center">
+                    <i class="fa-solid fa-magnifying-glass text-sm"></i>
+                </span>
+                <input type="text" id="searchInput" placeholder="Tìm nhanh tên cơ (VN/EN), vùng, bệnh lý... (Ctrl + K)" 
+                    class="w-full pl-10 pr-16 py-2.5 bg-darkbg/90 border border-slate-700/80 hover:border-slate-600 rounded-xl text-sm text-slate-100 placeholder-slate-400 focus:outline-none focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/25 transition-all">
+                
+                <!-- Keyboard Shortcut Hint (Desktop) & Clear Button -->
+                <div class="absolute right-2.5 flex items-center gap-1.5">
+                    <button type="button" id="btnClearSearch" class="hidden text-slate-400 hover:text-white bg-slate-800/90 hover:bg-slate-700 px-1.5 py-0.5 rounded-md transition" title="Xóa từ khóa">
+                        <i class="fa-solid fa-xmark text-xs"></i>
+                    </button>
+                    <kbd id="shortcutBadge" class="hidden md:inline-flex items-center px-1.5 py-0.5 text-[10px] font-semibold text-slate-400 bg-slate-800/90 border border-slate-700 rounded">
+                        Ctrl K
+                    </kbd>
+                </div>
+            </div>
+
+            <!-- Divider on Desktop/Tablet -->
+            <div class="hidden sm:block w-[1px] h-7 bg-slate-700/80 shrink-0"></div>
+
+            <!-- Bottom Row on Mobile / Right Section on Desktop: Region Select + Scroll Top -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Region Filter Dropdown -->
+                <div class="relative flex-1 sm:w-48 md:w-52">
+                    <i class="fa-solid fa-layer-group absolute left-3 top-1/2 -translate-y-1/2 text-sky-400 text-xs pointer-events-none"></i>
+                    <select id="filterRegion" class="w-full appearance-none pl-8 pr-8 py-2.5 bg-darkbg/90 border border-slate-700/80 hover:border-slate-600 rounded-xl text-xs sm:text-sm font-medium text-slate-200 focus:outline-none focus:border-sky-400 focus:ring-2 focus:ring-sky-400/25 transition-all cursor-pointer">
+                        <option value="">Tất cả các vùng</option>
+                        <option value="Đầu - Mặt - Cổ">Đầu - Mặt - Cổ</option>
+                        <option value="Ngực - Lưng">Ngực - Lưng</option>
+                        <option value="Bụng - Chậu">Bụng - Chậu</option>
+                        <option value="Chi trên">Chi trên</option>
+                        <option value="Chi dưới">Chi dưới</option>
+                    </select>
+                    <i class="fa-solid fa-chevron-down absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 text-[11px] pointer-events-none"></i>
+                </div>
+
+                <!-- Quick Scroll to Top Button -->
+                <button type="button" id="btnScrollTop" onclick="window.scrollTo({top: 0, behavior: 'smooth'})" 
+                    class="w-10 h-10 rounded-xl bg-slate-800/90 hover:bg-indigo-600 border border-slate-700/80 hover:border-indigo-500 text-slate-300 hover:text-white flex items-center justify-center transition-all active:scale-95 shrink-0" 
+                    title="Cuộn lên đầu trang">
+                    <i class="fa-solid fa-arrow-up text-xs"></i>
+                </button>
+            </div>
+        </div>
     </div>
 
     <!-- Modal Form (Create / Edit) -->
@@ -371,7 +429,7 @@
                         </div>
                     </div>
 
-                    <!-- SECTION 2: Danh Sách Video Minh Họa (Tương tự Hình Ảnh) -->
+                    <!-- SECTION 2: Danh Sách Video Minh Họa -->
                     <div class="p-4 bg-slate-900/90 border border-rose-900/40 rounded-xl space-y-3">
                         <div class="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-800">
                             <div>
@@ -477,8 +535,8 @@
         </div>
     </div>
 
-    <!-- Toast Notification -->
-    <div id="toast" class="fixed bottom-5 right-5 bg-indigo-600 text-white px-5 py-3 rounded-xl shadow-2xl z-50 hidden flex items-center gap-3 border border-indigo-400/30 transition-all duration-300 text-sm">
+    <!-- Toast Notification (Đặt cao hơn thanh tìm kiếm cố định phía dưới) -->
+    <div id="toast" class="fixed bottom-28 sm:bottom-24 right-4 sm:right-6 bg-indigo-600 text-white px-5 py-3 rounded-xl shadow-2xl z-50 hidden flex items-center gap-3 border border-indigo-400/30 transition-all duration-300 text-sm">
         <i class="fa-solid fa-circle-check text-xl"></i>
         <span id="toastMsg">Thao tác thành công!</span>
     </div>
@@ -526,6 +584,16 @@
 
         const appId = typeof __app_id !== 'undefined' ? __app_id : 'giai-phau-app';
         const collectionPath = collection(db, 'artifacts', appId, 'public', 'data', 'co_giai_phau');
+
+        // Phím tắt Ctrl + K hoặc / để focus nhanh vào ô tìm kiếm phía dưới
+        document.addEventListener('keydown', (e) => {
+            if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'k') {
+                e.preventDefault();
+                const searchInput = document.getElementById('searchInput');
+                searchInput.focus();
+                searchInput.select();
+            }
+        });
 
         // Chuẩn hóa đường dẫn hình ảnh
         function normalizeImageUrl(rawUrl) {
@@ -718,7 +786,6 @@
                         ...docSnap.data()
                     });
                 });
-                // Sắp xếp theo trường `order` nếu có, mặc định theo thời gian tạo/cập nhật
                 loaded.sort((a, b) => {
                     const orderA = typeof a.order === 'number' ? a.order : Number.MAX_SAFE_INTEGER;
                     const orderB = typeof b.order === 'number' ? b.order : Number.MAX_SAFE_INTEGER;
@@ -808,10 +875,13 @@
             const filterRegion = document.getElementById('filterRegion').value;
 
             const btnClearSearch = document.getElementById('btnClearSearch');
+            const shortcutBadge = document.getElementById('shortcutBadge');
             if (searchVal.length > 0) {
                 btnClearSearch.classList.remove('hidden');
+                if (shortcutBadge) shortcutBadge.classList.add('hidden');
             } else {
                 btnClearSearch.classList.add('hidden');
+                if (shortcutBadge) shortcutBadge.classList.remove('hidden');
             }
 
             const filtered = allMuscles.filter(item => {
@@ -831,7 +901,7 @@
                     <div class="text-center py-12 text-slate-400">
                         <i class="fa-regular fa-folder-open text-3xl mb-2 text-slate-500"></i>
                         <p class="font-medium">Không tìm thấy dữ liệu phù hợp.</p>
-                        <p class="text-xs text-slate-500 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc chọn vùng khác.</p>
+                        <p class="text-xs text-slate-500 mt-1">Thử thay đổi từ khóa tìm kiếm hoặc chọn vùng khác ở thanh phía dưới.</p>
                     </div>
                 `;
                 tbody.innerHTML = `<tr><td colspan="11">${emptyHtml}</td></tr>`;
@@ -1119,7 +1189,7 @@
             container.appendChild(row);
         }
 
-        // Tạo dòng nhập Video & Ghi Chú mới (Tương tự Hình Ảnh)
+        // Tạo dòng nhập Video & Ghi Chú mới
         function addVideoRowBlock(data = {}) {
             videoCounter++;
             const rowId = `vid_row_${videoCounter}`;
@@ -1133,14 +1203,12 @@
             const hasUrl = Boolean((data.url || '').trim());
 
             row.innerHTML = `
-                <!-- Video Live Thumbnail / Play Preview -->
                 <div class="vid-preview-box w-12 h-12 rounded-lg bg-darkbg border border-slate-700 flex items-center justify-center overflow-hidden shrink-0 self-start sm:self-center relative cursor-pointer" title="Xem thử video">
                     <img class="vid-thumb-preview w-full h-full object-cover ${vInfo.thumbUrl ? '' : 'hidden'}" src="${escapeAttr(vInfo.thumbUrl)}" alt="Video thumb">
                     <i class="vid-play-icon fa-solid fa-circle-play text-rose-400 text-lg ${hasUrl ? '' : 'hidden'}"></i>
                     <i class="vid-empty-icon fa-solid fa-video text-slate-500 text-base ${hasUrl ? 'hidden' : ''}"></i>
                 </div>
 
-                <!-- Video URL Input + Upload File Button -->
                 <div class="flex-1 flex items-center gap-1.5 w-full">
                     <input type="text" class="input-vid-url flex-1 w-full bg-darkbg border border-borderbg rounded-lg px-3 py-2 text-slate-200 text-xs focus:outline-none focus:border-rose-400" 
                            placeholder="Dán link YouTube hoặc tệp .mp4..." value="${escapeAttr(data.url || '')}">
@@ -1150,13 +1218,11 @@
                     </label>
                 </div>
 
-                <!-- Caption Input -->
                 <div class="flex-1 w-full">
                     <input type="text" class="input-vid-caption w-full bg-darkbg border border-borderbg rounded-lg px-3 py-2 text-yellow-300 text-xs focus:outline-none focus:border-amber-400" 
                            placeholder="Chú thích video (nếu có)" value="${escapeAttr(data.caption || '')}">
                 </div>
 
-                <!-- Remove Row -->
                 <button type="button" onclick="removeDynamicRow('${rowId}')" class="text-red-400 hover:text-red-300 p-2 hover:bg-red-950/50 rounded-lg transition shrink-0 self-end sm:self-center" title="Xóa video này">
                     <i class="fa-solid fa-trash text-xs"></i>
                 </button>
@@ -1277,11 +1343,35 @@
                 </div>
             `;
             container.appendChild(card);
+
+            // Đánh dấu nếu người dùng tự chỉnh sửa tay ô tiêu đề bảng
+            const subTenCoInput = card.querySelector('.input-sub-ten-co');
+            subTenCoInput.addEventListener('input', () => {
+                subTenCoInput.dataset.manualEdited = subTenCoInput.value.trim() !== '' ? 'true' : 'false';
+            });
+
+            syncSingleTableTitleWithTenVN();
         }
+
+        // Tự động đồng bộ Tên cơ (Tiếng Việt) vào tiêu đề bảng nếu chỉ có duy nhất 1 bảng
+        function syncSingleTableTitleWithTenVN() {
+            const container = document.getElementById('detailTablesContainer');
+            const cards = container.querySelectorAll('.sub-table-card');
+            if (cards.length !== 1) return;
+
+            const tenVNVal = document.getElementById('inputTenVN').value;
+            const subInput = cards[0].querySelector('.input-sub-ten-co');
+            if (subInput && subInput.dataset.manualEdited !== 'true') {
+                subInput.value = tenVNVal;
+            }
+        }
+
+        document.getElementById('inputTenVN').addEventListener('input', syncSingleTableTitleWithTenVN);
 
         window.removeSubTable = function(id) {
             const el = document.getElementById(id);
             if (el) el.remove();
+            syncSingleTableTitleWithTenVN();
         };
 
         document.getElementById('btnAddDetailTable').addEventListener('click', () => {
@@ -1334,7 +1424,6 @@
 
             const docId = document.getElementById('docId').value;
             
-            // Lấy danh sách ảnh & ghi chú
             const imgRows = document.querySelectorAll('#imageRowsContainer .img-input-row');
             const danhSachHinhAnh = [];
             imgRows.forEach(row => {
@@ -1345,7 +1434,6 @@
                 }
             });
 
-            // Lấy danh sách video & ghi chú
             const vidRows = document.querySelectorAll('#videoRowsContainer .vid-input-row');
             const danhSachVideo = [];
             vidRows.forEach(row => {
@@ -1426,7 +1514,6 @@
             document.getElementById('inputTenVN').value = item.tenVN || '';
             document.getElementById('inputTenEN').value = item.tenEN || '';
 
-            // Load Images
             const imgContainer = document.getElementById('imageRowsContainer');
             imgContainer.innerHTML = '';
             if (Array.isArray(item.danhSachHinhAnh) && item.danhSachHinhAnh.length > 0) {
@@ -1437,7 +1524,6 @@
                 addImageRowBlock();
             }
 
-            // Load Videos
             const vidContainer = document.getElementById('videoRowsContainer');
             vidContainer.innerHTML = '';
             if (Array.isArray(item.danhSachVideo) && item.danhSachVideo.length > 0) {
@@ -1537,7 +1623,7 @@
 
         window.closeVideoPreview = function() {
             document.getElementById('videoPreviewModal').classList.add('hidden');
-            document.getElementById('videoPlayerWrapper').innerHTML = ''; // Dừng phát video khi đóng
+            document.getElementById('videoPlayerWrapper').innerHTML = '';
         };
 
         // Search & Filter Event Listeners
