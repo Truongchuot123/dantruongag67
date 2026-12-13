@@ -774,11 +774,11 @@ function loadComponents() {
     `).join('');
 
     const adminManageLinkDesktop = (isLoggedIn && userProfile.role === 'admin') ? `
-        <a href="/quan_ly.html" class="desktop-nav-link text-amber-300 font-bold flex items-center gap-1.5"><i class="fas fa-shield-alt"></i> QUẢN TRỊ</a>
+        <a href="/dulieu.html" class="desktop-nav-link text-amber-300 font-bold flex items-center gap-1.5"><i class="fas fa-shield-alt"></i> QUẢN TRỊ</a>
     ` : '';
 
     const adminManageLinkMobile = (isLoggedIn && userProfile.role === 'admin') ? `
-        <a href="/quan_ly.html" class="text-amber-300"><i class="fas fa-shield-alt"></i> Trang Quản Trị</a>
+        <a href="/dulieu.html" class="text-amber-300"><i class="fas fa-shield-alt"></i> Trang Quản Trị</a>
     ` : '';
 
     const headerHTML = `
