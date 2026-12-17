@@ -16,7 +16,7 @@
     <style>
         body {
             font-family: 'Inter', sans-serif;
-            background-color: #f4f7fb;
+            background-color: #f1f5f9;
             color: #0f172a;
             overflow-x: hidden;
         }
@@ -45,7 +45,7 @@
             z-index: -1;
         }
         .aptis-gradient {
-            background: linear-gradient(135deg, #00223e 0%, #004e89 55%, #0077c8 100%);
+            background: linear-gradient(135deg, #001f3f 0%, #004e89 55%, #0077c8 100%);
         }
         .glass-card {
             background: rgba(255, 255, 255, 0.92);
@@ -58,63 +58,139 @@
             -ms-overflow-style: none;
             scrollbar-width: none;
         }
+        /* Hiệu ứng trượt Drawer Menu bên trái */
+        #left-drawer-backdrop {
+            transition: opacity 0.3s ease;
+        }
+        #left-drawer-panel {
+            transition: transform 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+        }
     </style>
 </head>
-<body class="min-h-screen flex flex-col pb-16 md:pb-0 selection:bg-sky-200 selection:text-sky-950">
+<body class="min-h-screen flex flex-col selection:bg-sky-200 selection:text-sky-950">
 
     <!-- HỆ THỐNG THÔNG BÁO TOAST -->
-    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-50 flex flex-col gap-2 max-w-sm w-auto sm:w-full pointer-events-none"></div>
+    <div id="toast-container" class="fixed top-4 right-4 left-4 sm:left-auto z-[70] flex flex-col gap-2 max-w-sm w-auto sm:w-full pointer-events-none"></div>
 
     <!-- MODAL XÁC NHẬN TÙY CHỈNH -->
-    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-4">
-        <div class="bg-white rounded-2xl shadow-2xl max-w-md w-full p-5 sm:p-6 border border-slate-100">
+    <div id="confirm-modal" class="fixed inset-0 bg-slate-900/65 backdrop-blur-sm z-[60] hidden items-center justify-center p-4">
+        <div class="bg-white rounded-3xl shadow-2xl max-w-md w-full p-5 sm:p-6 border border-slate-100">
             <div class="flex items-center gap-3 text-amber-600 mb-3">
-                <div class="w-10 h-10 rounded-xl bg-amber-100 flex items-center justify-center shrink-0">
+                <div class="w-11 h-11 rounded-2xl bg-amber-100 flex items-center justify-center shrink-0">
                     <i class="fa-solid fa-triangle-exclamation text-lg"></i>
                 </div>
-                <h3 class="text-lg font-bold text-slate-800" id="confirm-title">Xác nhận thao tác</h3>
+                <h3 class="text-lg font-extrabold text-slate-800" id="confirm-title">Xác nhận thao tác</h3>
             </div>
             <p class="text-slate-600 text-sm mb-6 leading-relaxed" id="confirm-message">Bạn có chắc chắn muốn thực hiện hành động này?</p>
             <div class="flex justify-end gap-2.5">
-                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold text-slate-600 hover:bg-slate-100 transition">Hủy bỏ</button>
-                <button id="confirm-ok-btn" class="px-4 py-2.5 rounded-xl text-sm font-semibold bg-red-600 text-white hover:bg-red-700 transition shadow-sm">Đồng ý</button>
+                <button id="confirm-cancel-btn" class="px-4 py-2.5 rounded-xl text-sm font-bold text-slate-600 hover:bg-slate-100 transition">Hủy bỏ</button>
+                <button id="confirm-ok-btn" class="px-5 py-2.5 rounded-xl text-sm font-bold bg-red-600 text-white hover:bg-red-700 transition shadow-sm">Đồng ý</button>
             </div>
         </div>
     </div>
 
-    <!-- HEADER CHÍNH -->
-    <header class="aptis-gradient text-white shadow-lg sticky top-0 z-40">
-        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
-            <div class="flex items-center justify-between py-2.5 sm:py-3.5 gap-2">
-                <!-- Logo Aptis -->
-                <div class="flex items-center gap-3">
-                    <div class="bg-white text-[#002b49] font-extrabold text-base sm:text-xl px-3 py-1.5 rounded-xl tracking-tight shadow-md flex items-center gap-2">
-                        <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#0077c8] to-cyan-400"></span>
-                        Aptis <span class="font-bold text-[10px] sm:text-xs uppercase bg-sky-100 text-[#0077c8] px-1.5 py-0.5 rounded-md">ESOL</span>
-                    </div>
-                    <div class="hidden md:flex flex-col">
-                        <span id="header-subtitle" class="text-xs text-sky-100 font-semibold tracking-wide">Cổng Luyện Thi & Thi Thử Trực Tuyến</span>
-                        <span class="text-[10px] text-sky-300/90">British Council Aptis Format</span>
+    <!-- ===================================================================== -->
+    <!-- SLIDE-OUT MENU DRAWER BÊN TRÁI                                        -->
+    <!-- ===================================================================== -->
+    <div id="left-drawer-backdrop" onclick="closeSideMenu()" class="fixed inset-0 bg-slate-950/60 backdrop-blur-xs z-50 hidden opacity-0"></div>
+    <aside id="left-drawer-panel" class="fixed top-0 left-0 bottom-0 w-72 sm:w-80 bg-white shadow-2xl z-50 -translate-x-full flex flex-col justify-between border-r border-slate-200">
+        <div>
+            <!-- Drawer Header -->
+            <div class="aptis-gradient text-white p-5 flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <div class="bg-white text-[#002b49] font-extrabold text-base px-3 py-1 rounded-xl shadow-sm flex items-center gap-1.5">
+                        <span class="w-2 h-2 rounded-full bg-[#0077c8]"></span>
+                        Aptis <span class="text-[10px] uppercase bg-sky-100 text-[#0077c8] px-1.5 py-0.5 rounded-md">ESOL</span>
                     </div>
                 </div>
+                <button onclick="closeSideMenu()" class="w-9 h-9 rounded-xl bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition" aria-label="Đóng Menu">
+                    <i class="fa-solid fa-xmark text-lg"></i>
+                </button>
+            </div>
 
-                <!-- Chuyển đổi chế độ trang -->
-                <nav class="flex items-center bg-slate-950/35 p-1 rounded-xl border border-white/15 backdrop-blur-xs">
-                    <button onclick="switchMainPortal('student')" id="nav-student-btn" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-[#002b49] shadow-sm">
-                        <i class="fa-solid fa-graduation-cap text-[#0077c8]"></i>
-                        <span>Học Viên</span>
-                    </button>
-                    <button onclick="switchMainPortal('admin')" id="nav-admin-btn" class="px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-sky-100 hover:text-white">
+            <!-- Danh sách điều hướng chính -->
+            <div class="p-4 space-y-1.5">
+                <p class="px-3 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Khu Vực Học Viên</p>
+
+                <button onclick="navigateFromMenu('student', 'mode-select')" id="drawer-item-mode-select" class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-bold bg-sky-50 text-[#0077c8] transition">
+                    <span class="w-9 h-9 rounded-xl bg-sky-100 text-[#0077c8] flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                    </span>
+                    <div class="text-left">
+                        <div>Thi Thử</div>
+                        <div class="text-[11px] font-normal text-slate-500">Đề thi 4 Parts chuẩn Aptis</div>
+                    </div>
+                </button>
+
+                <button onclick="navigateFromMenu('student', 'practice-bank')" id="drawer-item-practice-bank" class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-layer-group"></i>
+                    </span>
+                    <div class="text-left">
+                        <div>Luyện Tập</div>
+                        <div class="text-[11px] font-normal text-slate-500">Part 1 chung & Chủ đề Part 2–4</div>
+                    </div>
+                </button>
+
+                <button onclick="navigateFromMenu('student', 'history')" id="drawer-item-history" class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    <span class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-clock-rotate-left"></i>
+                    </span>
+                    <div class="text-left">
+                        <div>Lịch Sử Làm Bài</div>
+                        <div class="text-[11px] font-normal text-slate-500">Xem lại bài thi & bài luyện tập</div>
+                    </div>
+                </button>
+
+                <button onclick="navigateFromMenu('student', 'stats')" id="drawer-item-stats" class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    <span class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-chart-pie"></i>
+                    </span>
+                    <div class="text-left">
+                        <div>Thống Kê</div>
+                        <div class="text-[11px] font-normal text-slate-500">Phân tích Speaking & Writing</div>
+                    </div>
+                </button>
+
+                <div class="my-3 border-t border-slate-100"></div>
+                <p class="px-3 py-1 text-[11px] font-extrabold uppercase tracking-wider text-slate-400">Hệ Thống</p>
+
+                <button onclick="navigateFromMenu('admin')" id="drawer-item-admin" class="w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition">
+                    <span class="w-9 h-9 rounded-xl bg-slate-100 text-slate-700 flex items-center justify-center shrink-0">
                         <i class="fa-solid fa-database"></i>
-                        <span>Quản Trị</span>
-                    </button>
-                </nav>
+                    </span>
+                    <div class="text-left">
+                        <div>Quản Trị Ngân Hàng Đề</div>
+                        <div class="text-[11px] font-normal text-slate-500">Thêm & chỉnh sửa câu hỏi</div>
+                    </div>
+                </button>
+            </div>
+        </div>
 
-                <!-- Trạng thái kết nối -->
-                <div class="flex items-center gap-2 text-[11px] sm:text-xs bg-white/10 px-3 py-1.5 rounded-full border border-white/15">
-                    <span id="fb-status-dot" class="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0"></span>
-                    <span id="fb-status-text" class="text-sky-100 hidden sm:inline font-medium">Đang kết nối...</span>
-                    <span class="text-sky-100 sm:hidden font-medium">Live</span>
+        <!-- Drawer Footer -->
+        <div class="p-4 border-t border-slate-100 bg-slate-50/70">
+            <div class="flex items-center justify-between text-xs text-slate-500">
+                <span class="font-semibold">Trạng thái đồng bộ</span>
+                <span id="drawer-sync-status" class="font-bold text-emerald-600 flex items-center gap-1.5">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span> Trực tuyến
+                </span>
+            </div>
+        </div>
+    </aside>
+
+    <!-- ===================================================================== -->
+    <!-- HEADER CHÍNH TỐI GIẢN (CHỈ GỒM NÚT MENU VÀ LOGO APTIS ESOL)           -->
+    <!-- ===================================================================== -->
+    <header id="main-app-header" class="aptis-gradient text-white shadow-lg sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
+            <div class="flex items-center py-3 sm:py-3.5 gap-3">
+                <button onclick="openSideMenu()" id="btn-open-menu" class="w-10 h-10 rounded-xl bg-white/15 hover:bg-white/25 active:scale-95 text-white flex items-center justify-center transition border border-white/15 shadow-xs" title="Mở Menu Điều Hướng" aria-label="Mở Menu Điều Hướng">
+                    <i class="fa-solid fa-bars text-base sm:text-lg"></i>
+                </button>
+
+                <div onclick="switchMainPortal('student'); switchStudentTab('mode-select');" class="cursor-pointer bg-white text-[#002b49] font-extrabold text-base sm:text-xl px-3.5 py-1.5 rounded-xl tracking-tight shadow-md flex items-center gap-2">
+                    <span class="w-2.5 h-2.5 rounded-full bg-gradient-to-tr from-[#0077c8] to-cyan-400"></span>
+                    Aptis <span class="font-bold text-[10px] sm:text-xs uppercase bg-sky-100 text-[#0077c8] px-1.5 py-0.5 rounded-md">ESOL</span>
                 </div>
             </div>
         </div>
@@ -124,25 +200,6 @@
     <!-- PHÂN HỆ 1: TRANG THI THỬ & LUYỆN TẬP                                  -->
     <!-- ===================================================================== -->
     <main id="portal-student" class="flex-1 flex flex-col">
-        <!-- Sub-navigation -->
-        <div class="bg-white/95 backdrop-blur-md border-b border-slate-200/80 shadow-xs sticky top-[52px] sm:top-[64px] z-30">
-            <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 flex items-center justify-between py-2.5">
-                <div class="flex items-center gap-1.5 sm:gap-2 overflow-x-auto no-scrollbar">
-                    <button onclick="switchStudentTab('mode-select')" id="stab-mode-select" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-[#0077c8] border border-sky-200/80 transition whitespace-nowrap shadow-2xs">
-                        <i class="fa-solid fa-wand-magic-sparkles mr-1.5"></i> Thi Thử Ngẫu Nhiên
-                    </button>
-                    <button onclick="switchStudentTab('practice-bank')" id="stab-practice-bank" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
-                        <i class="fa-solid fa-layer-group mr-1.5"></i> Luyện Tập Chuyên Sâu
-                    </button>
-                    <button onclick="switchStudentTab('history')" id="stab-history" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
-                        <i class="fa-solid fa-clock-rotate-left mr-1.5"></i> Lịch Sử
-                    </button>
-                    <button onclick="switchStudentTab('stats')" id="stab-stats" class="px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap">
-                        <i class="fa-solid fa-chart-pie mr-1.5"></i> Thống Kê
-                    </button>
-                </div>
-            </div>
-        </div>
 
         <!-- TAB 1.1: TỰ ĐỘNG TẠO ĐỀ THI THỬ TỪ NGÂN HÀNG CÂU HỎI -->
         <section id="student-view-mode-select" class="max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
@@ -183,10 +240,10 @@
                     </div>
                     <div class="bg-gradient-to-br from-amber-50 to-amber-100/50 p-4 rounded-2xl border border-amber-200/60">
                         <div class="flex items-center justify-between">
-                            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Cấu Trúc Đề</p>
-                            <i class="fa-solid fa-layer-group text-amber-400"></i>
+                            <p class="text-[11px] font-bold uppercase tracking-wider text-amber-700">Đề Đã Thi Thử</p>
+                            <i class="fa-solid fa-trophy text-amber-400"></i>
                         </div>
-                        <p class="text-2xl font-extrabold text-amber-950 mt-1">4 Parts</p>
+                        <p class="text-2xl font-extrabold text-amber-950 mt-1" id="bank-count-mock-done">0 đề</p>
                     </div>
                 </div>
             </div>
@@ -285,13 +342,13 @@
                 <div>
                     <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Kho Luyện Tập Chuyên Sâu</h1>
                     <p class="text-slate-500 text-xs sm:text-sm mt-1">
-                        Luyện tập kho câu hỏi <strong>Part 1 dùng chung</strong> hoặc chọn theo từng <strong>Chủ đề (Topic)</strong> cho Part 2, 3, 4.
+                        Luyện tập kho câu hỏi <strong>Part 1 dùng chung</strong> (từng câu hoặc tổ hợp 5 câu) hoặc chọn theo từng <strong>Chủ đề (Topic)</strong> cho Part 2, 3, 4.
                     </p>
                 </div>
             </div>
 
             <!-- Thanh Breadcrumb điều hướng -->
-            <div class="bg-white rounded-2xl shadow-xs border border-slate-200/90 p-3.5 sm:p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
+            <div class="bg-white rounded-2xl shadow-2xs border border-slate-200/90 p-3.5 sm:p-4 mb-6 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex flex-wrap items-center gap-1.5 sm:gap-2 text-xs sm:text-sm" id="practice-breadcrumb"></div>
                 <button id="practice-back-btn" onclick="goBackPracticeStep()" class="hidden px-3.5 py-2 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold transition flex items-center gap-1.5">
                     <i class="fa-solid fa-arrow-left"></i> Quay lại
@@ -302,38 +359,47 @@
             <div id="practice-drilldown-container"></div>
         </section>
 
-        <!-- TAB 1.3: PHÒNG THI THỬ MÔ PHỎNG CHUẨN APTIS -->
-        <section id="student-view-exam-room" class="hidden flex-1 flex flex-col bg-[#eef2f6]">
-            <!-- Header Phòng Thi -->
-            <div class="bg-[#00223e] text-white px-3 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2 shadow-md">
+        <!-- ===================================================================== -->
+        <!-- TAB 1.3: PHÒNG THI THỬ TẬP TRUNG (ẨN HEADER & MENU, CÓ NỘP BÀI/THOÁT)  -->
+        <!-- ===================================================================== -->
+        <section id="student-view-exam-room" class="hidden fixed inset-0 z-40 flex flex-col bg-[#eef2f6] overflow-y-auto">
+            <!-- Thanh điều khiển tối giản của Phòng Thi -->
+            <div class="bg-[#001f3f] text-white px-3 sm:px-8 py-3 flex flex-wrap items-center justify-between gap-2 shadow-lg sticky top-0 z-20">
                 <div class="flex items-center gap-2.5 sm:gap-4">
                     <span class="bg-sky-500 text-white text-[10px] sm:text-xs font-extrabold px-2.5 py-1 rounded-lg uppercase tracking-wider" id="exam-room-badge">SPEAKING</span>
                     <div>
-                        <h2 class="font-bold text-xs sm:text-base leading-tight line-clamp-1" id="exam-room-title">Aptis Auto-Generated Test</h2>
+                        <h2 class="font-bold text-xs sm:text-base leading-tight line-clamp-1" id="exam-room-title">Đề Thi Thử Số #1</h2>
                         <p class="text-[11px] sm:text-xs text-sky-300 font-medium" id="exam-room-part-indicator">Part 1 of 4</p>
                     </div>
                 </div>
 
-                <!-- Đồng hồ & Nút thoát -->
-                <div class="flex items-center gap-2 sm:gap-4 ml-auto">
-                    <div class="bg-slate-950/70 border border-sky-400/30 px-3 sm:px-4 py-1.5 rounded-xl flex items-center gap-2.5">
-                        <i class="fa-regular fa-clock text-sky-400 text-sm sm:text-lg"></i>
+                <!-- Đồng hồ & Cụm nút NỘP BÀI / THOÁT -->
+                <div class="flex items-center gap-2 sm:gap-3 ml-auto">
+                    <div class="bg-slate-950/75 border border-sky-400/30 px-3 sm:px-4 py-1.5 rounded-xl flex items-center gap-2">
+                        <i class="fa-regular fa-clock text-sky-400 text-sm sm:text-base"></i>
                         <div>
-                            <div class="text-[9px] sm:text-[10px] uppercase tracking-wider text-slate-300 hidden sm:block" id="timer-label">Thời gian</div>
+                            <div class="text-[9px] uppercase tracking-wider text-slate-300 hidden sm:block" id="timer-label">Thời gian</div>
                             <div class="font-mono text-sm sm:text-lg font-extrabold text-white tracking-wider" id="exam-timer-display">00:30</div>
                         </div>
                     </div>
-                    <button onclick="confirmExitExam()" class="bg-red-600/90 hover:bg-red-600 text-white text-xs font-bold px-3.5 py-2.5 rounded-xl transition shadow-xs">
-                        <i class="fa-solid fa-right-from-bracket sm:mr-1"></i> <span class="hidden sm:inline">Thoát</span>
+
+                    <button onclick="confirmSubmitExamFromTop()" class="bg-emerald-600 hover:bg-emerald-500 active:scale-95 text-white text-xs sm:text-sm font-extrabold px-3.5 sm:px-4 py-2.5 rounded-xl transition shadow-md flex items-center gap-1.5">
+                        <i class="fa-solid fa-paper-plane"></i>
+                        <span>Nộp Bài</span>
+                    </button>
+
+                    <button onclick="confirmExitExam()" class="bg-red-600/90 hover:bg-red-600 active:scale-95 text-white text-xs sm:text-sm font-bold px-3 sm:px-4 py-2.5 rounded-xl transition shadow-sm flex items-center gap-1.5">
+                        <i class="fa-solid fa-right-from-bracket"></i>
+                        <span>Thoát</span>
                     </button>
                 </div>
             </div>
 
             <!-- Thanh tiến trình các Part -->
-            <div class="bg-white border-b border-slate-200 px-3 sm:px-8 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-600 overflow-x-auto no-scrollbar">
+            <div class="bg-white border-b border-slate-200 px-3 sm:px-8 py-2.5 flex items-center justify-between text-xs font-semibold text-slate-600 overflow-x-auto no-scrollbar shrink-0">
                 <div class="flex items-center gap-1.5 sm:gap-2" id="exam-parts-stepper"></div>
                 <div class="text-slate-400 hidden md:block font-medium">
-                    Chế độ thi thử chuẩn cấu trúc Aptis ESOL
+                    Chế độ thi thử tập trung chuẩn Aptis ESOL
                 </div>
             </div>
 
@@ -347,7 +413,7 @@
                         <i class="fa-solid fa-arrow-left mr-1.5"></i> Câu trước
                     </button>
                     <div class="text-xs text-slate-500 text-center hidden sm:block">
-                        Dữ liệu câu trả lời được tự động lưu khi chuyển câu.
+                        Bài làm được tự động lưu tạm trong suốt quá trình thi.
                     </div>
                     <button onclick="nextExamStep()" id="btn-exam-next" class="px-5 sm:px-6 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-[#0077c8] hover:bg-[#005fa3] transition shadow">
                         Tiếp theo <i class="fa-solid fa-arrow-right ml-1.5"></i>
@@ -361,12 +427,17 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-6">
                 <div>
                     <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Lịch Sử Thi Thử & Luyện Tập</h1>
-                    <p class="text-slate-500 text-xs sm:text-sm mt-1">Theo dõi toàn bộ bài thi thử trọn bộ và các lần luyện tập từng câu hỏi đã lưu.</p>
+                    <p class="text-slate-500 text-xs sm:text-sm mt-1">Theo dõi toàn bộ các đề thi thử đã đánh số và các lần luyện tập từng câu hỏi.</p>
                 </div>
-                <div class="flex items-center gap-2">
+                <div class="flex flex-wrap items-center gap-2">
+                    <select id="history-filter-skill" onchange="renderHistoryTable()" class="bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs">
+                        <option value="all">Tất cả kỹ năng</option>
+                        <option value="speaking">Speaking</option>
+                        <option value="writing">Writing</option>
+                    </select>
                     <select id="history-filter-type" onchange="renderHistoryTable()" class="bg-white border border-slate-300 rounded-xl px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 shadow-2xs">
-                        <option value="all">Tất cả lịch sử</option>
-                        <option value="mock_exam">Chỉ bài Thi Thử (Full Test)</option>
+                        <option value="all">Tất cả hình thức</option>
+                        <option value="mock_exam">Chỉ Đề Thi Thử (Full Test)</option>
                         <option value="single_practice">Chỉ Luyện Tập Theo Câu</option>
                     </select>
                 </div>
@@ -379,7 +450,7 @@
                             <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
                                 <th class="py-3.5 px-5">Thời gian</th>
                                 <th class="py-3.5 px-4">Hình thức</th>
-                                <th class="py-3.5 px-4">Nội dung / Đề thi</th>
+                                <th class="py-3.5 px-4">Nội dung / Đề thi số</th>
                                 <th class="py-3.5 px-4">Kỹ năng</th>
                                 <th class="py-3.5 px-4">Kết quả</th>
                                 <th class="py-3.5 px-5 text-right">Chi tiết</th>
@@ -391,39 +462,52 @@
             </div>
         </section>
 
-        <!-- TAB 1.5: THỐNG KÊ NĂNG LỰC -->
+        <!-- TAB 1.5: THỐNG KÊ NĂNG LỰC (SPEAKING / WRITING • THEO CÂU HỎI HOẶC ĐỀ THI THỬ) -->
         <section id="student-view-stats" class="hidden max-w-7xl mx-auto w-full px-3 sm:px-6 lg:px-8 py-6 sm:py-8">
-            <div class="mb-6">
-                <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Thống Kê & Phân Tích Năng Lực</h1>
-                <p class="text-slate-500 text-xs sm:text-sm mt-1">Tổng hợp dữ liệu thi thử và luyện tập theo khung CEFR (A1 - C).</p>
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 mb-6">
+                <div>
+                    <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900">Thống Kê & Phân Tích Chi Tiết</h1>
+                    <p class="text-slate-500 text-xs sm:text-sm mt-1">Xem báo cáo năng lực riêng biệt theo <strong>Speaking</strong> hoặc <strong>Writing</strong>, đối chiếu theo <strong>Đề thi thử</strong> hoặc <strong>Từng câu hỏi</strong>.</p>
+                </div>
+
+                <!-- Bộ lọc kỹ năng Speaking / Writing -->
+                <div class="inline-flex items-center bg-white p-1.5 rounded-2xl border border-slate-200 shadow-2xs self-start">
+                    <button onclick="setStatsSkillFilter('speaking')" id="stats-skill-btn-speaking" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-xs transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-microphone-lines"></i> Speaking
+                    </button>
+                    <button onclick="setStatsSkillFilter('writing')" id="stats-skill-btn-writing" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5">
+                        <i class="fa-solid fa-pen-nib"></i> Writing
+                    </button>
+                </div>
             </div>
 
-            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6 sm:mb-8">
+            <!-- 4 Thẻ chỉ số tổng quan theo kỹ năng đang chọn -->
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/90 flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-sky-100 text-[#0077c8] flex items-center justify-center text-xl shrink-0">
-                        <i class="fa-solid fa-file-circle-check"></i>
+                    <div id="stat-icon-box-1" class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-file-signature"></i>
                     </div>
                     <div>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase">Lượt làm bài</p>
-                        <p class="text-2xl font-extrabold text-slate-900" id="stat-total-submissions">0</p>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">Đề Thi Thử</p>
+                        <p class="text-2xl font-extrabold text-slate-900" id="stat-mock-count">0 đề</p>
                     </div>
                 </div>
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/90 flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl shrink-0">
-                        <i class="fa-solid fa-microphone-lines"></i>
+                    <div class="w-12 h-12 rounded-2xl bg-sky-100 text-[#0077c8] flex items-center justify-center text-xl shrink-0">
+                        <i class="fa-solid fa-list-check"></i>
                     </div>
                     <div>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase">Speaking</p>
-                        <p class="text-2xl font-extrabold text-slate-900" id="stat-speaking-count">0</p>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">Lượt Luyện Câu</p>
+                        <p class="text-2xl font-extrabold text-slate-900" id="stat-practice-count">0 lượt</p>
                     </div>
                 </div>
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/90 flex items-center gap-4">
                     <div class="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl shrink-0">
-                        <i class="fa-solid fa-pen-nib"></i>
+                        <i class="fa-solid fa-star-half-stroke"></i>
                     </div>
                     <div>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase">Writing</p>
-                        <p class="text-2xl font-extrabold text-slate-900" id="stat-writing-count">0</p>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">Điểm Trung Bình</p>
+                        <p class="text-2xl font-extrabold text-slate-900" id="stat-avg-score">0/50</p>
                     </div>
                 </div>
                 <div class="bg-white p-5 rounded-3xl shadow-sm border border-slate-200/90 flex items-center gap-4">
@@ -431,23 +515,52 @@
                         <i class="fa-solid fa-award"></i>
                     </div>
                     <div>
-                        <p class="text-[11px] font-bold text-slate-400 uppercase">Trình độ CEFR</p>
+                        <p class="text-[11px] font-bold text-slate-400 uppercase">Trình Độ CEFR</p>
                         <p class="text-xl font-extrabold text-slate-900" id="stat-cefr-level">Chưa có</p>
                     </div>
                 </div>
             </div>
 
+            <!-- Chuyển chế độ xem chi tiết: Theo Đề Thi Thử (Đánh số) vs Theo Từng Câu Hỏi -->
+            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 p-5 sm:p-6 mb-6">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 mb-5 border-b border-slate-100">
+                    <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-2xl self-start">
+                        <button onclick="setStatsViewMode('mock_exams')" id="stats-mode-btn-mock" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-900 shadow-2xs transition">
+                            <i class="fa-solid fa-trophy text-amber-500 mr-1.5"></i> Theo Đề Thi Thử (Đánh Số)
+                        </button>
+                        <button onclick="setStatsViewMode('questions')" id="stats-mode-btn-questions" class="px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition">
+                            <i class="fa-solid fa-circle-question text-[#0077c8] mr-1.5"></i> Theo Từng Câu Hỏi
+                        </button>
+                    </div>
+
+                    <div id="stats-part-filter-wrap" class="hidden items-center gap-2">
+                        <span class="text-xs font-bold text-slate-500">Lọc Part:</span>
+                        <select id="stats-question-part-filter" onchange="renderStatsDetailSection()" class="border border-slate-300 rounded-xl px-3 py-1.5 text-xs font-bold text-slate-700 bg-slate-50">
+                            <option value="all">Tất cả Part</option>
+                            <option value="1">Part 1 (Dùng chung)</option>
+                            <option value="2">Part 2</option>
+                            <option value="3">Part 3</option>
+                            <option value="4">Part 4</option>
+                        </select>
+                    </div>
+                </div>
+
+                <!-- Khu vực hiển thị bảng/danh sách chi tiết theo chế độ chọn -->
+                <div id="stats-detail-container"></div>
+            </div>
+
+            <!-- Biểu đồ trực quan -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/90">
-                    <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-4">Tỷ Lệ Kỹ Năng Luyện Tập</h3>
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-4" id="chart-perf-title">Biểu Đồ Điểm Các Đề Thi Thử</h3>
                     <div class="h-60 sm:h-64 flex items-center justify-center">
-                        <canvas id="chart-skills-ratio"></canvas>
+                        <canvas id="chart-performance"></canvas>
                     </div>
                 </div>
                 <div class="bg-white p-6 rounded-3xl shadow-sm border border-slate-200/90">
-                    <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-4">Điểm Số Các Bài Thi Thử Gần Nhất</h3>
+                    <h3 class="font-bold text-slate-800 text-sm sm:text-base mb-4">Phân Bổ Hoạt Động Theo Part</h3>
                     <div class="h-60 sm:h-64 flex items-center justify-center">
-                        <canvas id="chart-performance"></canvas>
+                        <canvas id="chart-skills-ratio"></canvas>
                     </div>
                 </div>
             </div>
@@ -643,7 +756,7 @@
         </div>
     </div>
 
-    <!-- MODAL XEM CHI TIẾT BÀI LÀM TRONG LỊCH SỬ CHUNG -->
+    <!-- MODAL XEM CHI TIẾT BÀI LÀM TRONG LỊCH SỬ & THỐNG KÊ -->
     <div id="submission-detail-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 hidden items-center justify-center p-3 sm:p-4">
         <div class="bg-white rounded-3xl shadow-2xl max-w-3xl w-full max-h-[88vh] flex flex-col overflow-hidden">
             <div class="aptis-gradient text-white px-5 py-4 flex items-center justify-between">
@@ -718,10 +831,14 @@
             part: null    // 1 | 2 | 3 | 4 | null
         };
 
-        // Trạng thái Luyện tập từng câu (hỗ trợ tách riêng 3 câu hỏi cho Speaking Part 2 & Part 3)
+        // Trạng thái Luyện tập từng câu / Bộ Part 1
         let currentPracticeQuestion = null;
         let practiceSubIndex = 0;
         let singlePracticeAnswer = {};
+
+        // Trạng thái Thống kê
+        let statsSkillFilter = 'speaking'; // 'speaking' | 'writing'
+        let statsViewMode = 'mock_exams';  // 'mock_exams' | 'questions'
 
         // Trạng thái Ghi âm
         let mediaRecorder = null;
@@ -730,7 +847,67 @@
         let activeAudioTarget = 'exam';
 
         // =====================================================================
-        // 1. KHỞI TẠO KẾT NỐI & ĐỒNG BỘ DỮ LIỆU
+        // 1. ĐIỀU KHIỂN SLIDE-OUT MENU BÊN TRÁI
+        // =====================================================================
+        window.openSideMenu = function() {
+            const backdrop = document.getElementById('left-drawer-backdrop');
+            const panel = document.getElementById('left-drawer-panel');
+            backdrop.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                backdrop.classList.remove('opacity-0');
+                panel.classList.remove('-translate-x-full');
+            });
+        };
+
+        window.closeSideMenu = function() {
+            const backdrop = document.getElementById('left-drawer-backdrop');
+            const panel = document.getElementById('left-drawer-panel');
+            backdrop.classList.add('opacity-0');
+            panel.classList.add('-translate-x-full');
+            setTimeout(() => {
+                backdrop.classList.add('hidden');
+            }, 300);
+        };
+
+        window.navigateFromMenu = function(portal, tabName = null) {
+            closeSideMenu();
+            if (activeExam) {
+                showToast("Vui lòng hoàn thành hoặc thoát phòng thi trước khi chuyển mục!", "warning");
+                return;
+            }
+            switchMainPortal(portal);
+            if (portal === 'student' && tabName) {
+                switchStudentTab(tabName);
+            }
+            updateDrawerActiveHighlight(portal, tabName);
+        };
+
+        function updateDrawerActiveHighlight(portal, tabName) {
+            const allDrawerIds = [
+                'drawer-item-mode-select',
+                'drawer-item-practice-bank',
+                'drawer-item-history',
+                'drawer-item-stats',
+                'drawer-item-admin'
+            ];
+            allDrawerIds.forEach(id => {
+                const el = document.getElementById(id);
+                if (el) {
+                    el.className = "w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-semibold text-slate-700 hover:bg-slate-100 transition";
+                }
+            });
+
+            const activeId = portal === 'admin'
+                ? 'drawer-item-admin'
+                : `drawer-item-${tabName || 'mode-select'}`;
+            const activeEl = document.getElementById(activeId);
+            if (activeEl) {
+                activeEl.className = "w-full flex items-center gap-3.5 px-3.5 py-3 rounded-2xl text-sm font-bold bg-sky-50 text-[#0077c8] border border-sky-200/70 transition";
+            }
+        }
+
+        // =====================================================================
+        // 2. KHỞI TẠO KẾT NỐI & ĐỒNG BỘ DỮ LIỆU
         // =====================================================================
         async function initFirebase() {
             try {
@@ -745,15 +922,19 @@
 
             onAuthStateChanged(auth, (user) => {
                 currentUser = user;
-                const dot = document.getElementById('fb-status-dot');
-                const txt = document.getElementById('fb-status-text');
+                const drawerSync = document.getElementById('drawer-sync-status');
+
                 if (user) {
-                    dot.className = "w-2 h-2 rounded-full bg-emerald-400 shrink-0";
-                    txt.textContent = "Đã đồng bộ dữ liệu";
+                    if (drawerSync) {
+                        drawerSync.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-500"></span> Đã đồng bộ`;
+                        drawerSync.className = "font-bold text-emerald-600 flex items-center gap-1.5";
+                    }
                     subscribeRealtimeData();
                 } else {
-                    dot.className = "w-2 h-2 rounded-full bg-amber-400 shrink-0";
-                    txt.textContent = "Chế độ Offline";
+                    if (drawerSync) {
+                        drawerSync.innerHTML = `<span class="w-2 h-2 rounded-full bg-amber-500"></span> Offline`;
+                        drawerSync.className = "font-bold text-amber-600 flex items-center gap-1.5";
+                    }
                     questionBank = [];
                     refreshAllQuestionViews();
                 }
@@ -766,7 +947,12 @@
             onSnapshot(questionsCollectionRef, (snapshot) => {
                 questionBank = [];
                 snapshot.forEach((docSnap) => {
-                    questionBank.push({ id: docSnap.id, ...docSnap.data() });
+                    const raw = docSnap.data();
+                    questionBank.push({
+                        id: docSnap.id,
+                        ...raw,
+                        part: Number(raw.part || 1)
+                    });
                 });
                 questionBank.sort((a, b) => (b.createdAtMs || 0) - (a.createdAtMs || 0));
                 refreshAllQuestionViews();
@@ -779,11 +965,17 @@
             onSnapshot(submissionsCollectionRef, (snapshot) => {
                 allSubmissions = [];
                 snapshot.forEach((docSnap) => {
-                    allSubmissions.push({ id: docSnap.id, ...docSnap.data() });
+                    const raw = docSnap.data();
+                    allSubmissions.push({
+                        id: docSnap.id,
+                        ...raw,
+                        part: raw.part ? Number(raw.part) : undefined
+                    });
                 });
                 allSubmissions.sort((a, b) => (b.submittedAtMs || 0) - (a.submittedAtMs || 0));
+                updateQuestionBankCounters();
                 renderHistoryTable();
-                renderStatsCharts();
+                renderStatsDashboard();
                 renderPracticeDrilldown();
                 if (currentPracticeQuestion) {
                     renderSingleQuestionHistory(currentPracticeQuestion.id);
@@ -797,6 +989,7 @@
             updateQuestionBankCounters();
             renderPracticeDrilldown();
             renderAdminQuestionList();
+            renderStatsDashboard();
             if (!editingQuestionId) {
                 populateTopicDropdown();
             }
@@ -830,7 +1023,7 @@
         };
 
         // =====================================================================
-        // 2. QUẢN TRỊ NHẬP & CHỈNH SỬA TỪNG CÂU HỎI
+        // 3. QUẢN TRỊ NHẬP & CHỈNH SỬA TỪNG CÂU HỎI
         // =====================================================================
         window.populateTopicDropdown = function(preferredTopic = null) {
             const selectEl = document.getElementById('q-topic-select');
@@ -841,9 +1034,8 @@
             if (!selectEl) return;
 
             const currentSkill = document.getElementById('q-skill').value;
-            const currentPart = parseInt(document.getElementById('q-part').value, 10);
+            const currentPart = Number(document.getElementById('q-part').value);
 
-            // Nếu là Part 1 (Speaking hoặc Writing) -> Dùng chung cho mọi chủ đề, ẩn ô chọn Topic
             if (currentPart === 1) {
                 if (topicSection) topicSection.classList.add('hidden');
                 if (newInput) newInput.required = false;
@@ -857,10 +1049,10 @@
             const otherTopicsSet = new Set();
 
             questionBank.forEach(q => {
-                if (q.part === 1) return; // Bỏ qua Part 1 dùng chung
+                if (Number(q.part) === 1) return;
                 const t = (q.topic || '').trim();
                 if (!t || t === COMMON_TOPIC_LABEL) return;
-                if (q.skill === currentSkill && q.part === currentPart) {
+                if (q.skill === currentSkill && Number(q.part) === currentPart) {
                     matchingTopicsSet.add(t);
                 } else {
                     otherTopicsSet.add(t);
@@ -943,7 +1135,7 @@
 
             if (skill === 'speaking') {
                 if (part === '1') {
-                    hintBox.innerHTML = `<strong>Speaking Part 1 (Dùng chung mọi chủ đề).`;
+                    hintBox.innerHTML = `<strong>Speaking Part 1 (Dùng chung mọi chủ đề):</strong> Nhập 1 câu hỏi trả lời nhanh (30 giây). Hệ thống sẽ bốc ngẫu nhiên 5 câu khi tạo đề thi thử.`;
                     dynamicBox.innerHTML = `
                         <div>
                             <label class="block text-xs font-bold uppercase text-slate-500 mb-1.5">Nội Dung Câu Hỏi Speaking Part 1 *</label>
@@ -962,7 +1154,7 @@
                         <input type="text" id="inp-sp-p2-q3" required placeholder="Câu 3 (Quan điểm): Do you think..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
                     `;
                 } else if (part === '3') {
-                    hintBox.innerHTML = `<strong>Speaking Part 3:</strong> Gồm 2 bức ảnh tương phản và 3 câu hỏi`;
+                    hintBox.innerHTML = `<strong>Speaking Part 3:</strong> Gồm 2 bức ảnh tương phản và 3 câu hỏi (45 giây/câu).`;
                     dynamicBox.innerHTML = `
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                             <div>
@@ -979,7 +1171,7 @@
                         <input type="text" id="inp-sp-p3-q3" required placeholder="Câu 3: Which one would you prefer, and why?" class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
                     `;
                 } else {
-                    hintBox.innerHTML = `<strong>Speaking Part 4:</strong> Gồm 3 câu hỏi cùng chủ đề trừu tượng`;
+                    hintBox.innerHTML = `<strong>Speaking Part 4:</strong> Gồm 3 câu hỏi cùng chủ đề trừu tượng (60s chuẩn bị + 120s nói).`;
                     dynamicBox.innerHTML = `
                         <input type="text" id="inp-sp-p4-q1" required placeholder="Câu 1 (Kể trải nghiệm): Tell me about a time when..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
                         <input type="text" id="inp-sp-p4-q2" required placeholder="Câu 2 (Cảm xúc): How did you feel about..." class="w-full border border-slate-300 rounded-xl px-3.5 py-2.5 text-sm">
@@ -1029,13 +1221,14 @@
             }
 
             editingQuestionId = q.id;
+            const partNum = Number(q.part);
             document.getElementById('q-skill').value = q.skill;
-            document.getElementById('q-part').value = String(q.part);
+            document.getElementById('q-part').value = String(partNum);
             updateAdminQuestionFormUI();
 
-            const cleanTopic = q.part === 1 ? COMMON_TOPIC_LABEL : (q.topic || '').trim();
+            const cleanTopic = partNum === 1 ? COMMON_TOPIC_LABEL : (q.topic || '').trim();
             populateTopicDropdown(cleanTopic);
-            if (q.part !== 1) {
+            if (partNum !== 1) {
                 const topicSelect = document.getElementById('q-topic-select');
                 if (topicSelect.value === '__new__') {
                     document.getElementById('q-topic-new').value = cleanTopic;
@@ -1046,34 +1239,34 @@
 
             const d = q.data || {};
             if (q.skill === 'speaking') {
-                if (q.part === 1) {
+                if (partNum === 1) {
                     document.getElementById('inp-sp-p1').value = d.prompt || '';
-                } else if (q.part === 2) {
+                } else if (partNum === 2) {
                     document.getElementById('inp-sp-p2-img').value = d.image || '';
                     document.getElementById('inp-sp-p2-q1').value = (d.questions && d.questions[0]) || '';
                     document.getElementById('inp-sp-p2-q2').value = (d.questions && d.questions[1]) || '';
                     document.getElementById('inp-sp-p2-q3').value = (d.questions && d.questions[2]) || '';
-                } else if (q.part === 3) {
+                } else if (partNum === 3) {
                     document.getElementById('inp-sp-p3-img1').value = d.image1 || '';
                     document.getElementById('inp-sp-p3-img2').value = d.image2 || '';
                     document.getElementById('inp-sp-p3-q1').value = (d.questions && d.questions[0]) || '';
                     document.getElementById('inp-sp-p3-q2').value = (d.questions && d.questions[1]) || '';
                     document.getElementById('inp-sp-p3-q3').value = (d.questions && d.questions[2]) || '';
-                } else if (q.part === 4) {
+                } else if (partNum === 4) {
                     document.getElementById('inp-sp-p4-q1').value = (d.questions && d.questions[0]) || '';
                     document.getElementById('inp-sp-p4-q2').value = (d.questions && d.questions[1]) || '';
                     document.getElementById('inp-sp-p4-q3').value = (d.questions && d.questions[2]) || '';
                 }
             } else {
-                if (q.part === 1) {
+                if (partNum === 1) {
                     document.getElementById('inp-wr-p1').value = d.prompt || '';
-                } else if (q.part === 2) {
+                } else if (partNum === 2) {
                     document.getElementById('inp-wr-p2').value = d.prompt || '';
-                } else if (q.part === 3) {
+                } else if (partNum === 3) {
                     document.getElementById('inp-wr-p3-m1').value = (d.messages && d.messages[0]) || '';
                     document.getElementById('inp-wr-p3-m2').value = (d.messages && d.messages[1]) || '';
                     document.getElementById('inp-wr-p3-m3').value = (d.messages && d.messages[2]) || '';
-                } else if (q.part === 4) {
+                } else if (partNum === 4) {
                     document.getElementById('inp-wr-p4-ctx').value = d.context || '';
                     document.getElementById('inp-wr-p4-inf').value = d.informalPrompt || '';
                     document.getElementById('inp-wr-p4-for').value = d.formalPrompt || '';
@@ -1105,7 +1298,7 @@
             heading.innerHTML = `<i class="fa-solid fa-pen-to-square text-amber-600"></i> Chỉnh Sửa Câu Hỏi`;
             cancelBtn.classList.remove('hidden');
             banner.classList.remove('hidden');
-            bannerLabel.textContent = q.part === 1
+            bannerLabel.textContent = Number(q.part) === 1
                 ? `${q.skill.toUpperCase()} • Part 1 (Dùng chung)`
                 : `${q.skill.toUpperCase()} • Part ${q.part} (${q.topic})`;
 
@@ -1166,7 +1359,7 @@
         window.handleSaveSingleQuestion = async function(e) {
             e.preventDefault();
             const skill = document.getElementById('q-skill').value;
-            const part = parseInt(document.getElementById('q-part').value, 10);
+            const part = Number(document.getElementById('q-part').value);
 
             let topic = COMMON_TOPIC_LABEL;
             if (part !== 1) {
@@ -1242,7 +1435,7 @@
                     const targetId = editingQuestionId;
                     const updatedFields = {
                         skill,
-                        part,
+                        part: Number(part),
                         topic,
                         data,
                         sampleAnswer,
@@ -1271,7 +1464,7 @@
 
                 const newQuestion = {
                     skill,
-                    part,
+                    part: Number(part),
                     topic,
                     data,
                     sampleAnswer,
@@ -1315,10 +1508,11 @@
 
             container.innerHTML = filtered.map(q => {
                 const isSp = q.skill === 'speaking';
+                const partNum = Number(q.part);
                 const isEditingThis = editingQuestionId === q.id;
                 const previewText = getQuestionPreviewText(q);
                 const thumbHTML = getSpeakingThumbnailHTML(q);
-                const topicLabel = q.part === 1 ? 'Dùng chung mọi chủ đề' : (q.topic || '');
+                const topicLabel = partNum === 1 ? 'Dùng chung mọi chủ đề' : (q.topic || '');
                 return `
                     <div class="p-3.5 sm:p-4 rounded-2xl border transition flex items-start justify-between gap-3 ${isEditingThis ? 'border-amber-400 bg-amber-50/70 shadow-xs' : 'border-slate-200 hover:border-sky-300 bg-slate-50/60'}">
                         ${thumbHTML}
@@ -1328,9 +1522,9 @@
                                     ${q.skill}
                                 </span>
                                 <span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-slate-200 text-slate-700">
-                                    Part ${q.part}
+                                    Part ${partNum}
                                 </span>
-                                <span class="text-xs font-bold ${q.part === 1 ? 'text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded-md' : 'text-[#0077c8]'} truncate">${escapeHTML(topicLabel)}</span>
+                                <span class="text-xs font-bold ${partNum === 1 ? 'text-amber-700 bg-amber-100/70 px-2 py-0.5 rounded-md' : 'text-[#0077c8]'} truncate">${escapeHTML(topicLabel)}</span>
                                 ${isEditingThis ? `<span class="text-[10px] font-extrabold uppercase px-2 py-0.5 rounded-md bg-amber-200 text-amber-900">Đang sửa</span>` : ''}
                             </div>
                             <p class="text-xs sm:text-sm font-medium text-slate-800 line-clamp-2">${escapeHTML(previewText)}</p>
@@ -1351,18 +1545,19 @@
 
         function getSpeakingThumbnailHTML(q) {
             if (!q || q.skill !== 'speaking' || !q.data) return '';
+            const partNum = Number(q.part);
 
-            if (q.part === 2 && q.data.image) {
+            if (partNum === 2 && q.data.image) {
                 return `
-                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-slate-200 bg-white shrink-0 shadow-xs">
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 rounded-xl overflow-hidden border border-slate-200 bg-white shrink-0 shadow-2xs">
                         <img src="${escapeHTML(q.data.image)}" alt="Part 2 Image" onerror="this.src='https://placehold.co/160x160/e2e8f0/475569?text=Pic'" class="w-full h-full object-cover">
                     </div>
                 `;
             }
 
-            if (q.part === 3 && (q.data.image1 || q.data.image2)) {
+            if (partNum === 3 && (q.data.image1 || q.data.image2)) {
                 return `
-                    <div class="w-20 h-16 sm:w-24 sm:h-20 rounded-xl overflow-hidden border border-slate-200 bg-white shrink-0 grid grid-cols-2 gap-0.5 shadow-xs">
+                    <div class="w-20 h-16 sm:w-24 sm:h-20 rounded-xl overflow-hidden border border-slate-200 bg-white shrink-0 grid grid-cols-2 gap-0.5 shadow-2xs">
                         <img src="${escapeHTML(q.data.image1 || '')}" alt="Pic A" onerror="this.src='https://placehold.co/100x160/e2e8f0/475569?text=A'" class="w-full h-full object-cover">
                         <img src="${escapeHTML(q.data.image2 || '')}" alt="Pic B" onerror="this.src='https://placehold.co/100x160/e2e8f0/475569?text=B'" class="w-full h-full object-cover">
                     </div>
@@ -1398,7 +1593,7 @@
             if (q.data.questions && q.data.questions.length > 0) return q.data.questions[0];
             if (q.data.messages && q.data.messages.length > 0) return q.data.messages[0];
             if (q.data.context) return q.data.context;
-            return q.topic;
+            return q.topic || '';
         }
 
         function updateQuestionBankCounters() {
@@ -1406,19 +1601,22 @@
             const wr = questionBank.filter(q => q.skill === 'writing');
             const uniqueTopics = new Set(
                 questionBank
-                    .filter(q => q.part !== 1)
+                    .filter(q => Number(q.part) !== 1)
                     .map(q => (q.topic || '').trim())
                     .filter(t => t && t !== COMMON_TOPIC_LABEL)
             );
+            const mockDoneCount = allSubmissions.filter(s => (s.mode || 'mock_exam') === 'mock_exam').length;
 
             document.getElementById('bank-count-speaking').textContent = `${sp.length} câu`;
             document.getElementById('bank-count-writing').textContent = `${wr.length} câu`;
             const topicCounterEl = document.getElementById('bank-count-topics');
             if (topicCounterEl) topicCounterEl.textContent = `${uniqueTopics.size} topic`;
+            const mockDoneEl = document.getElementById('bank-count-mock-done');
+            if (mockDoneEl) mockDoneEl.textContent = `${mockDoneCount} đề`;
 
             [1, 2, 3, 4].forEach(p => {
-                const spCount = sp.filter(q => q.part === p).length;
-                const wrCount = wr.filter(q => q.part === p).length;
+                const spCount = sp.filter(q => Number(q.part) === p).length;
+                const wrCount = wr.filter(q => Number(q.part) === p).length;
                 const elSp = document.getElementById(`avail-sp-${p}`);
                 const elWr = document.getElementById(`avail-wr-${p}`);
                 if (elSp) elSp.textContent = p === 1 ? `${spCount} câu chung` : `${spCount} bộ`;
@@ -1427,7 +1625,7 @@
         }
 
         // =====================================================================
-        // 3. LUYỆN TẬP PHÂN CẤP: KHO PART 1 CHUNG + CÁC TOPIC PART 2, 3, 4
+        // 4. LUYỆN TẬP PHÂN CẤP
         // =====================================================================
         window.selectPracticeTopic = function(topic) {
             if (topic === COMMON_TOPIC_KEY) {
@@ -1440,7 +1638,9 @@
 
         window.selectPracticeSkill = function(skill) {
             practiceSelection.skill = skill;
-            if (practiceSelection.topic !== COMMON_TOPIC_KEY) {
+            if (practiceSelection.topic === COMMON_TOPIC_KEY) {
+                practiceSelection.part = 1;
+            } else {
                 practiceSelection.part = null;
             }
             renderPracticeDrilldown();
@@ -1482,7 +1682,7 @@
             if (!container || !breadcrumb) return;
 
             if (practiceSelection.topic && practiceSelection.topic !== COMMON_TOPIC_KEY) {
-                const topicExists = questionBank.some(q => q.part !== 1 && (q.topic || '').trim() === practiceSelection.topic);
+                const topicExists = questionBank.some(q => Number(q.part) !== 1 && (q.topic || '').trim() === practiceSelection.topic);
                 if (!topicExists) {
                     practiceSelection = { topic: null, skill: null, part: null };
                 }
@@ -1535,20 +1735,19 @@
             if (questionBank.length === 0) {
                 container.innerHTML = `
                     <div class="text-center py-12 bg-white rounded-3xl border border-slate-200 text-slate-500 text-sm">
-                        Ngân hàng câu hỏi hiện đang trống. Vui lòng thêm câu hỏi ở mục <strong>Quản Trị</strong>!
+                        Ngân hàng câu hỏi hiện đang trống. Vui lòng thêm câu hỏi ở mục <strong>Quản Trị Ngân Hàng Đề</strong> trong Menu!
                     </div>
                 `;
                 return;
             }
 
-            // BƯỚC 1: HIỂN THỊ THẺ PART 1 DÙNG CHUNG + CÁC TOPIC PART 2, 3, 4
             if (!practiceSelection.topic) {
-                const p1Questions = questionBank.filter(q => q.part === 1);
+                const p1Questions = questionBank.filter(q => Number(q.part) === 1);
                 const p1Sp = p1Questions.filter(q => q.skill === 'speaking').length;
                 const p1Wr = p1Questions.filter(q => q.skill === 'writing').length;
 
                 const topicMap = new Map();
-                questionBank.filter(q => q.part !== 1).forEach(q => {
+                questionBank.filter(q => Number(q.part) !== 1).forEach(q => {
                     const t = (q.topic || 'Chủ đề chung').trim();
                     if (!topicMap.has(t)) {
                         topicMap.set(t, { topic: t, total: 0, speaking: 0, writing: 0 });
@@ -1562,7 +1761,6 @@
                 const topicsList = Array.from(topicMap.values()).sort((a, b) => a.topic.localeCompare(b.topic, 'vi'));
 
                 container.innerHTML = `
-                    <!-- Thẻ nổi bật cho Part 1 dùng chung mọi chủ đề -->
                     <div class="mb-6">
                         <div class="mb-2.5 flex items-center justify-between">
                             <span class="text-xs font-extrabold uppercase tracking-wider text-amber-700 flex items-center gap-1.5">
@@ -1639,11 +1837,10 @@
                 return;
             }
 
-            // BƯỚC 2: CHỌN KỸ NĂNG
             if (!practiceSelection.skill) {
                 const scopedQuestions = isCommon
-                    ? questionBank.filter(q => q.part === 1)
-                    : questionBank.filter(q => q.part !== 1 && (q.topic || '').trim() === practiceSelection.topic);
+                    ? questionBank.filter(q => Number(q.part) === 1)
+                    : questionBank.filter(q => Number(q.part) !== 1 && (q.topic || '').trim() === practiceSelection.topic);
 
                 const spQuestions = scopedQuestions.filter(q => q.skill === 'speaking');
                 const wrQuestions = scopedQuestions.filter(q => q.skill === 'writing');
@@ -1661,11 +1858,11 @@
                                     </div>
                                     <div>
                                         <h3 class="font-extrabold text-lg text-slate-900">Kỹ Năng Speaking</h3>
-                                        <p class="text-xs text-slate-500">${isCommon ? 'Luyện trả lời nhanh Part 1 (30s)' : 'Luyện nói tách riêng từng câu hỏi'}</p>
+                                        <p class="text-xs text-slate-500">${isCommon ? 'Luyện trả lời nhanh Part 1 (30s/câu)' : 'Luyện nói tách riêng từng câu hỏi'}</p>
                                     </div>
                                 </div>
                                 <span class="text-xs font-extrabold px-3 py-1 rounded-full ${spQuestions.length > 0 ? 'bg-indigo-100 text-indigo-700' : 'bg-slate-100 text-slate-500'}">
-                                    ${spQuestions.length} mục
+                                    ${spQuestions.length} câu
                                 </span>
                             </div>
                             <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold ${spQuestions.length > 0 ? 'text-indigo-600' : 'text-slate-400'}">
@@ -1686,7 +1883,7 @@
                                     </div>
                                 </div>
                                 <span class="text-xs font-extrabold px-3 py-1 rounded-full ${wrQuestions.length > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-100 text-slate-500'}">
-                                    ${wrQuestions.length} mục
+                                    ${wrQuestions.length} câu
                                 </span>
                             </div>
                             <div class="pt-3 border-t border-slate-100 flex items-center justify-between text-xs font-bold ${wrQuestions.length > 0 ? 'text-emerald-600' : 'text-slate-400'}">
@@ -1699,10 +1896,9 @@
                 return;
             }
 
-            // BƯỚC 3: CHỌN PART (Chỉ áp dụng cho Topic Part 2, 3, 4; nếu là Common Part 1 thì nhảy thẳng tới danh sách câu hỏi)
             if (!practiceSelection.part && !isCommon) {
                 const skillQuestions = questionBank.filter(q =>
-                    q.part !== 1 &&
+                    Number(q.part) !== 1 &&
                     (q.topic || '').trim() === practiceSelection.topic &&
                     q.skill === practiceSelection.skill
                 );
@@ -1725,7 +1921,7 @@
                     </div>
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-5">
                         ${[2, 3, 4].map(p => {
-                            const count = skillQuestions.filter(q => q.part === p).length;
+                            const count = skillQuestions.filter(q => Number(q.part) === p).length;
                             const hasItems = count > 0;
                             return `
                                 <div onclick="${hasItems ? `selectPracticePart(${p})` : ''}" class="${hasItems ? 'cursor-pointer hover:border-[#0077c8] hover:shadow-md' : 'opacity-50 cursor-not-allowed'} bg-white rounded-3xl shadow-sm border border-slate-200/90 transition p-5 flex flex-col justify-between gap-4">
@@ -1752,93 +1948,125 @@
                 return;
             }
 
-            // BƯỚC 4: DANH SÁCH CÂU HỎI CỤ THỂ
-            const targetPart = isCommon ? 1 : practiceSelection.part;
+            const targetPart = isCommon ? 1 : Number(practiceSelection.part);
             const finalQuestions = questionBank.filter(q => {
                 if (isCommon) {
-                    return q.part === 1 && q.skill === practiceSelection.skill;
+                    return Number(q.part) === 1 && q.skill === practiceSelection.skill;
                 }
                 return (q.topic || '').trim() === practiceSelection.topic &&
                     q.skill === practiceSelection.skill &&
-                    q.part === targetPart;
+                    Number(q.part) === targetPart;
             });
 
+            const part1QuickSetBanner = isCommon && finalQuestions.length > 0 ? `
+                <div class="mb-5 p-4 sm:p-5 rounded-3xl bg-gradient-to-r from-indigo-900 via-sky-900 to-[#004e89] text-white flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-md">
+                    <div>
+                        <div class="text-[11px] font-extrabold uppercase tracking-wider text-sky-300 mb-0.5">
+                            <i class="fa-solid fa-bolt mr-1"></i> Luyện Tập Tổ Hợp Chuẩn Đề Thi
+                        </div>
+                        <p class="font-bold text-sm sm:text-base">
+                            Luyện bộ ${Math.min(5, finalQuestions.length)} câu ${practiceSelection.skill.toUpperCase()} Part 1 ngẫu nhiên liên tiếp
+                        </p>
+                    </div>
+                    <button onclick="openPart1RandomSetModal('${practiceSelection.skill}')" class="px-4 py-2.5 rounded-xl bg-white text-[#002b49] hover:bg-sky-50 font-extrabold text-xs sm:text-sm transition shadow-sm shrink-0 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-shuffle text-[#0077c8]"></i> Luyện Bộ ${Math.min(5, finalQuestions.length)} Câu Ngay
+                    </button>
+                </div>
+            ` : '';
+
             container.innerHTML = `
+                ${part1QuickSetBanner}
                 <div class="mb-4 flex items-center justify-between">
                     <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
                         ${escapeHTML(currentTopicDisplay)} • ${practiceSelection.skill.toUpperCase()} - Part ${targetPart}
                     </span>
-                    <span class="text-xs font-bold text-[#0077c8] bg-sky-50 px-3 py-1 rounded-full border border-sky-200">${finalQuestions.length} mục</span>
+                    <span class="text-xs font-bold text-[#0077c8] bg-sky-50 px-3 py-1 rounded-full border border-sky-200">${finalQuestions.length} câu hỏi</span>
                 </div>
-                <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
-                    ${finalQuestions.map((q, index) => {
-                        const isSp = q.skill === 'speaking';
-                        const preview = getQuestionPreviewText(q);
-                        const thumbHTML = getSpeakingThumbnailHTML(q);
-                        const attemptCount = allSubmissions.filter(s => s.mode === 'single_practice' && s.questionId === q.id).length;
-                        const isSplitSpeaking = isSp && (q.part === 2 || q.part === 3);
+                ${finalQuestions.length === 0 ? `
+                    <div class="text-center py-10 bg-white rounded-3xl border border-slate-200 text-slate-400 text-sm">
+                        Chưa có câu hỏi nào trong mục này.
+                    </div>
+                ` : `
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-5">
+                        ${finalQuestions.map((q, index) => {
+                            const isSp = q.skill === 'speaking';
+                            const partNum = Number(q.part);
+                            const preview = getQuestionPreviewText(q);
+                            const thumbHTML = getSpeakingThumbnailHTML(q);
+                            const attemptCount = allSubmissions.filter(s => s.mode === 'single_practice' && s.questionId === q.id).length;
+                            const isSplitSpeaking = isSp && (partNum === 2 || partNum === 3);
 
-                        return `
-                            <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 hover:border-sky-300 hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
-                                <div class="flex items-start gap-3.5">
-                                    ${thumbHTML}
-                                    <div class="min-w-0 flex-1">
-                                        <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
-                                            <div class="flex items-center gap-1.5">
-                                                <span class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-lg bg-slate-900 text-white">
-                                                    #${index + 1}
+                            return `
+                                <div class="bg-white rounded-3xl shadow-sm border border-slate-200/90 hover:border-sky-300 hover:shadow-md transition p-5 flex flex-col justify-between gap-4">
+                                    <div class="flex items-start gap-3.5">
+                                        ${thumbHTML}
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+                                                <div class="flex items-center gap-1.5">
+                                                    <span class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-lg bg-slate-900 text-white">
+                                                        Câu #${index + 1}
+                                                    </span>
+                                                    <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-lg ${isSp ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}">
+                                                        ${q.skill} • Part ${partNum}
+                                                    </span>
+                                                    ${isSplitSpeaking ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-100 text-[#0077c8]">3 câu tách riêng</span>` : ''}
+                                                </div>
+                                                <span class="text-xs font-semibold ${attemptCount > 0 ? 'text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200' : 'text-slate-400'}">
+                                                    <i class="fa-solid fa-clock-rotate-left mr-1"></i> ${attemptCount} lần
                                                 </span>
-                                                <span class="text-[11px] font-bold uppercase px-2.5 py-0.5 rounded-lg ${isSp ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}">
-                                                    ${q.skill} • Part ${q.part}
-                                                </span>
-                                                ${isSplitSpeaking ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded-lg bg-sky-100 text-[#0077c8]">3 câu tách riêng</span>` : ''}
                                             </div>
-                                            <span class="text-xs font-semibold ${attemptCount > 0 ? 'text-emerald-700 bg-emerald-50 px-2.5 py-0.5 rounded-full border border-emerald-200' : 'text-slate-400'}">
-                                                <i class="fa-solid fa-clock-rotate-left mr-1"></i> ${attemptCount} lần
-                                            </span>
+                                            <p class="text-xs sm:text-sm font-semibold text-slate-800 line-clamp-3 leading-relaxed">${escapeHTML(preview)}</p>
                                         </div>
-                                        <p class="text-xs sm:text-sm font-semibold text-slate-800 line-clamp-3 leading-relaxed">${escapeHTML(preview)}</p>
+                                    </div>
+
+                                    <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
+                                        <button onclick="openSinglePracticeModal('${q.id}', 'do')" class="flex-1 py-2.5 px-3.5 rounded-xl bg-[#0077c8] hover:bg-[#005fa3] text-white text-xs sm:text-sm font-bold transition shadow-2xs flex items-center justify-center gap-1.5">
+                                            <i class="fa-solid fa-play"></i> Luyện Tập
+                                        </button>
+                                        <button onclick="openSinglePracticeModal('${q.id}', 'history')" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5" title="Xem lịch sử câu hỏi này">
+                                            <i class="fa-solid fa-history"></i> <span>(${attemptCount})</span>
+                                        </button>
                                     </div>
                                 </div>
-
-                                <div class="flex items-center gap-2 pt-3 border-t border-slate-100">
-                                    <button onclick="openSinglePracticeModal('${q.id}', 'do')" class="flex-1 py-2.5 px-3.5 rounded-xl bg-[#0077c8] hover:bg-[#005fa3] text-white text-xs sm:text-sm font-bold transition shadow-xs flex items-center justify-center gap-1.5">
-                                        <i class="fa-solid fa-play"></i> Luyện Tập
-                                    </button>
-                                    <button onclick="openSinglePracticeModal('${q.id}', 'history')" class="py-2.5 px-3.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs sm:text-sm font-bold transition flex items-center justify-center gap-1.5" title="Xem lịch sử câu hỏi này">
-                                        <i class="fa-solid fa-history"></i> <span>(${attemptCount})</span>
-                                    </button>
-                                </div>
-                            </div>
-                        `;
-                    }).join('')}
-                </div>
+                            `;
+                        }).join('')}
+                    </div>
+                `}
             `;
         };
 
         // =====================================================================
-        // 4. HỆ THỐNG TỰ ĐỘNG TỔ HỢP ĐỀ THI TỪ NGÂN HÀNG CÂU HỎI
+        // 5. HỆ THỐNG TỰ ĐỘNG TỔ HỢP ĐỀ THI TỪ NGÂN HÀNG CÂU HỎI (ĐÁNH SỐ ĐỀ)
         // =====================================================================
         function pickRandomItems(arr, count) {
             const shuffled = [...arr].sort(() => 0.5 - Math.random());
             return shuffled.slice(0, count);
         }
 
+        function getNextMockExamNumber(skill) {
+            const existingSkillMocks = allSubmissions.filter(s =>
+                (s.mode || 'mock_exam') === 'mock_exam' && s.skill === skill
+            );
+            return existingSkillMocks.length + 1;
+        }
+
         window.generateAndStartExam = function(skill) {
             const pool = questionBank.filter(q => q.skill === skill);
-            const p1Pool = pool.filter(q => q.part === 1);
-            const p2Pool = pool.filter(q => q.part === 2);
-            const p3Pool = pool.filter(q => q.part === 3);
-            const p4Pool = pool.filter(q => q.part === 4);
+            const p1Pool = pool.filter(q => Number(q.part) === 1);
+            const p2Pool = pool.filter(q => Number(q.part) === 2);
+            const p3Pool = pool.filter(q => Number(q.part) === 3);
+            const p4Pool = pool.filter(q => Number(q.part) === 4);
 
             if (p1Pool.length === 0 || p2Pool.length === 0 || p3Pool.length === 0 || p4Pool.length === 0) {
                 showToast(`Ngân hàng câu hỏi ${skill.toUpperCase()} chưa đủ cả 4 Parts. Hãy thêm câu hỏi ở trang Quản trị!`, "warning");
                 return;
             }
 
+            const examNumber = getNextMockExamNumber(skill);
             activeExam = {
                 id: 'auto-' + Date.now(),
-                title: `Aptis ${skill.toUpperCase()} Mock Test #${Math.floor(100 + Math.random() * 900)}`,
+                examNumber,
+                title: `Đề Thi Thử Số #${examNumber} (${skill.toUpperCase()})`,
                 skill
             };
             userAnswers = {};
@@ -1846,10 +2074,9 @@
             examSteps = [];
 
             document.getElementById('exam-room-title').textContent = activeExam.title;
-            document.getElementById('exam-room-badge').textContent = `${skill.toUpperCase()} AUTO`;
+            document.getElementById('exam-room-badge').textContent = `ĐỀ #${examNumber} • ${skill.toUpperCase()}`;
 
             if (skill === 'speaking') {
-                // Speaking Part 1: Chọn ngẫu nhiên 5 câu bất kỳ từ kho dùng chung
                 const selectedP1 = pickRandomItems(p1Pool, Math.min(5, p1Pool.length));
                 selectedP1.forEach((item, idx) => {
                     examSteps.push({
@@ -1864,7 +2091,6 @@
                     });
                 });
 
-                // Speaking Part 2: Tách riêng từng câu hỏi (1/3, 2/3, 3/3)
                 const selectedP2 = pickRandomItems(p2Pool, 1)[0];
                 const p2Questions = selectedP2.data.questions || [];
                 p2Questions.forEach((q, idx) => {
@@ -1881,7 +2107,6 @@
                     });
                 });
 
-                // Speaking Part 3: Tách riêng từng câu hỏi (1/3, 2/3, 3/3)
                 const selectedP3 = pickRandomItems(p3Pool, 1)[0];
                 const p3Questions = selectedP3.data.questions || [];
                 p3Questions.forEach((q, idx) => {
@@ -1911,7 +2136,6 @@
                     type: 'speaking-long'
                 });
             } else {
-                // Writing Part 1: Chọn ngẫu nhiên 5 câu bất kỳ từ kho dùng chung
                 const selectedP1 = pickRandomItems(p1Pool, Math.min(5, p1Pool.length));
                 const selectedP2 = pickRandomItems(p2Pool, 1)[0];
                 const selectedP3 = pickRandomItems(p3Pool, 1)[0];
@@ -1956,6 +2180,8 @@
                 ];
             }
 
+            // ẨN HEADER CHÍNH KHI VÀO PHÒNG THI THỬ
+            document.getElementById('main-app-header').classList.add('hidden');
             ['mode-select', 'practice-bank', 'history', 'stats'].forEach(t => {
                 document.getElementById(`student-view-${t}`).classList.add('hidden');
             });
@@ -1964,35 +2190,65 @@
             if (skill === 'writing') {
                 startGlobalTimer(50 * 60);
             }
-            showToast("Đã khởi tạo đề thi ngẫu nhiên (5 câu Part 1 dùng chung)!", "success");
+            showToast(`Bắt đầu ${activeExam.title}!`, "success");
             renderExamStep();
         };
 
         // =====================================================================
-        // 5. MODAL LUYỆN TẬP TỪNG CÂU HỎI (TÁCH RIÊNG CÂU CHO SPEAKING PART 2 & 3)
+        // 6. MODAL LUYỆN TẬP TỪNG CÂU HỎI & BỘ PART 1 NGẪU NHIÊN (ĐÃ SỬA ĐẾM TỪ)
         // =====================================================================
+        window.openPart1RandomSetModal = function(skill) {
+            const p1List = questionBank.filter(q => Number(q.part) === 1 && q.skill === skill);
+            if (p1List.length === 0) {
+                showToast("Chưa có câu hỏi Part 1 nào!", "warning");
+                return;
+            }
+            const picked = pickRandomItems(p1List, Math.min(5, p1List.length));
+            const virtualQuestion = {
+                id: `part1-set-${skill}`,
+                skill,
+                part: 1,
+                topic: COMMON_TOPIC_LABEL,
+                isPart1Batch: true,
+                batchItems: picked,
+                data: {
+                    questions: picked.map(item => item.data?.prompt || '')
+                },
+                sampleAnswer: picked
+                    .map((item, i) => `Câu ${i + 1}: ${item.data?.prompt || ''}\n→ Gợi ý: ${item.sampleAnswer || 'Trả lời ngắn gọn, tự nhiên, đúng trọng tâm.'}`)
+                    .join('\n\n')
+            };
+
+            openPracticeModalWithObject(virtualQuestion, 'do');
+        };
+
         window.openSinglePracticeModal = function(qId, initialTab = 'do') {
             const q = questionBank.find(item => item.id === qId);
-            if (!q) return;
+            if (!q) {
+                showToast("Không tìm thấy dữ liệu câu hỏi!", "error");
+                return;
+            }
+            openPracticeModalWithObject(q, initialTab);
+        };
 
-            currentPracticeQuestion = q;
+        function openPracticeModalWithObject(q, initialTab = 'do') {
+            const partNum = Number(q.part);
+            currentPracticeQuestion = { ...q, part: partNum };
             practiceSubIndex = 0;
+
+            const batchLen = q.isPart1Batch ? (q.data.questions || []).length : 3;
             singlePracticeAnswer = {
                 text: '',
-                list: ['', '', ''],
-                subSpeaking: [
-                    { text: '', audioUrl: null },
-                    { text: '', audioUrl: null },
-                    { text: '', audioUrl: null }
-                ],
+                list: Array(batchLen).fill(''),
+                subSpeaking: Array.from({ length: batchLen }, () => ({ text: '', audioUrl: null })),
                 informal: '',
                 formal: '',
                 audioUrl: null
             };
             stopRecordingIfActive();
 
-            document.getElementById('sp-modal-badge').textContent = `${q.skill.toUpperCase()} • PART ${q.part}`;
-            document.getElementById('sp-modal-topic').textContent = q.part === 1 ? COMMON_TOPIC_LABEL : `Topic: ${q.topic}`;
+            document.getElementById('sp-modal-badge').textContent = `${q.skill.toUpperCase()} • PART ${partNum}`;
+            document.getElementById('sp-modal-topic').textContent = partNum === 1 ? COMMON_TOPIC_LABEL : `Topic: ${q.topic}`;
 
             renderPracticeModalContent();
 
@@ -2012,7 +2268,7 @@
             const modal = document.getElementById('single-practice-modal');
             modal.classList.remove('hidden');
             modal.classList.add('flex');
-        };
+        }
 
         window.switchPracticeSubQuestion = function(newIdx) {
             if (!currentPracticeQuestion) return;
@@ -2023,24 +2279,144 @@
             renderPracticeModalContent();
         };
 
+        // Hàm cập nhật đếm từ trực tiếp & chính xác cho Modal Luyện Tập Writing Part 1
+        window.handlePracticeWritingPart1BatchInput = function(idx, val) {
+            singlePracticeAnswer.list[idx] = val;
+            const wc = countWords(val);
+            const badge = document.getElementById(`pm-p1-wc-${idx}`);
+            if (badge) {
+                badge.textContent = `${wc}/5 từ`;
+                if (wc > 5) {
+                    badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-100 text-red-700 shrink-0";
+                } else if (wc > 0) {
+                    badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 shrink-0";
+                } else {
+                    badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sky-100 text-[#0077c8] shrink-0";
+                }
+            }
+        };
+
+        window.handlePracticeWritingSingleInput = function(val, partNum) {
+            singlePracticeAnswer.text = val;
+            const wc = countWords(val);
+            const badge = document.getElementById('pm-wc');
+            if (badge) {
+                if (partNum === 1) {
+                    badge.textContent = `${wc} / 5 từ`;
+                    if (wc > 5) {
+                        badge.className = "text-xs font-bold bg-red-100 text-red-700 px-3 py-1 rounded-lg";
+                    } else if (wc > 0) {
+                        badge.className = "text-xs font-bold bg-emerald-100 text-emerald-700 px-3 py-1 rounded-lg";
+                    } else {
+                        badge.className = "text-xs font-bold bg-sky-100 text-[#0077c8] px-3 py-1 rounded-lg";
+                    }
+                } else {
+                    badge.textContent = `${wc} từ`;
+                }
+            }
+        };
+
         function renderPracticeModalContent() {
             const q = currentPracticeQuestion;
             if (!q) return;
 
+            const partNum = Number(q.part);
             const qContent = document.getElementById('pm-question-content');
             const ansArea = document.getElementById('pm-answer-area');
 
+            // TRƯỜNG HỢP LUYỆN BỘ 5 CÂU PART 1 NGẪU NHIÊN
+            if (q.isPart1Batch) {
+                const questionsList = q.data.questions || [];
+                if (q.skill === 'speaking') {
+                    const currentPrompt = questionsList[practiceSubIndex] || '';
+                    const subData = singlePracticeAnswer.subSpeaking[practiceSubIndex] || { text: '', audioUrl: null };
+
+                    const stepperBar = `
+                        <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-slate-200 mb-3">
+                            <div class="flex flex-wrap items-center gap-1.5">
+                                ${questionsList.map((_, idx) => {
+                                    const isCurrent = idx === practiceSubIndex;
+                                    const sItem = singlePracticeAnswer.subSpeaking[idx];
+                                    const hasDone = sItem && (sItem.audioUrl || (sItem.text && sItem.text.trim().length > 0));
+                                    return `
+                                        <button type="button" onclick="switchPracticeSubQuestion(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 ${isCurrent ? 'bg-[#0077c8] text-white shadow-2xs' : (hasDone ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}">
+                                            <span>Câu ${idx + 1}</span>
+                                            ${hasDone ? '<i class="fa-solid fa-circle-check text-[10px]"></i>' : ''}
+                                        </button>
+                                    `;
+                                }).join('')}
+                            </div>
+                            <div class="flex items-center gap-1.5">
+                                <button type="button" onclick="switchPracticeSubQuestion(${practiceSubIndex - 1})" ${practiceSubIndex === 0 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 transition">
+                                    <i class="fa-solid fa-chevron-left"></i>
+                                </button>
+                                <button type="button" onclick="switchPracticeSubQuestion(${practiceSubIndex + 1})" ${practiceSubIndex === questionsList.length - 1 ? 'disabled' : ''} class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 disabled:opacity-40 transition">
+                                    <i class="fa-solid fa-chevron-right"></i>
+                                </button>
+                            </div>
+                        </div>
+                    `;
+
+                    qContent.innerHTML = `
+                        ${stepperBar}
+                        <div class="bg-sky-50 border-l-4 border-[#0077c8] p-4 rounded-r-2xl">
+                            <span class="text-[11px] font-extrabold uppercase text-[#0077c8]">Speaking Part 1 • Câu ${practiceSubIndex + 1} / ${questionsList.length} (30 giây)</span>
+                            <p class="font-bold text-slate-900 text-sm sm:text-base mt-1">${escapeHTML(currentPrompt)}</p>
+                        </div>
+                    `;
+
+                    ansArea.innerHTML = `
+                        <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4 space-y-3">
+                            <div class="flex items-center gap-3">
+                                <button id="pm-record-btn" onclick="togglePracticeRecording()" class="relative w-12 h-12 rounded-full bg-red-600 hover:bg-red-700 text-white flex items-center justify-center text-lg shadow transition shrink-0">
+                                    <i class="fa-solid fa-microphone" id="pm-record-icon"></i>
+                                </button>
+                                <div>
+                                    <p class="font-bold text-slate-800 text-xs sm:text-sm" id="pm-record-status">Thu âm cho Câu ${practiceSubIndex + 1}</p>
+                                    <p class="text-[11px] text-slate-500">Mỗi câu Part 1 có bản thu âm và ghi chú riêng</p>
+                                </div>
+                            </div>
+                            <div id="pm-audio-box" class="${subData.audioUrl ? '' : 'hidden'} bg-white p-2.5 rounded-xl border border-slate-200 flex items-center gap-2">
+                                <span class="text-xs font-bold text-emerald-700 shrink-0">Bản ghi Câu ${practiceSubIndex + 1}:</span>
+                                <audio id="pm-audio-player" controls src="${subData.audioUrl || ''}" class="h-8 flex-1"></audio>
+                            </div>
+                            <textarea oninput="singlePracticeAnswer.subSpeaking[${practiceSubIndex}].text = this.value" rows="3" placeholder="Nhập câu trả lời hoặc dàn ý Speaking cho Câu ${practiceSubIndex + 1}..." class="w-full bg-white border border-slate-300 rounded-xl p-3 text-sm focus:outline-none focus:border-[#0077c8]">${escapeHTML(subData.text || '')}</textarea>
+                        </div>
+                    `;
+                } else {
+                    qContent.innerHTML = `
+                        <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-2xl">
+                            <p class="text-xs font-bold uppercase text-emerald-800">Bộ ${questionsList.length} câu Writing Part 1 (Trả lời 1–5 từ mỗi câu)</p>
+                        </div>
+                    `;
+                    ansArea.innerHTML = `
+                        <div class="space-y-3">
+                            ${questionsList.map((promptStr, i) => `
+                                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                                    <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">${i + 1}. ${escapeHTML(promptStr)}</label>
+                                    <div class="flex items-center gap-2">
+                                        <input type="text" value="${escapeHTML(singlePracticeAnswer.list[i] || '')}" oninput="handlePracticeWritingPart1BatchInput(${i}, this.value)" onkeyup="handlePracticeWritingPart1BatchInput(${i}, this.value)" placeholder="1 - 5 từ..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3 py-2 text-sm focus:outline-none focus:border-[#0077c8]">
+                                        <span id="pm-p1-wc-${i}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-sky-100 text-[#0077c8] shrink-0">${countWords(singlePracticeAnswer.list[i])}/5 từ</span>
+                                    </div>
+                                </div>
+                            `).join('')}
+                        </div>
+                    `;
+                }
+                return;
+            }
+
+            // TRƯỜNG HỢP LUYỆN TẬP TỪNG MỤC ĐƠN LẺ
             if (q.skill === 'speaking') {
-                // SPEAKING PART 2 & PART 3: TÁCH RIÊNG TỪNG CÂU HỎI ĐỂ CHUYỂN CÂU TRẢ LỜI
-                if (q.part === 2 || q.part === 3) {
+                if (partNum === 2 || partNum === 3) {
                     const questionsList = q.data.questions || [];
                     const currentPrompt = questionsList[practiceSubIndex] || '';
                     const subData = singlePracticeAnswer.subSpeaking[practiceSubIndex] || { text: '', audioUrl: null };
 
                     let visual = '';
-                    if (q.part === 2 && q.data.image) {
-                        visual = `<img src="${escapeHTML(q.data.image)}" onerror="this.src='https://placehold.co/600x340/e2e8f0/475569?text=Aptis+Picture'" class="max-h-52 mx-auto rounded-2xl border border-slate-200 mb-3 object-cover shadow-xs">`;
-                    } else if (q.part === 3) {
+                    if (partNum === 2 && q.data.image) {
+                        visual = `<img src="${escapeHTML(q.data.image)}" onerror="this.src='https://placehold.co/600x340/e2e8f0/475569?text=Aptis+Picture'" class="max-h-52 mx-auto rounded-2xl border border-slate-200 mb-3 object-cover shadow-2xs">`;
+                    } else if (partNum === 3) {
                         visual = `
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-3">
                                 <div class="relative">
@@ -2055,7 +2431,6 @@
                         `;
                     }
 
-                    // Thanh chuyển đổi từng câu hỏi (Câu 1, Câu 2, Câu 3)
                     const stepperBar = `
                         <div class="flex flex-wrap items-center justify-between gap-2 bg-white p-2.5 rounded-2xl border border-slate-200 mb-3">
                             <div class="flex items-center gap-1.5">
@@ -2064,7 +2439,7 @@
                                     const sItem = singlePracticeAnswer.subSpeaking[idx];
                                     const hasDone = sItem && (sItem.audioUrl || (sItem.text && sItem.text.trim().length > 0));
                                     return `
-                                        <button type="button" onclick="switchPracticeSubQuestion(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${isCurrent ? 'bg-[#0077c8] text-white shadow-xs' : (hasDone ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}">
+                                        <button type="button" onclick="switchPracticeSubQuestion(${idx})" class="px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1.5 ${isCurrent ? 'bg-[#0077c8] text-white shadow-2xs' : (hasDone ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' : 'bg-slate-100 text-slate-600 hover:bg-slate-200')}">
                                             <span>Câu ${idx + 1}</span>
                                             ${hasDone ? '<i class="fa-solid fa-circle-check text-[10px]"></i>' : ''}
                                         </button>
@@ -2114,14 +2489,13 @@
                     return;
                 }
 
-                // SPEAKING PART 1 & PART 4
-                const prompts = q.data.prompt
+                const prompts = q.data?.prompt
                     ? `<p class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(q.data.prompt)}</p>`
-                    : `<ul class="list-disc list-inside space-y-1.5 font-semibold text-slate-800 text-xs sm:text-sm">${(q.data.questions || []).map(x => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
+                    : `<ul class="list-disc list-inside space-y-1.5 font-semibold text-slate-800 text-xs sm:text-sm">${(q.data?.questions || []).map(x => `<li>${escapeHTML(x)}</li>`).join('')}</ul>`;
 
                 qContent.innerHTML = `
                     <div class="bg-sky-50 border-l-4 border-[#0077c8] p-4 rounded-r-2xl">
-                        <p class="text-[11px] font-extrabold uppercase text-[#0077c8] mb-1">${q.part === 1 ? 'Trả lời trong 30 giây' : '1 phút chuẩn bị + 2 phút nói'}</p>
+                        <p class="text-[11px] font-extrabold uppercase text-[#0077c8] mb-1">${partNum === 1 ? 'Speaking Part 1 • Trả lời trong 30 giây' : 'Speaking Part 4 • 1 phút chuẩn bị + 2 phút nói'}</p>
                         ${prompts}
                     </div>
                 `;
@@ -2146,21 +2520,24 @@
                 `;
             } else {
                 // WRITING
-                if (q.part === 1 || q.part === 2) {
-                    const maxHint = q.part === 1 ? '1–5 từ' : '20–30 từ';
+                if (partNum === 1 || partNum === 2) {
+                    const maxHint = partNum === 1 ? '1–5 từ' : '20–30 từ';
+                    const initialWcText = partNum === 1
+                        ? `${countWords(singlePracticeAnswer.text)} / 5 từ`
+                        : `${countWords(singlePracticeAnswer.text)} từ`;
                     qContent.innerHTML = `
                         <div class="bg-emerald-50 border-l-4 border-emerald-600 p-4 rounded-r-2xl">
-                            <p class="text-xs font-bold uppercase text-emerald-800 mb-1">Yêu cầu độ dài: ${maxHint}</p>
-                            <p class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(q.data.prompt)}</p>
+                            <p class="text-xs font-bold uppercase text-emerald-800 mb-1">Writing Part ${partNum} • Yêu cầu độ dài: ${maxHint}</p>
+                            <p class="font-bold text-slate-900 text-sm sm:text-base">${escapeHTML(q.data?.prompt || '')}</p>
                         </div>
                     `;
                     ansArea.innerHTML = `
                         <div>
-                            <textarea oninput="singlePracticeAnswer.text = this.value; document.getElementById('pm-wc').textContent = countWords(this.value) + ' từ'" rows="${q.part === 1 ? 2 : 5}" placeholder="Nhập câu trả lời (${maxHint})..." class="w-full border border-slate-300 rounded-2xl p-3.5 text-sm focus:outline-none focus:border-[#0077c8]">${escapeHTML(singlePracticeAnswer.text || '')}</textarea>
-                            <div class="text-right mt-1.5"><span id="pm-wc" class="text-xs font-bold bg-sky-100 text-[#0077c8] px-3 py-1 rounded-lg">${countWords(singlePracticeAnswer.text)} từ</span></div>
+                            <textarea oninput="handlePracticeWritingSingleInput(this.value, ${partNum})" onkeyup="handlePracticeWritingSingleInput(this.value, ${partNum})" rows="${partNum === 1 ? 2 : 5}" placeholder="Nhập câu trả lời (${maxHint})..." class="w-full border border-slate-300 rounded-2xl p-3.5 text-sm focus:outline-none focus:border-[#0077c8]">${escapeHTML(singlePracticeAnswer.text || '')}</textarea>
+                            <div class="text-right mt-1.5"><span id="pm-wc" class="text-xs font-bold bg-sky-100 text-[#0077c8] px-3 py-1 rounded-lg">${initialWcText}</span></div>
                         </div>
                     `;
-                } else if (q.part === 3) {
+                } else if (partNum === 3) {
                     qContent.innerHTML = `
                         <div class="bg-sky-50 border-l-4 border-[#0077c8] p-4 rounded-r-2xl">
                             <p class="text-xs font-bold uppercase text-[#0077c8]">Trả lời 3 tin nhắn phòng chat (30–40 từ/câu)</p>
@@ -2168,7 +2545,7 @@
                     `;
                     ansArea.innerHTML = `
                         <div class="space-y-3">
-                            ${(q.data.messages || []).map((m, i) => `
+                            ${(q.data?.messages || []).map((m, i) => `
                                 <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                                     <p class="text-xs sm:text-sm font-semibold text-slate-800 mb-2">${escapeHTML(m)}</p>
                                     <textarea oninput="singlePracticeAnswer.list[${i}] = this.value; document.getElementById('pm-wc-${i}').textContent = countWords(this.value) + ' / 30–40 từ'" rows="2" placeholder="Nhập câu trả lời ${i + 1}..." class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm">${escapeHTML(singlePracticeAnswer.list[i] || '')}</textarea>
@@ -2180,20 +2557,20 @@
                 } else {
                     qContent.innerHTML = `
                         <div class="bg-amber-50 border border-amber-200 p-4 rounded-2xl text-xs sm:text-sm text-slate-800">
-                            <strong>Thông báo:</strong> "${escapeHTML(q.data.context)}"
+                            <strong>Thông báo:</strong> "${escapeHTML(q.data?.context || '')}"
                         </div>
                     `;
                     ansArea.innerHTML = `
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                             <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                                 <p class="text-xs font-bold text-sky-700 mb-1">1. Informal Email (40–50 từ)</p>
-                                <p class="text-[11px] text-slate-600 mb-2">${escapeHTML(q.data.informalPrompt)}</p>
+                                <p class="text-[11px] text-slate-600 mb-2">${escapeHTML(q.data?.informalPrompt || '')}</p>
                                 <textarea oninput="singlePracticeAnswer.informal = this.value; document.getElementById('pm-wc-inf').textContent = countWords(this.value) + ' từ'" rows="5" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm">${escapeHTML(singlePracticeAnswer.informal || '')}</textarea>
                                 <div class="text-right mt-1"><span id="pm-wc-inf" class="text-[11px] font-bold text-sky-700">${countWords(singlePracticeAnswer.informal)} từ</span></div>
                             </div>
                             <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                                 <p class="text-xs font-bold text-indigo-700 mb-1">2. Formal Email (120–150 từ)</p>
-                                <p class="text-[11px] text-slate-600 mb-2">${escapeHTML(q.data.formalPrompt)}</p>
+                                <p class="text-[11px] text-slate-600 mb-2">${escapeHTML(q.data?.formalPrompt || '')}</p>
                                 <textarea oninput="singlePracticeAnswer.formal = this.value; document.getElementById('pm-wc-for').textContent = countWords(this.value) + ' từ'" rows="5" class="w-full bg-white border border-slate-300 rounded-xl p-2.5 text-sm">${escapeHTML(singlePracticeAnswer.formal || '')}</textarea>
                                 <div class="text-right mt-1"><span id="pm-wc-for" class="text-[11px] font-bold text-indigo-700">${countWords(singlePracticeAnswer.formal)} từ</span></div>
                             </div>
@@ -2213,13 +2590,13 @@
             if (tab === 'do') {
                 viewDo.classList.remove('hidden');
                 viewHist.classList.add('hidden');
-                btnDo.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#0077c8] shadow-xs";
+                btnDo.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#0077c8] shadow-2xs";
                 btnHist.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white/60";
                 saveBtn.classList.remove('hidden');
             } else {
                 viewDo.classList.add('hidden');
                 viewHist.classList.remove('hidden');
-                btnHist.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#0077c8] shadow-xs";
+                btnHist.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-bold bg-white text-[#0077c8] shadow-2xs";
                 btnDo.className = "px-3.5 py-1.5 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-white/60";
                 saveBtn.classList.add('hidden');
             }
@@ -2230,12 +2607,47 @@
             stopRecordingIfActive();
 
             const q = currentPracticeQuestion;
+            const partNum = Number(q.part);
             let formattedContent = '';
             let wordCount = 0;
             let hasAnyAudio = false;
 
-            if (q.skill === 'speaking' && (q.part === 2 || q.part === 3)) {
+            if (q.isPart1Batch) {
                 const questionsList = q.data.questions || [];
+                if (q.skill === 'speaking') {
+                    const hasValid = singlePracticeAnswer.subSpeaking.some(s => (s.text && s.text.trim()) || s.audioUrl);
+                    if (!hasValid) {
+                        showToast("Vui lòng thu âm hoặc nhập câu trả lời cho ít nhất 1 câu Part 1!", "warning");
+                        return;
+                    }
+                    const partsText = [];
+                    questionsList.forEach((promptText, idx) => {
+                        const item = singlePracticeAnswer.subSpeaking[idx] || {};
+                        if (item.audioUrl) hasAnyAudio = true;
+                        wordCount += countWords(item.text);
+                        const ansStr = item.text && item.text.trim()
+                            ? item.text.trim()
+                            : (item.audioUrl ? '(Đã thu âm trực tiếp)' : '(Chưa trả lời)');
+                        partsText.push(`Câu ${idx + 1}: ${promptText}\n→ Trả lời: ${ansStr}`);
+                    });
+                    formattedContent = partsText.join('\n\n');
+                } else {
+                    wordCount = singlePracticeAnswer.list.reduce((acc, s) => acc + countWords(s), 0);
+                    if (wordCount === 0) {
+                        showToast("Vui lòng nhập câu trả lời cho ít nhất 1 câu Part 1!", "warning");
+                        return;
+                    }
+                    formattedContent = questionsList.map((promptText, idx) =>
+                        `Câu ${idx + 1}: ${promptText}\n→ Trả lời: ${singlePracticeAnswer.list[idx] || '(Trống)'}`
+                    ).join('\n\n');
+                }
+            } else if (q.skill === 'speaking' && (partNum === 2 || partNum === 3)) {
+                const questionsList = q.data.questions || [];
+                const hasValidSubSpeaking = singlePracticeAnswer.subSpeaking.some(s => (s.text && s.text.trim()) || s.audioUrl);
+                if (!hasValidSubSpeaking) {
+                    showToast("Vui lòng thu âm hoặc nhập câu trả lời cho ít nhất 1 câu hỏi!", "warning");
+                    return;
+                }
                 const partsText = [];
                 questionsList.forEach((promptText, idx) => {
                     const item = singlePracticeAnswer.subSpeaking[idx] || {};
@@ -2247,43 +2659,44 @@
                     partsText.push(`Câu ${idx + 1}: ${promptText}\n→ Trả lời: ${ansStr}`);
                 });
                 formattedContent = partsText.join('\n\n');
-            } else if (q.skill === 'writing' && q.part === 3) {
+            } else if (q.skill === 'writing' && partNum === 3) {
                 formattedContent = singlePracticeAnswer.list.map((t, i) => `Reply ${i + 1}: ${t || '(Trống)'}`).join('\n');
                 wordCount = singlePracticeAnswer.list.reduce((acc, s) => acc + countWords(s), 0);
-            } else if (q.skill === 'writing' && q.part === 4) {
+                if (wordCount === 0) {
+                    showToast("Vui lòng nhập nội dung câu trả lời trước khi lưu!", "warning");
+                    return;
+                }
+            } else if (q.skill === 'writing' && partNum === 4) {
                 formattedContent = `[Informal Email]:\n${singlePracticeAnswer.informal || '(Trống)'}\n\n[Formal Email]:\n${singlePracticeAnswer.formal || '(Trống)'}`;
                 wordCount = countWords(singlePracticeAnswer.informal) + countWords(singlePracticeAnswer.formal);
+                if (wordCount === 0) {
+                    showToast("Vui lòng nhập nội dung Email trước khi lưu!", "warning");
+                    return;
+                }
             } else {
                 hasAnyAudio = !!singlePracticeAnswer.audioUrl;
                 formattedContent = singlePracticeAnswer.text || (hasAnyAudio ? '(Đã thu âm trực tiếp)' : '');
                 wordCount = countWords(singlePracticeAnswer.text);
-            }
-
-            const hasValidSubSpeaking = q.skill === 'speaking' && (q.part === 2 || q.part === 3) &&
-                singlePracticeAnswer.subSpeaking.some(s => (s.text && s.text.trim()) || s.audioUrl);
-
-            if (q.skill === 'speaking' && (q.part === 2 || q.part === 3)) {
-                if (!hasValidSubSpeaking) {
-                    showToast("Vui lòng thu âm hoặc nhập câu trả lời cho ít nhất 1 câu hỏi!", "warning");
+                if (!formattedContent.trim() && !hasAnyAudio) {
+                    showToast("Vui lòng nhập nội dung câu trả lời hoặc thu âm trước khi lưu!", "warning");
                     return;
                 }
-            } else if (!formattedContent.trim() && !hasAnyAudio) {
-                showToast("Vui lòng nhập nội dung câu trả lời hoặc thu âm trước khi lưu!", "warning");
-                return;
             }
 
             const record = {
                 mode: 'single_practice',
                 questionId: q.id,
-                examTitle: q.part === 1 ? `[Part 1 Dùng chung] ${q.skill.toUpperCase()}` : `[Part ${q.part}] ${q.topic}`,
+                examTitle: q.isPart1Batch
+                    ? `[Bộ Part 1 Dùng chung] ${q.skill.toUpperCase()}`
+                    : (partNum === 1 ? `[Part 1 Dùng chung] ${q.skill.toUpperCase()}` : `[Part ${partNum}] ${q.topic}`),
                 questionPrompt: getQuestionPreviewText(q),
                 skill: q.skill,
-                part: q.part,
+                part: partNum,
                 content: formattedContent,
                 wordCount,
                 hasAudio: hasAnyAudio,
-                score: Math.min(50, Math.max(22, 26 + Math.floor(wordCount / 4))),
-                cefrLevel: wordCount >= 40 || hasAnyAudio ? 'B2' : 'B1',
+                score: Math.min(50, Math.max(24, 28 + Math.floor(wordCount / 3))),
+                cefrLevel: wordCount >= 35 || hasAnyAudio ? 'B2' : 'B1',
                 submittedAtMs: Date.now(),
                 dateStr: new Date().toLocaleString('vi-VN')
             };
@@ -2293,8 +2706,9 @@
                     await addDoc(submissionsCollectionRef, { ...record, submittedAt: serverTimestamp() });
                 } else {
                     allSubmissions.unshift({ id: 'prac-' + Date.now(), ...record });
+                    updateQuestionBankCounters();
                     renderHistoryTable();
-                    renderStatsCharts();
+                    renderStatsDashboard();
                 }
                 renderPracticeDrilldown();
                 renderSingleQuestionHistory(q.id);
@@ -2348,7 +2762,7 @@
         };
 
         // =====================================================================
-        // 6. PHÒNG THI THỬ FULL TEST (SPEAKING & WRITING)
+        // 7. PHÒNG THI THỬ FULL TEST (SPEAKING & WRITING)
         // =====================================================================
         function renderExamStep() {
             stopRecordingIfActive();
@@ -2523,7 +2937,7 @@
                     const audioUrl = URL.createObjectURL(audioBlob);
 
                     if (activeAudioTarget === 'practice') {
-                        if (currentPracticeQuestion && (currentPracticeQuestion.part === 2 || currentPracticeQuestion.part === 3)) {
+                        if (currentPracticeQuestion && (currentPracticeQuestion.isPart1Batch || Number(currentPracticeQuestion.part) === 2 || Number(currentPracticeQuestion.part) === 3)) {
                             singlePracticeAnswer.subSpeaking[practiceSubIndex].audioUrl = audioUrl;
                         } else {
                             singlePracticeAnswer.audioUrl = audioUrl;
@@ -2624,15 +3038,21 @@
                             <p class="text-xs sm:text-sm text-slate-600 mt-1">Fill in the form using <strong>1–5 words</strong> for each answer.</p>
                         </div>
                         <div class="space-y-3.5 max-w-2xl">
-                            ${step.questions.map((q, idx) => `
-                                <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
-                                    <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">${idx + 1}. ${escapeHTML(q)}</label>
-                                    <div class="flex items-center gap-2">
-                                        <input type="text" value="${escapeHTML(ans[idx] || '')}" oninput="saveWritingPart1(${idx}, this.value)" placeholder="1 - 5 từ..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#0077c8]">
-                                        <span id="wp1-wc-${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 shrink-0">${countWords(ans[idx])}/5 từ</span>
+                            ${step.questions.map((q, idx) => {
+                                const wc = countWords(ans[idx]);
+                                const badgeClass = wc > 5
+                                    ? 'bg-red-100 text-red-700'
+                                    : (wc > 0 ? 'bg-emerald-100 text-emerald-700' : 'bg-slate-200 text-slate-700');
+                                return `
+                                    <div class="bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
+                                        <label class="block text-xs sm:text-sm font-bold text-slate-800 mb-1.5">${idx + 1}. ${escapeHTML(q)}</label>
+                                        <div class="flex items-center gap-2">
+                                            <input type="text" value="${escapeHTML(ans[idx] || '')}" oninput="saveWritingPart1(${idx}, this.value)" onkeyup="saveWritingPart1(${idx}, this.value)" placeholder="1 - 5 từ..." class="flex-1 bg-white border border-slate-300 rounded-xl px-3.5 py-2 text-xs sm:text-sm focus:outline-none focus:border-[#0077c8]">
+                                            <span id="wp1-wc-${idx}" class="text-[11px] font-bold px-2.5 py-1 rounded-lg ${badgeClass} shrink-0">${wc}/5 từ</span>
+                                        </div>
                                     </div>
-                                </div>
-                            `).join('')}
+                                `;
+                            }).join('')}
                         </div>
                     </div>
                 `;
@@ -2703,8 +3123,18 @@
         window.saveWritingPart1 = function(idx, val) {
             if (!userAnswers.part1) userAnswers.part1 = ['', '', '', '', ''];
             userAnswers.part1[idx] = val;
+            const wc = countWords(val);
             const badge = document.getElementById(`wp1-wc-${idx}`);
-            if (badge) badge.textContent = `${countWords(val)}/5 từ`;
+            if (badge) {
+                badge.textContent = `${wc}/5 từ`;
+                if (wc > 5) {
+                    badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-red-100 text-red-700 shrink-0";
+                } else if (wc > 0) {
+                    badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-emerald-100 text-emerald-700 shrink-0";
+                } else {
+                    badge.className = "text-[11px] font-bold px-2.5 py-1 rounded-lg bg-slate-200 text-slate-700 shrink-0";
+                }
+            }
         };
         window.saveWritingPart2 = function(val) {
             userAnswers.part2 = val;
@@ -2736,10 +3166,14 @@
                 currentStepIndex++;
                 renderExamStep();
             } else {
-                showConfirm("Nộp bài thi Aptis", "Xác nhận nộp bài và lưu kết quả lên hệ thống?", () => {
-                    submitAptisExam();
-                });
+                confirmSubmitExamFromTop();
             }
+        };
+
+        window.confirmSubmitExamFromTop = function() {
+            showConfirm("Nộp bài thi Aptis", "Xác nhận nộp bài và lưu kết quả lên hệ thống?", () => {
+                submitAptisExam();
+            });
         };
 
         window.confirmExitExam = function() {
@@ -2752,7 +3186,10 @@
             clearInterval(timerInterval);
             stopRecordingIfActive();
             activeExam = null;
+
+            // HIỆN LẠI HEADER CHÍNH KHI RỜI PHÒNG THI
             document.getElementById('student-view-exam-room').classList.add('hidden');
+            document.getElementById('main-app-header').classList.remove('hidden');
             switchStudentTab('mode-select');
         }
 
@@ -2805,6 +3242,7 @@
 
             const submissionRecord = {
                 mode: 'mock_exam',
+                examNumber: activeExam.examNumber,
                 examTitle: activeExam.title,
                 skill: activeExam.skill,
                 score: estimatedScore,
@@ -2820,27 +3258,32 @@
                     await addDoc(submissionsCollectionRef, { ...submissionRecord, submittedAt: serverTimestamp() });
                 } else {
                     allSubmissions.unshift({ id: 'sub-' + Date.now(), ...submissionRecord });
+                    updateQuestionBankCounters();
                     renderHistoryTable();
-                    renderStatsCharts();
+                    renderStatsDashboard();
                 }
                 showToast(`Nộp bài thành công! Điểm ước tính: ${estimatedScore}/50 (CEFR ${cefr})`, "success");
                 exitExamRoom();
-                switchStudentTab('history');
+                switchStudentTab('stats');
             } catch (err) {
                 showToast("Lỗi lưu bài: " + err.message, "error");
             }
         }
 
         // =====================================================================
-        // 7. LỊCH SỬ TỔNG HỢP & THỐNG KÊ BIỂU ĐỒ
+        // 8. LỊCH SỬ TỔNG HỢP
         // =====================================================================
         window.renderHistoryTable = function() {
             const tbody = document.getElementById('history-table-body');
             const filterType = document.getElementById('history-filter-type').value;
+            const filterSkill = document.getElementById('history-filter-skill') ? document.getElementById('history-filter-skill').value : 'all';
+
+            const mockIndexMap = getNumberedMockExamsMap();
 
             const filtered = allSubmissions.filter(s => {
-                if (filterType === 'all') return true;
-                return (s.mode || 'mock_exam') === filterType;
+                const matchType = filterType === 'all' || (s.mode || 'mock_exam') === filterType;
+                const matchSkill = filterSkill === 'all' || s.skill === filterSkill;
+                return matchType && matchSkill;
             });
 
             if (filtered.length === 0) {
@@ -2851,6 +3294,10 @@
             tbody.innerHTML = filtered.map(sub => {
                 const isSp = sub.skill === 'speaking';
                 const isPractice = sub.mode === 'single_practice';
+                const displayTitle = isPractice
+                    ? sub.examTitle
+                    : `Đề Thi Thử Số #${mockIndexMap[sub.id] || sub.examNumber || 1} (${sub.skill.toUpperCase()})`;
+
                 return `
                     <tr class="hover:bg-slate-50/80 transition">
                         <td class="py-3.5 px-5 text-slate-500 text-xs">${escapeHTML(sub.dateStr || '')}</td>
@@ -2859,7 +3306,7 @@
                                 ${isPractice ? 'Luyện tập' : 'Thi thử Full'}
                             </span>
                         </td>
-                        <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHTML(sub.examTitle)}</td>
+                        <td class="py-3.5 px-4 font-bold text-slate-800">${escapeHTML(displayTitle)}</td>
                         <td class="py-3.5 px-4">
                             <span class="text-[11px] font-extrabold uppercase px-2.5 py-0.5 rounded-full ${isSp ? 'bg-indigo-100 text-indigo-700' : 'bg-emerald-100 text-emerald-700'}">
                                 ${sub.skill}
@@ -2879,15 +3326,35 @@
             }).join('');
         };
 
+        function getNumberedMockExamsMap() {
+            const map = {};
+            ['speaking', 'writing'].forEach(sk => {
+                const chronological = allSubmissions
+                    .filter(s => (s.mode || 'mock_exam') === 'mock_exam' && s.skill === sk)
+                    .slice()
+                    .sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0));
+                chronological.forEach((item, idx) => {
+                    map[item.id] = idx + 1;
+                });
+            });
+            return map;
+        }
+
         window.viewSubmissionDetail = function(subId) {
             const sub = allSubmissions.find(s => s.id === subId);
             if (!sub) return;
 
-            document.getElementById('modal-sub-title').textContent = sub.examTitle;
+            const mockIndexMap = getNumberedMockExamsMap();
+            const isPractice = sub.mode === 'single_practice';
+            const title = isPractice
+                ? sub.examTitle
+                : `Đề Thi Thử Số #${mockIndexMap[sub.id] || sub.examNumber || 1} (${sub.skill.toUpperCase()})`;
+
+            document.getElementById('modal-sub-title').textContent = title;
             document.getElementById('modal-sub-meta').textContent = `${sub.dateStr} • Điểm: ${sub.score}/50 (${sub.cefrLevel})`;
 
             const body = document.getElementById('modal-sub-body');
-            if (sub.mode === 'single_practice') {
+            if (isPractice) {
                 body.innerHTML = `
                     <div class="space-y-3">
                         <div class="p-4 rounded-2xl bg-sky-50 border border-sky-200">
@@ -2963,86 +3430,282 @@
             modal.classList.remove('flex');
         };
 
-        function renderStatsCharts() {
-            const total = allSubmissions.length;
-            const spCount = allSubmissions.filter(s => s.skill === 'speaking').length;
-            const wrCount = allSubmissions.filter(s => s.skill === 'writing').length;
+        // =====================================================================
+        // 9. THỐNG KÊ THEO SPEAKING HOẶC WRITING (ĐỀ THI THỬ / TỪNG CÂU HỎI)
+        // =====================================================================
+        window.setStatsSkillFilter = function(skill) {
+            statsSkillFilter = skill;
+            const btnSp = document.getElementById('stats-skill-btn-speaking');
+            const btnWr = document.getElementById('stats-skill-btn-writing');
+            const iconBox1 = document.getElementById('stat-icon-box-1');
 
-            document.getElementById('stat-total-submissions').textContent = total;
-            document.getElementById('stat-speaking-count').textContent = spCount;
-            document.getElementById('stat-writing-count').textContent = wrCount;
-
-            if (total > 0) {
-                const avgScore = Math.round(allSubmissions.reduce((a, b) => a + (b.score || 0), 0) / total);
-                const cefr = avgScore >= 42 ? 'C' : (avgScore >= 32 ? 'B2' : (avgScore >= 20 ? 'B1' : 'A2'));
-                document.getElementById('stat-cefr-level').textContent = `${cefr} (${avgScore}/50)`;
+            if (skill === 'speaking') {
+                btnSp.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-indigo-600 text-white shadow-xs transition flex items-center gap-1.5";
+                btnWr.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5";
+                if (iconBox1) iconBox1.className = "w-12 h-12 rounded-2xl bg-indigo-100 text-indigo-600 flex items-center justify-center text-xl shrink-0";
             } else {
+                btnWr.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-[#0077c8] text-white shadow-xs transition flex items-center gap-1.5";
+                btnSp.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition flex items-center gap-1.5";
+                if (iconBox1) iconBox1.className = "w-12 h-12 rounded-2xl bg-sky-100 text-[#0077c8] flex items-center justify-center text-xl shrink-0";
+            }
+
+            renderStatsDashboard();
+        };
+
+        window.setStatsViewMode = function(mode) {
+            statsViewMode = mode;
+            const btnMock = document.getElementById('stats-mode-btn-mock');
+            const btnQ = document.getElementById('stats-mode-btn-questions');
+            const partFilterWrap = document.getElementById('stats-part-filter-wrap');
+
+            if (mode === 'mock_exams') {
+                btnMock.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-900 shadow-2xs transition";
+                btnQ.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+                partFilterWrap.classList.add('hidden');
+                partFilterWrap.classList.remove('flex');
+            } else {
+                btnQ.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-extrabold bg-white text-slate-900 shadow-2xs transition";
+                btnMock.className = "px-4 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition";
+                partFilterWrap.classList.remove('hidden');
+                partFilterWrap.classList.add('flex');
+            }
+
+            renderStatsDetailSection();
+        };
+
+        window.renderStatsDashboard = function() {
+            const skillSubs = allSubmissions.filter(s => s.skill === statsSkillFilter);
+            const mockSubs = skillSubs.filter(s => (s.mode || 'mock_exam') === 'mock_exam');
+            const pracSubs = skillSubs.filter(s => s.mode === 'single_practice');
+
+            document.getElementById('stat-mock-count').textContent = `${mockSubs.length} đề`;
+            document.getElementById('stat-practice-count').textContent = `${pracSubs.length} lượt`;
+
+            if (skillSubs.length > 0) {
+                const avgScore = Math.round(skillSubs.reduce((a, b) => a + (b.score || 0), 0) / skillSubs.length);
+                const cefr = avgScore >= 42 ? 'C' : (avgScore >= 32 ? 'B2' : (avgScore >= 20 ? 'B1' : 'A2'));
+                document.getElementById('stat-avg-score').textContent = `${avgScore}/50`;
+                document.getElementById('stat-cefr-level').textContent = `${cefr}`;
+            } else {
+                document.getElementById('stat-avg-score').textContent = "0/50";
                 document.getElementById('stat-cefr-level').textContent = "Chưa có";
             }
 
-            const ctxRatio = document.getElementById('chart-skills-ratio');
-            if (ctxRatio) {
-                if (charts.ratio) charts.ratio.destroy();
-                charts.ratio = new Chart(ctxRatio, {
-                    type: 'doughnut',
-                    data: {
-                        labels: ['Speaking', 'Writing'],
-                        datasets: [{
-                            data: total > 0 ? [spCount, wrCount] : [1, 1],
-                            backgroundColor: ['#4f46e5', '#0077c8'],
-                            borderWidth: 0
-                        }]
-                    },
-                    options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { position: 'bottom' } } }
+            renderStatsDetailSection();
+            renderStatsCharts(mockSubs, pracSubs);
+        };
+
+        window.renderStatsDetailSection = function() {
+            const container = document.getElementById('stats-detail-container');
+            if (!container) return;
+
+            const isSp = statsSkillFilter === 'speaking';
+            const accentBadge = isSp ? 'bg-indigo-100 text-indigo-700' : 'bg-sky-100 text-[#0077c8]';
+
+            if (statsViewMode === 'mock_exams') {
+                const chronologicalMocks = allSubmissions
+                    .filter(s => (s.mode || 'mock_exam') === 'mock_exam' && s.skill === statsSkillFilter)
+                    .slice()
+                    .sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0));
+
+                if (chronologicalMocks.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs sm:text-sm">
+                            Chưa có dữ liệu <strong>Đề thi thử ${statsSkillFilter.toUpperCase()}</strong> nào. Hãy thực hiện một bài thi thử để xem thống kê đánh số đề!
+                        </div>
+                    `;
+                    return;
+                }
+
+                const numberedItems = chronologicalMocks.map((sub, idx) => ({
+                    ...sub,
+                    displayNumber: idx + 1
+                })).reverse();
+
+                container.innerHTML = `
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                        ${numberedItems.map(item => `
+                            <div class="p-4 sm:p-5 rounded-2xl bg-slate-50/80 border border-slate-200 hover:border-sky-300 transition flex flex-col justify-between gap-3">
+                                <div>
+                                    <div class="flex items-center justify-between gap-2 mb-2">
+                                        <span class="text-xs font-extrabold uppercase px-3 py-1 rounded-xl ${accentBadge}">
+                                            Đề Thi Thử Số #${item.displayNumber}
+                                        </span>
+                                        <span class="text-xs font-extrabold bg-white border border-slate-200 text-slate-800 px-2.5 py-1 rounded-lg">
+                                            ${item.score}/50 • ${item.cefrLevel}
+                                        </span>
+                                    </div>
+                                    <p class="text-xs text-slate-500 mt-1">
+                                        <i class="fa-regular fa-calendar mr-1"></i> ${escapeHTML(item.dateStr || '')}
+                                    </p>
+                                    ${!isSp && item.totalWords ? `<p class="text-xs text-slate-600 mt-1 font-medium">Tổng số từ đã viết: <strong>${item.totalWords} từ</strong></p>` : ''}
+                                </div>
+                                <div class="pt-3 border-t border-slate-200/70 flex items-center justify-between">
+                                    <span class="text-[11px] font-bold text-emerald-700"><i class="fa-solid fa-circle-check mr-1"></i>Hoàn thành 4 Parts</span>
+                                    <button onclick="viewSubmissionDetail('${item.id}')" class="px-3 py-1.5 rounded-xl bg-white hover:bg-sky-50 text-[#0077c8] border border-slate-200 text-xs font-bold transition">
+                                        Xem bài làm <i class="fa-solid fa-arrow-right ml-1"></i>
+                                    </button>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                `;
+            } else {
+                const partFilter = document.getElementById('stats-question-part-filter').value;
+                const skillQuestions = questionBank.filter(q => {
+                    const matchSkill = q.skill === statsSkillFilter;
+                    const matchPart = partFilter === 'all' || String(q.part) === partFilter;
+                    return matchSkill && matchPart;
                 });
+
+                if (skillQuestions.length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-10 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs sm:text-sm">
+                            Không có câu hỏi ${statsSkillFilter.toUpperCase()} nào phù hợp với bộ lọc hiện tại.
+                        </div>
+                    `;
+                    return;
+                }
+
+                container.innerHTML = `
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse min-w-[620px]">
+                            <thead>
+                                <tr class="bg-slate-50 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 font-bold">
+                                    <th class="py-3 px-4">STT</th>
+                                    <th class="py-3 px-4">Part / Chủ đề</th>
+                                    <th class="py-3 px-4">Nội dung câu hỏi</th>
+                                    <th class="py-3 px-4 text-center">Số lần luyện</th>
+                                    <th class="py-3 px-4 text-center">Điểm cao nhất</th>
+                                    <th class="py-3 px-4 text-right">Thao tác</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-slate-100 text-xs sm:text-sm">
+                                ${skillQuestions.map((q, idx) => {
+                                    const partNum = Number(q.part);
+                                    const attempts = allSubmissions.filter(s => s.mode === 'single_practice' && s.questionId === q.id);
+                                    const bestScore = attempts.length > 0
+                                        ? Math.max(...attempts.map(a => a.score || 0))
+                                        : null;
+                                    const topicText = partNum === 1 ? 'Dùng chung Part 1' : (q.topic || '');
+
+                                    return `
+                                        <tr class="hover:bg-slate-50/80 transition">
+                                            <td class="py-3 px-4 font-extrabold text-slate-700">#${idx + 1}</td>
+                                            <td class="py-3 px-4">
+                                                <span class="text-[11px] font-extrabold px-2 py-0.5 rounded-md ${accentBadge}">Part ${partNum}</span>
+                                                <div class="text-xs text-slate-500 mt-0.5 truncate max-w-[160px]">${escapeHTML(topicText)}</div>
+                                            </td>
+                                            <td class="py-3 px-4 font-medium text-slate-800 max-w-xs">
+                                                <p class="line-clamp-2">${escapeHTML(getQuestionPreviewText(q))}</p>
+                                            </td>
+                                            <td class="py-3 px-4 text-center">
+                                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${attempts.length > 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-slate-100 text-slate-500'}">
+                                                    ${attempts.length} lần
+                                                </span>
+                                            </td>
+                                            <td class="py-3 px-4 text-center font-extrabold ${bestScore !== null ? 'text-[#0077c8]' : 'text-slate-400'}">
+                                                ${bestScore !== null ? `${bestScore}/50` : '—'}
+                                            </td>
+                                            <td class="py-3 px-4 text-right">
+                                                <button onclick="openSinglePracticeModal('${q.id}', 'do')" class="px-3 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 text-[#0077c8] text-xs font-bold transition">
+                                                    Luyện ngay
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    `;
+                                }).join('')}
+                            </tbody>
+                        </table>
+                    </div>
+                `;
+            }
+        };
+
+        function renderStatsCharts(mockSubs = [], pracSubs = []) {
+            const isSp = statsSkillFilter === 'speaking';
+            const primaryColor = isSp ? '#4f46e5' : '#0077c8';
+
+            const chartTitleEl = document.getElementById('chart-perf-title');
+            if (chartTitleEl) {
+                chartTitleEl.textContent = `Biểu Đồ Điểm Các Đề Thi Thử ${statsSkillFilter.toUpperCase()}`;
             }
 
             const ctxPerf = document.getElementById('chart-performance');
             if (ctxPerf) {
                 if (charts.perf) charts.perf.destroy();
-                const recent = allSubmissions.filter(s => (s.mode || 'mock_exam') === 'mock_exam').slice(0, 6).reverse();
+                const chronological = mockSubs
+                    .slice()
+                    .sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0))
+                    .slice(-8);
+
                 charts.perf = new Chart(ctxPerf, {
                     type: 'bar',
                     data: {
-                        labels: recent.length > 0 ? recent.map((r, i) => `Đề ${i + 1} (${r.skill.toUpperCase()})`) : ['Chưa có bài thi'],
+                        labels: chronological.length > 0
+                            ? chronological.map((_, i) => `Đề #${i + 1}`)
+                            : ['Chưa có đề thi thử'],
                         datasets: [{
-                            label: 'Điểm (Thang 50)',
-                            data: recent.length > 0 ? recent.map(r => r.score) : [0],
-                            backgroundColor: '#0077c8',
-                            borderRadius: 8
+                            label: `Điểm ${statsSkillFilter.toUpperCase()} (Thang 50)`,
+                            data: chronological.length > 0 ? chronological.map(r => r.score) : [0],
+                            backgroundColor: primaryColor,
+                            borderRadius: 10
                         }]
                     },
-                    options: { responsive: true, maintainAspectRatio: false, scales: { y: { beginAtZero: true, max: 50 } } }
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: { y: { beginAtZero: true, max: 50 } }
+                    }
+                });
+            }
+
+            const ctxRatio = document.getElementById('chart-skills-ratio');
+            if (ctxRatio) {
+                if (charts.ratio) charts.ratio.destroy();
+                const pCounts = [1, 2, 3, 4].map(p =>
+                    pracSubs.filter(s => Number(s.part) === p).length
+                );
+                const hasData = pCounts.some(c => c > 0);
+
+                charts.ratio = new Chart(ctxRatio, {
+                    type: 'doughnut',
+                    data: {
+                        labels: ['Part 1 (Dùng chung)', 'Part 2', 'Part 3', 'Part 4'],
+                        datasets: [{
+                            data: hasData ? pCounts : [1, 1, 1, 1],
+                            backgroundColor: ['#f59e0b', '#4f46e5', '#0077c8', '#10b981'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        plugins: { legend: { position: 'bottom' } }
+                    }
                 });
             }
         }
 
         // =====================================================================
-        // 8. ĐIỀU HƯỚNG & TIỆN ÍCH CHUNG
+        // 10. ĐIỀU HƯỚNG & TIỆN ÍCH CHUNG
         // =====================================================================
         window.switchMainPortal = function(portal) {
             const pStudent = document.getElementById('portal-student');
             const pAdmin = document.getElementById('portal-admin');
-            const btnStudent = document.getElementById('nav-student-btn');
-            const btnAdmin = document.getElementById('nav-admin-btn');
-            const subtitle = document.getElementById('header-subtitle');
 
             if (portal === 'student') {
                 pStudent.classList.remove('hidden');
                 pAdmin.classList.add('hidden');
-                btnStudent.className = "px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-[#002b49] shadow-sm";
-                btnAdmin.className = "px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-sky-100 hover:text-white";
-                if (subtitle) subtitle.textContent = "Cổng Luyện Thi & Thi Thử Trực Tuyến";
                 renderPracticeDrilldown();
+                updateDrawerActiveHighlight('student', 'mode-select');
             } else {
                 pStudent.classList.add('hidden');
                 pAdmin.classList.remove('hidden');
-                btnAdmin.className = "px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 bg-white text-[#002b49] shadow-sm";
-                btnStudent.className = "px-3 sm:px-4 py-1.5 sm:py-2 rounded-lg text-xs sm:text-sm font-bold transition flex items-center gap-1.5 text-sky-100 hover:text-white";
-                if (subtitle) subtitle.textContent = "Quản Trị Ngân Hàng Câu Hỏi";
                 if (!editingQuestionId) {
                     populateTopicDropdown();
                 }
+                updateDrawerActiveHighlight('admin');
             }
         };
 
@@ -3053,18 +3716,17 @@
             }
             ['mode-select', 'practice-bank', 'history', 'stats'].forEach(t => {
                 document.getElementById(`student-view-${t}`).classList.add('hidden');
-                const btn = document.getElementById(`stab-${t}`);
-                btn.className = "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-600 hover:bg-slate-100 transition whitespace-nowrap";
             });
 
             document.getElementById(`student-view-${tabName}`).classList.remove('hidden');
-            const activeBtn = document.getElementById(`stab-${tabName}`);
-            activeBtn.className = "px-3.5 sm:px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-sky-50 text-[#0077c8] border border-sky-200/80 transition whitespace-nowrap shadow-2xs";
+            updateDrawerActiveHighlight('student', tabName);
 
             if (tabName === 'practice-bank') {
                 renderPracticeDrilldown();
             } else if (tabName === 'stats') {
-                renderStatsCharts();
+                renderStatsDashboard();
+            } else if (tabName === 'history') {
+                renderHistoryTable();
             }
         };
 
@@ -3075,9 +3737,13 @@
                 `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
         }
 
+        // Hàm đếm từ hỗ trợ đa ký tự Unicode & dấu câu, tách từ chính xác
         window.countWords = function(str) {
-            if (!str || !str.trim()) return 0;
-            return str.trim().split(/\s+/).length;
+            if (str === null || str === undefined) return 0;
+            const cleaned = String(str).trim();
+            if (!cleaned) return 0;
+            const words = cleaned.split(/[\s\u00A0\n\r\t]+/).filter(token => token.length > 0);
+            return words.length;
         };
 
         function escapeHTML(str) {
