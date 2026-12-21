@@ -1,0 +1,912 @@
+<!DOCTYPE html>
+<html lang="vi" class="dark scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Nghiệm Pháp Lâm Sàng - Phục Hồi Chức Năng</title>
+    <meta name="description" content="Hệ thống tra cứu nghiệm pháp khám lâm sàng chi tiết: mục đích, tư thế người bệnh, động tác thực hiện, dấu hiệu dương tính và video hướng dẫn.">
+    <link rel="canonical" id="canonical-url" href="">
+
+    <!-- Open Graph / Social Meta Tags -->
+    <meta property="og:type" content="article">
+    <meta property="og:title" id="og-title" content="Nghiệm Pháp Lâm Sàng - Phục Hồi Chức Năng">
+    <meta property="og:description" id="og-description" content="Cơ sở dữ liệu tra cứu nghiệm pháp khám lâm sàng trực quan và hiện đại.">
+    <meta property="og:image" id="og-image" content="/hinhanh/logo_web.png">
+    <meta property="og:url" id="og-url" content="https://dantruongag.id.vn">
+    <link rel="icon" href="/hinhanh/logo_web.png" type="image/x-icon">
+    <link rel="stylesheet" href="/style.css">
+
+    <!-- Tailwind CSS & Fonts -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+    <!-- Firebase SDKs v11.6.1 Compat -->
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-app-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore-compat.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/11.6.1/firebase-auth-compat.js"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        :root {
+            --bg-gradient: radial-gradient(circle at 12% 10%, rgba(99, 102, 241, 0.16) 0%, transparent 45%),
+                           radial-gradient(circle at 88% 85%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+                           #070b14;
+            --card-bg: rgba(15, 23, 42, 0.68);
+            --card-border: rgba(255, 255, 255, 0.08);
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--bg-gradient);
+            background-attachment: fixed;
+            color: var(--text-main);
+            min-height: 100vh;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .glass-panel {
+            background: var(--card-bg);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--card-border);
+            box-shadow: 0 12px 32px -8px rgba(0, 0, 0, 0.25);
+        }
+
+        .exam-card {
+            background: var(--card-bg);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border: 1px solid var(--card-border);
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.35s ease;
+        }
+
+        .exam-card:hover {
+            transform: translateY(-6px);
+            border-color: rgba(99, 102, 241, 0.55);
+            box-shadow: 0 22px 44px -14px rgba(99, 102, 241, 0.28);
+        }
+
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+        .animate-fade-up {
+            animation: fadeUp 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        @keyframes fadeUp {
+            from { opacity: 0; transform: translateY(14px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="antialiased selection:bg-indigo-500 selection:text-white flex flex-col">
+
+    <!-- Header & Search Placeholders (Tương thích layout chung của website) -->
+    <div id="header-placeholder"></div>
+    <div id="search-placeholder"></div>
+
+    <!-- TOAST NOTIFICATION -->
+    <div id="toast-notification" class="fixed bottom-6 right-6 z-[100] hidden items-center gap-3 px-4 py-3 rounded-2xl glass-panel border border-indigo-500/40 shadow-2xl text-xs sm:text-sm font-bold text-slate-100 animate-fade-up">
+        <i id="toast-icon" class="fa-solid fa-circle-check text-emerald-400 text-base"></i>
+        <span id="toast-message">Đã sao chép đường dẫn nghiệm pháp!</span>
+    </div>
+
+    <!-- =====================================================================
+         CHẾ ĐỘ 1: TRANG CHI TIẾT NGHIỆM PHÁP (?id=...)
+         ===================================================================== -->
+    <section id="dynamic-detail-view" class="hidden max-w-5xl mx-auto px-4 sm:px-6 pt-6 sm:pt-10 pb-16 w-full space-y-6 animate-fade-up">
+
+        <!-- LOADING STATE -->
+        <div id="detail-loading-state" class="glass-panel rounded-3xl p-8 sm:p-12 space-y-6 animate-pulse">
+            <div class="flex items-center justify-center gap-3 text-indigo-400 text-sm font-bold">
+                <i class="fa-solid fa-circle-notch fa-spin text-xl"></i>
+                <span>Đang tải dữ liệu nghiệm pháp...</span>
+            </div>
+            <div class="h-8 bg-slate-800/80 rounded-xl w-2/3 mx-auto"></div>
+            <div class="aspect-video bg-slate-800/60 rounded-2xl w-full max-w-2xl mx-auto"></div>
+            <div class="space-y-3">
+                <div class="h-4 bg-slate-800/80 rounded w-full"></div>
+                <div class="h-4 bg-slate-800/80 rounded w-5/6"></div>
+            </div>
+        </div>
+
+        <!-- ERROR STATE -->
+        <div id="detail-error-state" class="hidden glass-panel rounded-3xl py-16 px-6 text-center space-y-5">
+            <div class="w-16 h-16 rounded-2xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center mx-auto text-2xl">
+                <i class="fa-solid fa-triangle-exclamation"></i>
+            </div>
+            <div class="space-y-2 max-w-lg mx-auto">
+                <h2 id="detail-error-title" class="text-xl sm:text-2xl font-black text-slate-100">Không tìm thấy nghiệm pháp</h2>
+                <p id="detail-error-desc" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                    Đường dẫn không tồn tại hoặc dữ liệu đã được cập nhật.
+                </p>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
+                <a href="?" onclick="navigateToList(event)" class="px-6 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold transition-all shadow-lg shadow-indigo-500/20">
+                    <i class="fa-solid fa-house mr-1.5"></i> Về danh sách nghiệm pháp
+                </a>
+            </div>
+        </div>
+
+        <!-- DETAIL ARTICLE CONTAINER -->
+        <article id="detail-article-container" class="hidden glass-panel rounded-3xl overflow-hidden border border-slate-500/20 shadow-2xl">
+            <!-- Breadcrumb Header -->
+            <div class="px-4 sm:px-8 pt-6 pb-4 border-b border-slate-500/15 bg-slate-900/50 flex flex-wrap items-center justify-between gap-3">
+                <div class="flex flex-wrap items-center gap-2 min-w-0">
+                    <a href="?" onclick="navigateToList(event, 'all')"
+                       class="px-3 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-indigo-500/15 hover:bg-indigo-500/30 text-indigo-400 hover:text-indigo-200 border border-indigo-500/25 flex items-center gap-1.5 transition-all cursor-pointer">
+                        <i class="fa-solid fa-notes-medical"></i>
+                        <span>Nghiệm Pháp Lâm Sàng</span>
+                    </a>
+                    <i class="fa-solid fa-chevron-right text-[10px] text-slate-500"></i>
+                    <a href="?" id="detail-topic-link" onclick="navigateToList(event, currentDetailRecord ? currentDetailRecord.topic : 'all')"
+                       class="px-3 py-1 rounded-lg text-[11px] font-extrabold uppercase tracking-wider bg-sky-500/15 hover:bg-sky-500/30 text-sky-400 hover:text-sky-200 border border-sky-500/25 truncate transition-all cursor-pointer">
+                        <span id="detail-topic-badge">Chủ đề</span>
+                    </a>
+                </div>
+                <button type="button" onclick="navigateToList(event)" class="text-xs font-bold text-slate-400 hover:text-white flex items-center gap-1.5 transition-colors">
+                    <i class="fa-solid fa-arrow-left"></i> <span>Quay lại</span>
+                </button>
+            </div>
+
+            <div class="p-5 sm:p-8 lg:p-10 space-y-8">
+                <!-- Title -->
+                <div class="text-center space-y-3 max-w-3xl mx-auto">
+                    <h1 id="detail-title" class="text-2xl sm:text-4xl font-black tracking-tight leading-snug bg-gradient-to-r from-indigo-300 via-white to-sky-300 bg-clip-text text-transparent">
+                        Tên nghiệm pháp
+                    </h1>
+                    <div class="w-24 h-1 rounded-full bg-gradient-to-r from-indigo-500 to-sky-400 mx-auto"></div>
+                </div>
+
+                <!-- Share Bar -->
+                <div class="p-4 rounded-2xl bg-slate-950/50 border border-slate-500/15 flex flex-col sm:flex-row items-center justify-between gap-3">
+                    <div class="flex items-center gap-2 text-xs font-bold text-slate-300">
+                        <i class="fa-solid fa-share-nodes text-indigo-400"></i>
+                        <span>Chia sẻ nghiệm pháp này:</span>
+                    </div>
+                    <div class="flex flex-wrap items-center justify-center gap-2">
+                        <button type="button" onclick="copyCurrentUrl()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-indigo-500 text-slate-200 hover:text-white text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i class="fa-regular fa-copy"></i> <span>Sao chép URL</span>
+                        </button>
+                        <button type="button" onclick="shareSocial('facebook')" class="px-3.5 py-2 rounded-xl bg-[#1877F2]/20 hover:bg-[#1877F2] text-[#60a5fa] hover:text-white border border-[#1877F2]/30 text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <i class="fa-brands fa-facebook"></i> <span>Facebook</span>
+                        </button>
+                        <button type="button" onclick="shareSocial('zalo')" class="px-3.5 py-2 rounded-xl bg-[#0068FF]/20 hover:bg-[#0068FF] text-[#60a5fa] hover:text-white border border-[#0068FF]/30 text-xs font-bold flex items-center gap-1.5 transition-all">
+                            <span class="font-black text-[11px]">Z</span> <span>Zalo</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Image Preview -->
+                <div id="detail-image-section" class="hidden space-y-3">
+                    <div class="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-indigo-400">
+                        <i class="fa-solid fa-image"></i> Hình ảnh minh họa
+                    </div>
+                    <div id="detail-image-box" class="rounded-2xl overflow-hidden border border-slate-500/20 bg-slate-950/70 max-h-[450px] flex items-center justify-center"></div>
+                </div>
+
+                <!-- Video Player -->
+                <div id="detail-video-section" class="hidden p-4 sm:p-5 rounded-2xl bg-slate-950/55 border border-rose-500/20 space-y-3">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-xs font-extrabold uppercase tracking-wider text-rose-400 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-play"></i> Video hướng dẫn thực hiện
+                        </span>
+                        <a id="detail-video-direct-link" href="#" target="_blank" rel="noopener"
+                           class="text-[11px] font-bold text-slate-400 hover:text-indigo-400 flex items-center gap-1">
+                            <span>Mở nguồn gốc</span> <i class="fa-solid fa-arrow-up-right-from-square text-[10px]"></i>
+                        </a>
+                    </div>
+                    <div id="detail-video-stage" class="relative w-full aspect-video rounded-2xl overflow-hidden bg-black border border-slate-800 shadow-2xl"></div>
+                </div>
+
+                <!-- Clinical Details Sections -->
+                <div class="space-y-4">
+                    <!-- Mục đích -->
+                    <div class="p-5 rounded-2xl bg-slate-950/45 border border-sky-500/20 space-y-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-sky-400 flex items-center gap-2">
+                            <i class="fa-solid fa-bullseye"></i> Mục đích
+                        </h3>
+                        <p id="detail-purpose" class="text-sm sm:text-base text-slate-200 whitespace-pre-line leading-relaxed">-</p>
+                    </div>
+
+                    <!-- Tư thế người bệnh & Người khám -->
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div class="p-5 rounded-2xl bg-slate-950/45 border border-indigo-500/20 space-y-1.5">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-indigo-400 flex items-center gap-2">
+                                <i class="fa-solid fa-bed-pulse"></i> Tư thế người bệnh
+                            </h3>
+                            <p id="detail-patient-pos" class="text-sm text-slate-200 whitespace-pre-line leading-relaxed">-</p>
+                        </div>
+                        <div class="p-5 rounded-2xl bg-slate-950/45 border border-violet-500/20 space-y-1.5">
+                            <h3 class="text-xs font-extrabold uppercase tracking-wider text-violet-400 flex items-center gap-2">
+                                <i class="fa-solid fa-user-doctor"></i> Vị trí người khám
+                            </h3>
+                            <p id="detail-examiner-pos" class="text-sm text-slate-200 whitespace-pre-line leading-relaxed">-</p>
+                        </div>
+                    </div>
+
+                    <!-- Động tác -->
+                    <div class="p-5 rounded-2xl bg-slate-950/45 border border-cyan-500/20 space-y-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-cyan-400 flex items-center gap-2">
+                            <i class="fa-solid fa-hand-holding-medical"></i> Động tác thực hiện
+                        </h3>
+                        <p id="detail-action" class="text-sm sm:text-base text-slate-200 whitespace-pre-line leading-relaxed">-</p>
+                    </div>
+
+                    <!-- Dương tính (+) -->
+                    <div class="p-5 rounded-2xl bg-emerald-950/25 border border-emerald-500/30 space-y-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-emerald-400 flex items-center gap-2">
+                            <i class="fa-solid fa-circle-check"></i> Kết quả Dương tính (+)
+                        </h3>
+                        <p id="detail-positive" class="text-sm sm:text-base text-emerald-100 whitespace-pre-line leading-relaxed">-</p>
+                    </div>
+
+                    <!-- Ghi chú -->
+                    <div id="detail-notes-box" class="hidden p-5 rounded-2xl bg-amber-950/20 border border-amber-500/30 space-y-1.5">
+                        <h3 class="text-xs font-extrabold uppercase tracking-wider text-amber-400 flex items-center gap-2">
+                            <i class="fa-solid fa-note-sticky"></i> Ghi chú lâm sàng
+                        </h3>
+                        <p id="detail-notes" class="text-sm text-amber-100 whitespace-pre-line leading-relaxed"></p>
+                    </div>
+                </div>
+            </div>
+        </article>
+
+        <!-- RELATED EXAMS -->
+        <div id="related-section" class="hidden space-y-4 pt-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base sm:text-lg font-extrabold flex items-center gap-2 text-slate-100">
+                    <i class="fa-solid fa-layer-group text-indigo-400"></i>
+                    <span>Nghiệm pháp cùng chủ đề</span>
+                </h3>
+                <a href="?" onclick="navigateToList(event)" class="text-xs font-bold text-indigo-400 hover:underline">
+                    Xem tất cả &rarr;
+                </a>
+            </div>
+            <div id="related-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4"></div>
+        </div>
+    </section>
+
+    <!-- =====================================================================
+         CHẾ ĐỘ 2: DANH SÁCH NGHIỆM PHÁP (GIAO DIỆN CHÍNH)
+         ===================================================================== -->
+    <div id="default-list-view" class="flex-grow flex flex-col">
+        <!-- HERO SECTION -->
+        <section id="top" class="relative pt-8 sm:pt-12 pb-6 px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto text-center space-y-5 animate-fade-up">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-bold">
+                    <i class="fa-solid fa-stethoscope"></i>
+                    <span>Thư viện Khám Lâm Sàng & Phục Hồi Chức Năng</span>
+                </div>
+                <h1 class="text-3xl sm:text-5xl lg:text-6xl font-black tracking-tight leading-[1.12]">
+                    TRA CỨU <br class="hidden sm:inline">
+                    <span class="bg-gradient-to-r from-indigo-400 via-violet-300 to-sky-400 bg-clip-text text-transparent">
+                        NGHIỆM PHÁP LÂM SÀNG
+                    </span>
+                </h1>
+
+                <!-- Search Bar -->
+                <div class="max-w-2xl mx-auto pt-2">
+                    <div class="relative group">
+                        <div class="absolute -inset-0.5 bg-gradient-to-r from-indigo-500/40 to-sky-500/40 rounded-2xl blur opacity-40 group-focus-within:opacity-90 transition duration-300"></div>
+                        <div class="relative flex items-center glass-panel rounded-2xl px-4 sm:px-5 py-3 sm:py-3.5">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 mr-3 text-base group-focus-within:text-indigo-400 transition-colors"></i>
+                            <input type="text" id="exam-search" oninput="handleSearch(this.value)"
+                                   placeholder="Tìm tên nghiệm pháp, mục đích, chủ đề..."
+                                   class="w-full bg-transparent border-none text-sm sm:text-base font-medium placeholder:text-slate-500 focus:outline-none">
+                            <button type="button" onclick="clearSearch(true)" id="clear-search-btn" class="hidden text-slate-400 hover:text-rose-400 ml-2 p-1" title="Xóa tìm kiếm">
+                                <i class="fa-solid fa-circle-xmark text-lg"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- MAIN WORKSPACE -->
+        <main class="max-w-7xl mx-auto px-4 sm:px-6 pb-16 flex-grow w-full space-y-6">
+
+            <!-- TOPIC TABS -->
+            <div class="relative group">
+                <button type="button" id="slide-left-btn" onclick="scrollTabs('left')" aria-label="Cuộn trái"
+                        class="hidden md:flex absolute left-0 top-1/2 -translate-y-1/2 -translate-x-3 z-20 w-9 h-9 rounded-full glass-panel text-slate-300 hover:text-indigo-400 items-center justify-center shadow-xl transition-all opacity-0 pointer-events-none">
+                    <i class="fa-solid fa-chevron-left text-xs"></i>
+                </button>
+
+                <div id="topic-tabs" onscroll="updateScrollState()"
+                     class="flex items-center gap-2.5 overflow-x-auto py-2 no-scrollbar scroll-smooth snap-x">
+                </div>
+
+                <button type="button" id="slide-right-btn" onclick="scrollTabs('right')" aria-label="Cuộn phải"
+                        class="hidden md:flex absolute right-0 top-1/2 -translate-y-1/2 translate-x-3 z-20 w-9 h-9 rounded-full glass-panel text-slate-300 hover:text-indigo-400 items-center justify-center shadow-xl transition-all opacity-0 pointer-events-none">
+                    <i class="fa-solid fa-chevron-right text-xs"></i>
+                </button>
+            </div>
+
+            <!-- ACTIVE TOPIC BANNER & FILTERS -->
+            <div class="glass-panel rounded-2xl sm:rounded-3xl p-4 sm:p-6 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="w-12 h-12 sm:w-14 sm:h-14 rounded-2xl bg-gradient-to-tr from-indigo-500 to-sky-400 text-white flex items-center justify-center text-xl sm:text-2xl shadow-lg shadow-indigo-500/20 shrink-0">
+                        <i class="fa-solid fa-notes-medical"></i>
+                    </div>
+                    <div class="space-y-1">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <h2 id="topic-headline" class="text-lg sm:text-xl font-extrabold">Tất cả nghiệm pháp</h2>
+                            <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">
+                                <span id="filtered-count">0</span> nghiệm pháp
+                            </span>
+                        </div>
+                        <p id="topic-subline" class="text-xs sm:text-sm text-slate-400 leading-relaxed">
+                            Nhấn vào nút "Xem thêm" ở mỗi thẻ để xem quy trình thực hiện, dấu hiệu dương tính và video hướng dẫn.
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Filter & Sort -->
+                <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                    <select id="media-filter" onchange="renderExams()" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-slate-300 focus:outline-none focus:border-indigo-400 cursor-pointer">
+                        <option value="all" class="bg-slate-900">Tất cả định dạng</option>
+                        <option value="video" class="bg-slate-900">Có Video minh họa</option>
+                        <option value="image" class="bg-slate-900">Có Hình ảnh</option>
+                    </select>
+
+                    <select id="sort-selector" onchange="handleSortChange(this.value)" class="glass-panel rounded-xl px-3.5 py-2.5 text-xs font-bold text-indigo-300 focus:outline-none focus:border-indigo-400 cursor-pointer">
+                        <option value="az" class="bg-slate-900 text-slate-200">Tên (A → Z)</option>
+                        <option value="za" class="bg-slate-900 text-slate-200">Tên (Z → A)</option>
+                        <option value="newest" class="bg-slate-900 text-slate-200">Mới cập nhật</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- EXAMS GRID -->
+            <div id="exams-container" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+                <!-- Skeleton Loading -->
+                <div class="glass-panel rounded-3xl overflow-hidden animate-pulse">
+                    <div class="aspect-[16/10] bg-slate-800/70"></div>
+                    <div class="p-5 space-y-3">
+                        <div class="h-4 bg-slate-800 rounded w-1/3"></div>
+                        <div class="h-6 bg-slate-800 rounded w-4/5"></div>
+                        <div class="h-10 bg-slate-800 rounded-xl w-full mt-4"></div>
+                    </div>
+                </div>
+                <div class="glass-panel rounded-3xl overflow-hidden animate-pulse">
+                    <div class="aspect-[16/10] bg-slate-800/70"></div>
+                    <div class="p-5 space-y-3">
+                        <div class="h-4 bg-slate-800 rounded w-1/3"></div>
+                        <div class="h-6 bg-slate-800 rounded w-4/5"></div>
+                        <div class="h-10 bg-slate-800 rounded-xl w-full mt-4"></div>
+                    </div>
+                </div>
+                <div class="glass-panel rounded-3xl overflow-hidden animate-pulse hidden lg:block">
+                    <div class="aspect-[16/10] bg-slate-800/70"></div>
+                    <div class="p-5 space-y-3">
+                        <div class="h-4 bg-slate-800 rounded w-1/3"></div>
+                        <div class="h-6 bg-slate-800 rounded w-4/5"></div>
+                        <div class="h-10 bg-slate-800 rounded-xl w-full mt-4"></div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- EMPTY STATE -->
+            <div id="empty-state" class="hidden glass-panel rounded-3xl py-16 px-6 text-center space-y-4">
+                <div class="w-16 h-16 rounded-2xl bg-slate-800/70 border border-slate-700/50 flex items-center justify-center mx-auto text-slate-400 text-2xl">
+                    <i class="fa-solid fa-folder-open"></i>
+                </div>
+                <div class="space-y-1">
+                    <h3 class="text-lg font-extrabold">Không tìm thấy nghiệm pháp phù hợp</h3>
+                    <p class="text-xs sm:text-sm text-slate-400 max-w-md mx-auto">Thử thay đổi từ khóa tìm kiếm hoặc chọn sang chủ đề khác.</p>
+                </div>
+                <button type="button" onclick="resetAllFilters()" class="px-5 py-2.5 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white text-xs font-extrabold transition-all shadow-lg shadow-indigo-500/20">
+                    Xem tất cả nghiệm pháp
+                </button>
+            </div>
+        </main>
+    </div>
+
+    <!-- JAVASCRIPT LOGIC -->
+    <script>
+        // Cấu hình Firebase đồng bộ với dulieu_nghiem_phap.html
+        const firebaseConfig = {
+            apiKey: "AIzaSyDyXmxsZAg6JxgcsujSIwMfbZTHscfJSCg",
+            authDomain: "dulieuweb-6541e.firebaseapp.com",
+            projectId: "dulieuweb-6541e",
+            storageBucket: "dulieuweb-6541e.firebasestorage.app",
+            messagingSenderId: "215480268517",
+            appId: "1:215480268517:web:16600eafd6839fee5dc60c"
+        };
+
+        firebase.initializeApp(firebaseConfig);
+        const db = firebase.firestore();
+        const auth = firebase.auth();
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'motor-exam-db';
+
+        const getExamsCollection = () => db.collection(`artifacts/${appId}/public/data/motor_exams`);
+
+        let allExams = [];
+        let isLoaded = false;
+        let currentTopic = 'all';
+        let searchQuery = '';
+        let currentSort = 'az';
+        let currentDetailRecord = null;
+
+        const DEFAULT_PAGE_TITLE = 'Nghiệm Pháp Lâm Sàng - Phục Hồi Chức Năng';
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return String(str)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        function createFallbackSvgThumb(title) {
+            const safeText = escapeHtml((title || 'Nghiệm Pháp').slice(0, 28));
+            return `
+                <div class="w-full h-full bg-gradient-to-br from-slate-900 via-indigo-950/60 to-sky-950/60 flex flex-col items-center justify-center p-4 text-center relative overflow-hidden">
+                    <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 border border-indigo-400/25 text-indigo-400 flex items-center justify-center text-xl mb-2">
+                        <i class="fa-solid fa-stethoscope"></i>
+                    </div>
+                    <span class="text-[11px] font-bold text-slate-300/80 line-clamp-1">${safeText}</span>
+                </div>
+            `;
+        }
+
+        function getUrlId() {
+            const params = new URLSearchParams(window.location.search);
+            return params.get('id') ? params.get('id').trim() : '';
+        }
+
+        function buildExamUrl(item) {
+            const url = new URL(window.location.href);
+            url.search = '';
+            url.searchParams.set('id', item.id);
+            return url.toString();
+        }
+
+        function navigateToExam(id, event) {
+            if (event) {
+                if (event.ctrlKey || event.metaKey || event.button === 1) return;
+                event.preventDefault();
+            }
+            const url = new URL(window.location.href);
+            url.searchParams.set('id', id);
+            window.history.pushState({ id }, '', url.toString());
+            handleRouteChange();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function navigateToList(event, topicFilter = null) {
+            if (event) {
+                if (event.ctrlKey || event.metaKey || event.button === 1) return;
+                event.preventDefault();
+            }
+            if (topicFilter) {
+                currentTopic = topicFilter;
+            }
+            const url = new URL(window.location.href);
+            url.searchParams.delete('id');
+            window.history.pushState({}, '', url.toString());
+            handleRouteChange();
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        window.addEventListener('popstate', handleRouteChange);
+
+        async function ensureAuth() {
+            if (auth.currentUser) return auth.currentUser;
+            try {
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    const cred = await auth.signInWithCustomToken(__initial_auth_token);
+                    return cred.user;
+                }
+                const cred = await auth.signInAnonymously();
+                return cred.user;
+            } catch (err) {
+                const cred = await auth.signInAnonymously();
+                return cred.user;
+            }
+        }
+
+        async function handleRouteChange() {
+            const id = getUrlId();
+            const listView = document.getElementById('default-list-view');
+            const detailView = document.getElementById('dynamic-detail-view');
+
+            if (!id) {
+                currentDetailRecord = null;
+                detailView.classList.add('hidden');
+                listView.classList.remove('hidden');
+                document.title = DEFAULT_PAGE_TITLE;
+                if (isLoaded) {
+                    renderTopicTabs();
+                    renderExams();
+                }
+                return;
+            }
+
+            listView.classList.add('hidden');
+            detailView.classList.remove('hidden');
+            renderDetailView(id);
+        }
+
+        function renderDetailView(id) {
+            const loadingEl = document.getElementById('detail-loading-state');
+            const errorEl = document.getElementById('detail-error-state');
+            const articleEl = document.getElementById('detail-article-container');
+            const relatedEl = document.getElementById('related-section');
+
+            loadingEl.classList.remove('hidden');
+            errorEl.classList.add('hidden');
+            articleEl.classList.add('hidden');
+            relatedEl.classList.add('hidden');
+
+            const item = allExams.find(r => r.id === id);
+
+            if (!isLoaded) {
+                return; // Đợi onSnapshot tải xong sẽ tự gọi lại
+            }
+
+            loadingEl.classList.add('hidden');
+
+            if (!item) {
+                errorEl.classList.remove('hidden');
+                return;
+            }
+
+            currentDetailRecord = item;
+            document.title = `${item.name} - Nghiệm Pháp Lâm Sàng`;
+
+            document.getElementById('detail-topic-badge').textContent = item.topic || 'Chưa phân loại';
+            document.getElementById('detail-title').textContent = item.name || 'Chi tiết nghiệm pháp';
+            document.getElementById('detail-purpose').textContent = item.purpose || 'Đang cập nhật...';
+            document.getElementById('detail-patient-pos').textContent = item.patientPosition || 'Đang cập nhật...';
+            document.getElementById('detail-examiner-pos').textContent = item.examinerPosition || 'Đang cập nhật...';
+            document.getElementById('detail-action').textContent = item.action || item.method || 'Đang cập nhật...';
+            document.getElementById('detail-positive').textContent = item.positive || 'Đang cập nhật...';
+
+            // Notes
+            const notesBox = document.getElementById('detail-notes-box');
+            if (item.notes && item.notes.trim() !== '') {
+                document.getElementById('detail-notes').textContent = item.notes;
+                notesBox.classList.remove('hidden');
+            } else {
+                notesBox.classList.add('hidden');
+            }
+
+            // Image
+            const imgSec = document.getElementById('detail-image-section');
+            const imgBox = document.getElementById('detail-image-box');
+            if (item.image && item.image.trim() !== '') {
+                imgBox.innerHTML = `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" class="max-h-[450px] w-auto object-contain" onerror="this.parentElement.innerHTML = '<div class=\\'p-8 text-slate-500 text-xs\\'>Không thể tải hình ảnh</div>'">`;
+                imgSec.classList.remove('hidden');
+            } else {
+                imgSec.classList.add('hidden');
+                imgBox.innerHTML = '';
+            }
+
+            // Video
+            const vidSec = document.getElementById('detail-video-section');
+            const vidStage = document.getElementById('detail-video-stage');
+            const vidDirect = document.getElementById('detail-video-direct-link');
+            if (item.video && item.video.trim() !== '') {
+                const cleanUrl = item.video.trim();
+                vidDirect.href = cleanUrl;
+                const ytMatch = cleanUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+                if (ytMatch && ytMatch[1]) {
+                    vidStage.innerHTML = `<iframe src="https://www.youtube-nocookie.com/embed/${ytMatch[1]}?rel=0&modestbranding=1" class="w-full h-full border-0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen></iframe>`;
+                } else {
+                    vidStage.innerHTML = `<video src="${escapeHtml(cleanUrl)}" controls playsinline class="w-full h-full bg-black object-contain">Trình duyệt không hỗ trợ phát video này.</video>`;
+                }
+                vidSec.classList.remove('hidden');
+            } else {
+                vidSec.classList.add('hidden');
+                vidStage.innerHTML = '';
+            }
+
+            articleEl.classList.remove('hidden');
+
+            // Render Related
+            const related = allExams.filter(r => r.id !== item.id && r.topic === item.topic).slice(0, 3);
+            const relGrid = document.getElementById('related-grid');
+            if (related.length > 0) {
+                relGrid.innerHTML = related.map(rel => `
+                    <a href="${buildExamUrl(rel)}" onclick="navigateToExam('${rel.id}', event)"
+                       class="exam-card rounded-2xl p-4 flex items-center gap-3.5 group">
+                        <div class="w-16 h-16 rounded-xl overflow-hidden bg-slate-900 border border-slate-700/50 shrink-0">
+                            ${rel.image
+                                ? `<img src="${escapeHtml(rel.image)}" alt="${escapeHtml(rel.name)}" class="w-full h-full object-cover group-hover:scale-105 transition-transform">`
+                                : `<div class="w-full h-full flex items-center justify-center text-indigo-400 bg-indigo-500/10"><i class="fa-solid fa-stethoscope"></i></div>`
+                            }
+                        </div>
+                        <div class="min-w-0 flex-grow space-y-1">
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-indigo-400 block truncate">${escapeHtml(rel.topic || '')}</span>
+                            <h4 class="text-xs sm:text-sm font-bold text-slate-100 group-hover:text-indigo-400 line-clamp-2 transition-colors">${escapeHtml(rel.name)}</h4>
+                        </div>
+                    </a>
+                `).join('');
+                relatedEl.classList.remove('hidden');
+            }
+        }
+
+        function renderTopicTabs() {
+            const container = document.getElementById('topic-tabs');
+            if (!container) return;
+            container.innerHTML = '';
+
+            const topics = [...new Set(allExams.map(r => r.topic).filter(Boolean))];
+
+            // Tab Tất cả
+            const allBtn = document.createElement('button');
+            allBtn.type = 'button';
+            const isAll = currentTopic === 'all';
+            allBtn.className = `snap-start shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-extrabold flex items-center gap-2 transition-all ${
+                isAll
+                    ? 'bg-gradient-to-r from-indigo-500 to-sky-400 text-white shadow-lg shadow-indigo-500/25'
+                    : 'glass-panel text-slate-400 hover:text-indigo-300'
+            }`;
+            allBtn.innerHTML = `
+                <i class="fa-solid fa-border-all"></i>
+                <span>Tất cả</span>
+                <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono ${isAll ? 'bg-black/20 text-white' : 'bg-slate-500/15 text-slate-400'}">${allExams.length}</span>
+            `;
+            allBtn.onclick = () => selectTopic('all', allBtn);
+            container.appendChild(allBtn);
+
+            topics.forEach(topic => {
+                const isActive = currentTopic === topic;
+                const count = allExams.filter(r => r.topic === topic).length;
+                const btn = document.createElement('button');
+                btn.type = 'button';
+                btn.className = `snap-start shrink-0 px-4 py-2.5 rounded-2xl text-xs sm:text-sm font-bold flex items-center gap-2 transition-all ${
+                    isActive
+                        ? 'bg-gradient-to-r from-indigo-500 to-sky-400 text-white font-extrabold shadow-lg shadow-indigo-500/25'
+                        : 'glass-panel text-slate-400 hover:text-indigo-300'
+                }`;
+                btn.innerHTML = `
+                    <i class="fa-solid fa-tag text-[11px]"></i>
+                    <span>${escapeHtml(topic)}</span>
+                    <span class="px-2 py-0.5 rounded-lg text-[10px] font-mono ${isActive ? 'bg-black/20 text-white' : 'bg-slate-500/15 text-slate-400'}">${count}</span>
+                `;
+                btn.onclick = () => selectTopic(topic, btn);
+                container.appendChild(btn);
+            });
+
+            document.getElementById('topic-headline').textContent = currentTopic === 'all' ? 'Tất cả nghiệm pháp' : currentTopic;
+            setTimeout(updateScrollState, 100);
+        }
+
+        function selectTopic(topic, el) {
+            currentTopic = topic;
+            renderTopicTabs();
+            renderExams();
+            if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+        }
+
+        function scrollTabs(direction) {
+            const container = document.getElementById('topic-tabs');
+            if (!container) return;
+            container.scrollBy({ left: direction === 'left' ? -280 : 280, behavior: 'smooth' });
+        }
+
+        function updateScrollState() {
+            const container = document.getElementById('topic-tabs');
+            const leftBtn = document.getElementById('slide-left-btn');
+            const rightBtn = document.getElementById('slide-right-btn');
+            if (!container || !leftBtn || !rightBtn) return;
+
+            const isAtStart = container.scrollLeft <= 5;
+            const isAtEnd = container.scrollLeft + container.clientWidth >= container.scrollWidth - 5;
+            const hasOverflow = container.scrollWidth > container.clientWidth + 4;
+
+            leftBtn.classList.toggle('opacity-0', isAtStart || !hasOverflow);
+            leftBtn.classList.toggle('pointer-events-none', isAtStart || !hasOverflow);
+            rightBtn.classList.toggle('opacity-0', isAtEnd || !hasOverflow);
+            rightBtn.classList.toggle('pointer-events-none', isAtEnd || !hasOverflow);
+        }
+        window.addEventListener('resize', updateScrollState);
+
+        function handleSearch(val) {
+            searchQuery = val;
+            document.getElementById('clear-search-btn').classList.toggle('hidden', val.trim() === '');
+            renderExams();
+        }
+
+        function clearSearch(focus = false) {
+            const input = document.getElementById('exam-search');
+            if (input) {
+                input.value = '';
+                searchQuery = '';
+                document.getElementById('clear-search-btn').classList.add('hidden');
+                renderExams();
+                if (focus) input.focus();
+            }
+        }
+
+        function resetAllFilters() {
+            currentTopic = 'all';
+            document.getElementById('media-filter').value = 'all';
+            clearSearch(false);
+            renderTopicTabs();
+            renderExams();
+        }
+
+        function handleSortChange(val) {
+            currentSort = val;
+            renderExams();
+        }
+
+        function renderExams() {
+            const container = document.getElementById('exams-container');
+            const emptyState = document.getElementById('empty-state');
+            const countEl = document.getElementById('filtered-count');
+            if (!container || !emptyState) return;
+
+            const mediaFilter = document.getElementById('media-filter').value;
+            const q = searchQuery.toLowerCase().trim();
+
+            let list = allExams.filter(item => {
+                if (currentTopic !== 'all' && item.topic !== currentTopic) return false;
+                if (q) {
+                    const hay = `${item.name || ''} ${item.topic || ''} ${item.purpose || ''} ${item.action || ''}`.toLowerCase();
+                    if (!hay.includes(q)) return false;
+                }
+                if (mediaFilter === 'video' && (!item.video || !item.video.trim())) return false;
+                if (mediaFilter === 'image' && (!item.image || !item.image.trim())) return false;
+                return true;
+            });
+
+            list.sort((a, b) => {
+                if (currentSort === 'az') return (a.name || '').localeCompare(b.name || '', 'vi');
+                if (currentSort === 'za') return (b.name || '').localeCompare(a.name || '', 'vi');
+                return (b.updatedAt || '').localeCompare(a.updatedAt || '');
+            });
+
+            countEl.textContent = list.length;
+            container.innerHTML = '';
+
+            if (list.length === 0) {
+                container.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                return;
+            }
+
+            emptyState.classList.add('hidden');
+            container.classList.remove('hidden');
+
+            list.forEach((item, idx) => {
+                const card = document.createElement('a');
+                card.href = buildExamUrl(item);
+                card.className = 'exam-card rounded-3xl overflow-hidden flex flex-col justify-between cursor-pointer group animate-fade-up block';
+                card.style.animationDelay = `${Math.min(idx * 35, 350)}ms`;
+                card.onclick = (e) => navigateToExam(item.id, e);
+
+                const thumbHtml = item.image
+                    ? `<img src="${escapeHtml(item.image)}" alt="${escapeHtml(item.name)}" loading="lazy" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" onerror="this.parentElement.innerHTML = decodeURIComponent('${encodeURIComponent(createFallbackSvgThumb(item.name))}')">`
+                    : createFallbackSvgThumb(item.name);
+
+                const videoBadge = item.video
+                    ? `<span class="px-2 py-0.5 rounded-md bg-rose-600/90 backdrop-blur text-white text-[10px] font-bold shadow"><i class="fa-solid fa-play mr-1"></i>Video</span>`
+                    : '';
+
+                card.innerHTML = `
+                    <div>
+                        <div class="relative aspect-[16/10] w-full overflow-hidden bg-slate-950 border-b border-slate-500/10">
+                            ${thumbHtml}
+                            <div class="absolute top-3 left-3 right-3 flex items-center justify-between gap-2 pointer-events-none">
+                                <span class="px-2.5 py-1 rounded-lg bg-slate-950/75 backdrop-blur-md text-indigo-300 text-[10px] font-extrabold uppercase tracking-wider border border-white/10 truncate max-w-[70%]">
+                                    ${escapeHtml(item.topic || 'Chưa phân loại')}
+                                </span>
+                                <div class="flex items-center gap-1 shrink-0">
+                                    ${videoBadge}
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="p-5 pb-3">
+                            <h3 class="text-base sm:text-lg font-extrabold leading-snug line-clamp-2 group-hover:text-indigo-400 transition-colors">
+                                ${escapeHtml(item.name || 'Nghiệm pháp')}
+                            </h3>
+                        </div>
+                    </div>
+
+                    <div class="px-5 pb-5 pt-2">
+                        <div class="w-full py-2.5 px-4 rounded-xl bg-indigo-500/10 group-hover:bg-gradient-to-r group-hover:from-indigo-500 group-hover:to-sky-400 text-indigo-300 group-hover:text-white border border-indigo-500/20 group-hover:border-transparent text-xs font-extrabold flex items-center justify-between transition-all">
+                            <span>Xem thêm</span>
+                            <i class="fa-solid fa-arrow-right group-hover:translate-x-1 transition-transform"></i>
+                        </div>
+                    </div>
+                `;
+                container.appendChild(card);
+            });
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-notification');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('hidden');
+            toast.classList.add('flex');
+            clearTimeout(window._toastTimer);
+            window._toastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+                toast.classList.remove('flex');
+            }, 3000);
+        }
+
+        function copyCurrentUrl() {
+            const textArea = document.createElement('textarea');
+            textArea.value = window.location.href;
+            textArea.style.position = 'fixed';
+            textArea.style.left = '-9999px';
+            document.body.appendChild(textArea);
+            textArea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textArea);
+            showToast('Đã sao chép đường dẫn nghiệm pháp!');
+        }
+
+        function shareSocial(platform) {
+            const url = encodeURIComponent(window.location.href);
+            if (platform === 'facebook') {
+                window.open(`https://www.facebook.com/sharer/sharer.php?u=${url}`, '_blank', 'width=620,height=540,noopener');
+            } else if (platform === 'zalo') {
+                copyCurrentUrl();
+                window.open(`https://zalo.me/share?url=${url}`, '_blank', 'width=620,height=540,noopener');
+            }
+        }
+
+        async function initApp() {
+            await ensureAuth();
+            getExamsCollection().onSnapshot((snapshot) => {
+                allExams = [];
+                snapshot.forEach(doc => {
+                    allExams.push({ id: doc.id, ...doc.data() });
+                });
+                isLoaded = true;
+
+                const currentId = getUrlId();
+                if (currentId) {
+                    renderDetailView(currentId);
+                } else {
+                    renderTopicTabs();
+                    renderExams();
+                }
+            }, (error) => {
+                console.error("Lỗi đồng bộ Firestore:", error);
+                document.getElementById('exams-container').innerHTML = `
+                    <div class="col-span-full glass-panel rounded-3xl p-8 text-center space-y-3">
+                        <i class="fa-solid fa-wifi text-rose-400 text-2xl"></i>
+                        <p class="text-sm font-bold text-slate-200">Không thể kết nối cơ sở dữ liệu. Vui lòng tải lại trang.</p>
+                    </div>
+                `;
+            });
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            handleRouteChange();
+            initApp();
+        });
+    </script>
+
+    <div id="footer-placeholder"></div>
+    <script type="module" src="/script.js"></script>
+</body>
+</html>
