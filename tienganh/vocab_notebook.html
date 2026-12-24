@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vocab Notebook Pro - Hệ Thống Học Từ Vựng</title>
-    <!-- Google Fonts: Inter, Be Vietnam Pro & Noto Sans (Hỗ trợ đầy đủ Tiếng Việt và IPA) -->
+    <!-- Tối ưu tải font & kết nối trước -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&family=Inter:wght@400;500;600;700;800&family=Noto+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -33,49 +33,61 @@
             }
         }
     </script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <!-- Canvas Confetti -->
-    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/confetti.browser.min.js"></script>
-    <!-- html2pdf.js for PDF generation & preview -->
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+    <!-- Thêm defer để không chặn render trang, tăng tốc độ tải ban đầu -->
+    <script defer src="https://unpkg.com/lucide@latest"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/confetti.browser.min.js"></script>
+    <script defer src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
 
     <style>
         body {
-            background: radial-gradient(circle at top left, #1e1b4b 0%, #0f172a 42%, #020617 100%);
+            background: radial-gradient(circle at top left, #1e1b4b 0%, #0f172a 45%, #020617 100%);
             background-attachment: fixed;
             color: #f1f5f9;
         }
+        /* Tối ưu hiệu năng GPU & thay hiệu ứng phát sáng bằng nâng thẻ sắc nét */
         .glass-card {
-            background: rgba(30, 41, 59, 0.58);
-            backdrop-filter: blur(18px);
-            -webkit-backdrop-filter: blur(18px);
-            border: 1px solid rgba(167, 139, 250, 0.16);
-            box-shadow: 0 10px 34px rgba(0, 0, 0, 0.28);
-            transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
+            background: rgba(24, 34, 52, 0.78);
+            border: 1px solid rgba(148, 163, 184, 0.14);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+            transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.22s ease,
+                        background-color 0.22s ease,
+                        box-shadow 0.22s ease;
+            will-change: transform;
         }
-        .glass-card:hover {
-            border-color: rgba(167, 139, 250, 0.36);
-            box-shadow: 0 14px 40px rgba(109, 40, 217, 0.18);
+        .header-glass {
+            background: rgba(15, 23, 42, 0.88);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+        }
+        /* Hiệu ứng hover mới: Nâng nhẹ, nền sáng dịu hơn, viền sắc nét, không phát sáng */
+        .hover-card:hover {
+            transform: translateY(-4px);
+            background: rgba(30, 41, 59, 0.92);
+            border-color: rgba(196, 181, 253, 0.35);
+            box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.55);
         }
         .multiline-text {
             white-space: pre-line;
         }
         .english-word-tag {
-            background: linear-gradient(135deg, rgba(99, 102, 241, 0.28), rgba(168, 85, 247, 0.28));
-            border: 1px solid rgba(167, 139, 250, 0.45);
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.25), rgba(168, 85, 247, 0.25));
+            border: 1px solid rgba(167, 139, 250, 0.38);
             color: #f3e8ff;
-            padding: 0.25rem 0.8rem;
+            padding: 0.25rem 0.75rem;
             border-radius: 9999px;
             font-weight: 700;
             display: inline-flex;
             align-items: center;
-            box-shadow: 0 4px 14px rgba(139, 92, 246, 0.22);
-            letter-spacing: 0.02em;
+            letter-spacing: 0.015em;
+            transition: transform 0.18s ease, background-color 0.18s ease;
+        }
+        .english-word-tag:hover {
+            transform: scale(1.03);
         }
         .example-container {
-            background: linear-gradient(to right, rgba(15, 23, 42, 0.88), rgba(30, 41, 59, 0.65));
-            border-left: 4px solid #8b5cf6;
+            background: rgba(15, 23, 42, 0.8);
+            border-left: 3px solid #8b5cf6;
             border-radius: 0.75rem;
             padding: 0.75rem 1rem;
             margin-top: 0.5rem;
@@ -94,43 +106,15 @@
             margin-left: 0.35rem;
         }
 
-        /* Floating Bottom Glass Pill Search Bar */
-        .floating-search-pill {
-            background: rgba(15, 23, 42, 0.78);
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1.5px solid rgba(167, 139, 250, 0.28);
-            box-shadow: 0 12px 35px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.05) inset;
-            transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-                        box-shadow 0.3s ease,
-                        border-color 0.3s ease,
-                        background 0.3s ease;
-            position: relative;
+        /* Ô tìm kiếm tích hợp trên Header */
+        .header-search-box {
+            background: rgba(30, 41, 59, 0.75);
+            border: 1px solid rgba(148, 163, 184, 0.22);
+            transition: border-color 0.2s ease, background-color 0.2s ease;
         }
-        .floating-search-pill::before {
-            content: "";
-            position: absolute;
-            inset: -2px;
-            border-radius: 9999px;
-            padding: 2px;
-            background: linear-gradient(120deg, #8b5cf6, #6366f1, #38bdf8, #a855f7);
-            -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
-            -webkit-mask-composite: xor;
-            mask-composite: exclude;
-            opacity: 0;
-            pointer-events: none;
-            transition: opacity 0.3s ease;
-        }
-        .floating-search-pill:focus-within {
-            transform: translateY(-4px) scale(1.02);
-            border-color: transparent;
-            background: rgba(15, 23, 42, 0.92);
-            box-shadow: 0 16px 45px rgba(109, 40, 217, 0.42),
-                        0 0 28px rgba(56, 189, 248, 0.32),
-                        0 0 0 1px rgba(255, 255, 255, 0.08) inset;
-        }
-        .floating-search-pill:focus-within::before {
-            opacity: 1;
+        .header-search-box:focus-within {
+            background: rgba(15, 23, 42, 0.95);
+            border-color: rgba(167, 139, 250, 0.65);
         }
 
         /* 3D Flashcard Flip */
@@ -139,7 +123,7 @@
             position: relative;
             width: 100%;
             min-height: 360px;
-            transition: transform 0.6s cubic-bezier(0.23, 1, 0.32, 1);
+            transition: transform 0.55s cubic-bezier(0.23, 1, 0.32, 1);
             transform-style: preserve-3d;
         }
         .flip-card-inner.is-flipped { transform: rotateY(180deg); }
@@ -159,8 +143,8 @@
         .flip-card-back { transform: rotateY(180deg); justify-content: flex-start; }
 
         /* Slide-out Drawer Animation */
-        #drawer-backdrop { transition: opacity 0.3s ease; }
-        #side-drawer { transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); }
+        #drawer-backdrop { transition: opacity 0.25s ease; }
+        #side-drawer { transition: transform 0.3s cubic-bezier(0.16, 1, 0.3, 1); }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -245,10 +229,10 @@
         .pdf-ex-line:last-child { margin-bottom: 0; }
     </style>
 </head>
-<body class="text-slate-100 min-h-screen flex flex-col font-sans selection:bg-violet-500 selection:text-white overflow-x-hidden pb-24">
+<body class="text-slate-100 min-h-screen flex flex-col font-sans selection:bg-violet-500 selection:text-white overflow-x-hidden pb-10">
 
 <!-- GLOBAL LOADING OVERLAY -->
-<div id="global-loading-overlay" class="fixed inset-0 z-[100] hidden bg-slate-950/75 backdrop-blur-md flex items-center justify-center p-4 transition-opacity duration-200">
+<div id="global-loading-overlay" class="fixed inset-0 z-[100] hidden bg-slate-950/75 backdrop-blur-sm flex items-center justify-center p-4">
     <div class="glass-card px-8 py-6 rounded-3xl flex flex-col items-center space-y-4 border border-violet-400/35 shadow-2xl max-w-xs w-full text-center">
         <div class="relative w-14 h-14">
             <div class="absolute inset-0 rounded-full border-4 border-violet-500/20"></div>
@@ -276,41 +260,62 @@
         </div>
         <div class="flex items-center gap-3 pt-1">
             <button onclick="playSound(); resolveConfirmModal(false)" class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs sm:text-sm font-semibold transition">Hủy bỏ</button>
-            <button id="confirm-modal-ok-btn" onclick="playSound(); resolveConfirmModal(true)" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow-lg shadow-rose-500/20 transition">Xác nhận</button>
+            <button id="confirm-modal-ok-btn" onclick="playSound(); resolveConfirmModal(true)" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-white text-xs sm:text-sm font-bold shadow-lg transition">Xác nhận</button>
         </div>
     </div>
 </div>
 
-<!-- HEADER (Tối giản & sang trọng) -->
-<header class="sticky top-0 z-40 w-full glass-card border-b border-violet-500/20 shadow-lg">
-    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2">
+<!-- HEADER (Tích hợp thanh tìm kiếm, thích nghi tốt trên mobile & desktop) -->
+<header class="sticky top-0 z-40 w-full header-glass border-b border-slate-700/60 shadow-lg">
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
         <!-- Left: Menu Button + Brand -->
         <div class="flex items-center space-x-2 sm:space-x-3 shrink-0">
-            <button onclick="playSound(); openDrawer()" title="Mở menu điều hướng" class="p-2.5 rounded-xl bg-slate-800/80 hover:bg-violet-600/30 border border-violet-500/25 text-lavender-200 hover:text-white transition transform active:scale-95 flex items-center justify-center">
+            <button onclick="playSound(); openDrawer()" title="Mở menu điều hướng" class="p-2 sm:p-2.5 rounded-xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700/80 text-lavender-200 hover:text-white transition active:scale-95 flex items-center justify-center">
                 <i data-lucide="menu" class="w-5 h-5"></i>
             </button>
             <div class="flex items-center space-x-2 sm:space-x-2.5 cursor-pointer" onclick="playSound(); switchTab('search')">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-500 to-blue-500 flex items-center justify-center text-white shadow-lg shadow-violet-500/30 shrink-0">
+                <div class="w-9 h-9 rounded-xl bg-gradient-to-tr from-violet-600 via-indigo-500 to-blue-500 flex items-center justify-center text-white shadow-md shrink-0">
                     <i data-lucide="book-open-check" class="w-5 h-5"></i>
                 </div>
-                <div class="hidden sm:block">
-                    <h1 class="font-extrabold text-base leading-tight bg-gradient-to-r from-lavender-200 via-indigo-300 to-sky-300 bg-clip-text text-transparent">Vocab Notebook Pro</h1>
+                <div class="hidden md:block">
+                    <h1 class="font-extrabold text-sm lg:text-base leading-tight bg-gradient-to-r from-lavender-200 via-indigo-300 to-sky-300 bg-clip-text text-transparent">Vocab Notebook Pro</h1>
                     <p class="text-[10px] text-slate-400 font-medium tracking-wider uppercase">Never stop learning!</p>
                 </div>
             </div>
         </div>
 
-        <!-- Center: Study Streak Badge -->
-        <div id="header-streak-badge" class="flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/30 text-amber-400 text-xs font-bold shadow-sm shrink-0">
-            <i data-lucide="flame" class="w-4 h-4 text-amber-400 animate-pulse"></i>
-            <span id="streak-counter">Chuỗi: 0 ngày</span>
+        <!-- Center: Integrated Header Search Bar -->
+        <div class="flex-1 max-w-xl min-w-0">
+            <div class="header-search-box rounded-full px-3 sm:px-4 py-1.5 sm:py-2 flex items-center space-x-2">
+                <i data-lucide="search" class="w-4 h-4 text-lavender-300 shrink-0"></i>
+                <input
+                    type="text"
+                    id="header-search-input"
+                    oninput="handleHeaderSearch(this.value)"
+                    placeholder="Tìm từ, nghĩa, đồng nghĩa... (/)"
+                    class="flex-1 bg-transparent text-white placeholder-slate-400 text-xs sm:text-sm font-medium focus:outline-none min-w-0"
+                >
+                <button
+                    type="button"
+                    id="clear-search-btn"
+                    onclick="playSound(); clearSearch()"
+                    title="Xóa nhanh"
+                    class="hidden p-1 rounded-full bg-slate-700 hover:bg-rose-600 text-slate-200 transition shrink-0"
+                >
+                    <i data-lucide="x" class="w-3.5 h-3.5"></i>
+                </button>
+            </div>
         </div>
 
-        <!-- Right: Only Add Word Button -->
-        <div class="flex items-center">
-            <button onclick="playSound(); openAddWordModal()" title="Thêm từ vựng mới" aria-label="Thêm từ vựng mới" class="p-2.5 sm:px-4 sm:py-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white transition flex items-center space-x-1.5 shadow-lg shadow-violet-500/25 active:scale-95 shrink-0">
+        <!-- Right: Streak Badge + Add Word Button -->
+        <div class="flex items-center gap-2 shrink-0">
+            <div id="header-streak-badge" class="hidden sm:flex items-center space-x-1.5 px-3 py-1.5 rounded-full bg-amber-500/10 border border-amber-400/25 text-amber-300 text-xs font-bold shrink-0">
+                <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
+                <span id="streak-counter">0 ngày</span>
+            </div>
+            <button onclick="playSound(); openAddWordModal()" title="Thêm từ vựng mới" aria-label="Thêm từ vựng mới" class="p-2 sm:px-3.5 sm:py-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white transition flex items-center space-x-1.5 shadow-md active:scale-95 shrink-0">
                 <i data-lucide="plus" class="w-4 h-4"></i>
-                <span class="hidden sm:inline text-xs font-bold">Thêm từ</span>
+                <span class="hidden lg:inline text-xs font-bold">Thêm từ</span>
             </button>
         </div>
     </div>
@@ -318,7 +323,7 @@
 
 <!-- SLIDE-OUT LEFT DRAWER MENU -->
 <div id="drawer-backdrop" onclick="closeDrawer()" class="fixed inset-0 z-50 bg-slate-950/70 backdrop-blur-sm hidden opacity-0"></div>
-<aside id="side-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 sm:w-80 bg-slate-900/95 backdrop-blur-xl border-r border-violet-500/25 shadow-2xl transform -translate-x-full flex flex-col">
+<aside id="side-drawer" class="fixed top-0 left-0 bottom-0 z-50 w-72 sm:w-80 bg-slate-900/95 border-r border-slate-700/80 shadow-2xl transform -translate-x-full flex flex-col">
     <div class="p-5 border-b border-slate-800 flex items-center justify-between">
         <div class="flex items-center space-x-3">
             <div class="w-10 h-10 rounded-xl bg-gradient-to-tr from-violet-600 to-blue-500 flex items-center justify-center text-white shadow-md">
@@ -335,7 +340,7 @@
     </div>
 
     <div class="px-5 pt-4">
-        <div class="flex items-center justify-between px-4 py-3 bg-gradient-to-r from-amber-500/10 to-orange-500/10 border border-amber-500/30 rounded-2xl text-amber-300 text-xs font-bold">
+        <div class="flex items-center justify-between px-4 py-3 bg-amber-500/10 border border-amber-500/25 rounded-2xl text-amber-300 text-xs font-bold">
             <div class="flex items-center space-x-2">
                 <i data-lucide="flame" class="w-4 h-4 text-amber-400"></i>
                 <span>Chuỗi học tập</span>
@@ -367,11 +372,11 @@
         </button>
 
         <div class="pt-4 mt-4 border-t border-slate-800 space-y-2">
-            <button onclick="playSound(); closeDrawer(); openPdfExportModal('all');" class="w-full px-4 py-3 rounded-xl bg-gradient-to-r from-violet-600/20 to-blue-600/20 hover:from-violet-600/40 hover:to-blue-600/40 border border-violet-400/30 text-lavender-100 text-sm font-bold flex items-center space-x-3 transition">
+            <button onclick="playSound(); closeDrawer(); openPdfExportModal('all');" class="w-full px-4 py-3 rounded-xl bg-violet-600/20 hover:bg-violet-600/35 border border-violet-400/30 text-lavender-100 text-sm font-bold flex items-center space-x-3 transition">
                 <i data-lucide="file-text" class="w-4 h-4 text-lavender-300"></i>
                 <span>Xuất PDF Từ Vựng (A5)</span>
             </button>
-            <button onclick="playSound(); closeDrawer(); syncData();" class="w-full px-4 py-3 rounded-xl bg-slate-800/70 hover:bg-slate-800 border border-slate-700 text-sky-300 text-sm font-semibold flex items-center space-x-3 transition">
+            <button onclick="playSound(); closeDrawer(); syncData();" class="w-full px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-800 border border-slate-700 text-sky-300 text-sm font-semibold flex items-center space-x-3 transition">
                 <i data-lucide="cloud-download" class="w-4 h-4" id="drawer-sync-icon"></i>
                 <span>Đồng bộ Google Sheet</span>
             </button>
@@ -388,34 +393,31 @@
 <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-5 sm:py-7">
 
     <!-- TAB 1: SEARCH & LOOKUP -->
-    <section id="tab-search" class="space-y-6">
-        <!-- Upgraded Compact Hero Banner (Không còn ô input tìm kiếm) -->
-        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-800/90 via-indigo-900/90 to-slate-900 p-6 sm:p-8 shadow-2xl border border-violet-400/20">
-            <div class="absolute right-0 top-0 translate-x-1/4 -translate-y-1/4 w-72 sm:w-96 h-72 sm:h-96 bg-violet-500/25 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="absolute left-0 bottom-0 -translate-x-1/4 translate-y-1/4 w-64 h-64 bg-sky-400/20 rounded-full blur-3xl pointer-events-none"></div>
+    <section id="tab-search" class="space-y-5 sm:space-y-6">
+        <!-- Compact Hero Banner -->
+        <div class="relative overflow-hidden rounded-3xl bg-gradient-to-br from-violet-900/90 via-indigo-900/90 to-slate-900 p-5 sm:p-8 shadow-xl border border-violet-400/20">
             <div class="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                <div class="space-y-2.5 max-w-2xl">
-                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 backdrop-blur-md border border-white/15 text-[11px] font-bold text-lavender-200">
-                        <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+                <div class="space-y-2 max-w-2xl">
+                    <div class="inline-flex items-center space-x-2 px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-bold text-lavender-200">
+                        <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
                         <span>Hệ thống từ vựng thông minh</span>
                     </div>
-                    <h2 class="text-2xl sm:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-lavender-100 to-sky-200 bg-clip-text text-transparent">
+                    <h2 class="text-xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight bg-gradient-to-r from-white via-lavender-100 to-sky-200 bg-clip-text text-transparent">
                         Tra Cứu Từ Vựng & Phát Âm
                     </h2>
                     <p class="text-xs sm:text-sm text-indigo-100/80 leading-relaxed">
-                        Khám phá kho từ vựng, nghe phát âm chuẩn và lưu lại nhanh chóng. Sử dụng thanh tìm kiếm nổi ở phía dưới màn hình để tra cứu tức thì.
+                        Khám phá kho từ vựng, nghe phát âm chuẩn và lưu lại nhanh chóng. Sử dụng thanh tìm kiếm ngay trên thanh tiêu đề để tra cứu tức thì.
                     </p>
                 </div>
                 <div class="flex items-center gap-2.5 shrink-0">
-                    <span id="result-count-badge" class="px-4 py-2 rounded-2xl bg-slate-950/60 backdrop-blur-md border border-violet-400/30 text-lavender-100 text-xs sm:text-sm font-extrabold shadow-inner">0 từ</span>
+                    <span id="result-count-badge" class="px-4 py-2 rounded-2xl bg-slate-950/60 border border-violet-400/25 text-lavender-100 text-xs sm:text-sm font-extrabold">0 từ</span>
                 </div>
             </div>
         </div>
 
         <!-- Highlighted Word of the Day Card -->
-        <div id="word-of-day-card" class="relative overflow-hidden glass-card p-5 sm:p-6 rounded-3xl border border-amber-400/30 bg-gradient-to-r from-amber-500/10 via-slate-900/70 to-violet-600/10 flex flex-col sm:flex-row sm:items-center justify-between gap-5 shadow-xl shadow-amber-900/10">
-            <div class="absolute -right-10 -bottom-10 w-44 h-44 bg-amber-400/10 rounded-full blur-3xl pointer-events-none"></div>
-            <div class="relative z-10 space-y-2 flex-1">
+        <div id="word-of-day-card" class="glass-card hover-card p-5 sm:p-6 rounded-3xl border border-amber-400/25 bg-gradient-to-r from-amber-500/10 via-slate-900/80 to-violet-600/10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div class="space-y-2 flex-1">
                 <div class="flex items-center space-x-2">
                     <span class="inline-flex items-center space-x-1.5 px-3 py-1 rounded-full text-[11px] font-bold bg-amber-500/20 border border-amber-400/30 text-amber-300 uppercase tracking-wider">
                         <i data-lucide="sparkles" class="w-3.5 h-3.5"></i>
@@ -431,11 +433,11 @@
                 </div>
                 <p id="wotd-meaning" class="text-sm sm:text-base text-slate-200 font-semibold">...</p>
             </div>
-            <div class="relative z-10 flex items-center gap-2.5 shrink-0">
-                <button onclick="playSound(); pickWordOfTheDay(true)" class="px-4 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center space-x-1.5 active:scale-95">
+            <div class="flex items-center gap-2.5 shrink-0">
+                <button onclick="playSound(); pickWordOfTheDay(true)" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition flex items-center space-x-1.5 active:scale-95">
                     <i data-lucide="shuffle" class="w-3.5 h-3.5"></i><span>Đổi từ</span>
                 </button>
-                <button onclick="playSound(); openWotdDetail()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-extrabold transition shadow-lg shadow-amber-500/25 active:scale-95">
+                <button onclick="playSound(); openWotdDetail()" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 text-xs font-extrabold transition active:scale-95">
                     Xem chi tiết
                 </button>
             </div>
@@ -453,22 +455,22 @@
             </div>
         </div>
 
-        <!-- Search Results Grid -->
-        <div id="search-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"></div>
+        <!-- Search Results Grid (Thích nghi 1 -> 2 -> 3 -> 4 cột) -->
+        <div id="search-results-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-3 gap-4 sm:gap-5"></div>
         
         <!-- Empty state -->
-        <div id="search-empty-state" class="hidden text-center py-16 space-y-4">
+        <div id="search-empty-state" class="hidden text-center py-14 space-y-4">
             <div class="w-16 h-16 mx-auto rounded-2xl bg-slate-800/80 border border-slate-700 flex items-center justify-center text-violet-400">
                 <i data-lucide="search-x" class="w-8 h-8"></i>
             </div>
             <h3 class="text-lg font-bold">Không tìm thấy từ vựng trong hệ thống</h3>
             <p id="search-missing-msg" class="text-sm text-slate-400">Bạn có muốn thêm từ này vào danh sách <span class="font-bold text-amber-400">Cần tìm hiểu</span> không?</p>
             <div class="flex flex-wrap items-center justify-center gap-3 pt-2">
-                <button id="prompt-add-lookup-btn" onclick="playSound(); addSearchedWordToLookupPrompt()" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm shadow-lg shadow-amber-500/20 transition inline-flex items-center space-x-2">
+                <button id="prompt-add-lookup-btn" onclick="playSound(); addSearchedWordToLookupPrompt()" class="px-5 py-2.5 rounded-xl bg-amber-600 hover:bg-amber-700 text-white font-bold text-xs sm:text-sm transition inline-flex items-center space-x-2">
                     <i data-lucide="bookmark-plus" class="w-4 h-4"></i>
                     <span>Thêm vào Cần tìm hiểu</span>
                 </button>
-                <button onclick="playSound(); openAddWordModalWithQuery(currentSearchQuery)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm shadow-lg shadow-violet-500/20 transition inline-flex items-center space-x-2">
+                <button onclick="playSound(); openAddWordModalWithQuery(currentSearchQuery)" class="px-5 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white font-bold text-xs sm:text-sm transition inline-flex items-center space-x-2">
                     <i data-lucide="plus-circle" class="w-4 h-4"></i>
                     <span>Thêm ngay vào hệ thống</span>
                 </button>
@@ -487,7 +489,7 @@
                 <p class="text-xs sm:text-sm text-slate-400 mt-1">Quản lý từ vựng theo ngày (tự động chặn lưu trùng lặp quá 2 lần).</p>
             </div>
             <div class="flex flex-wrap items-center gap-2">
-                <button onclick="playSound(); openPdfExportModal('all')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white text-xs sm:text-sm font-bold transition flex items-center space-x-2 shadow-lg shadow-violet-500/25">
+                <button onclick="playSound(); openPdfExportModal('all')" class="px-4 py-2.5 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white text-xs sm:text-sm font-bold transition flex items-center space-x-2">
                     <i data-lucide="file-down" class="w-4 h-4"></i>
                     <span>Xuất PDF</span>
                 </button>
@@ -506,7 +508,7 @@
             </div>
             <h3 class="text-xl font-bold">Chưa có từ vựng nào được lưu</h3>
             <p class="text-sm text-slate-400 max-w-md mx-auto">Hãy tra cứu từ vựng và nhấn nút <span class="font-semibold text-lavender-300">"Lưu"</span> để thêm vào danh sách.</p>
-            <button onclick="playSound(); switchTab('search')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold text-sm shadow-lg transition">
+            <button onclick="playSound(); switchTab('search')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold text-sm transition">
                 Khám phá ngay
             </button>
         </div>
@@ -543,7 +545,7 @@
     <section id="tab-practice" class="space-y-6 hidden">
         <div class="bg-gradient-to-r from-violet-700 via-indigo-700 to-blue-700 rounded-3xl p-6 sm:p-8 text-white shadow-xl border border-white/10">
             <div class="max-w-xl space-y-2.5">
-                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15 backdrop-blur-md">Ôn tập thông minh</span>
+                <span class="px-3 py-1 rounded-full text-xs font-semibold bg-white/15">Ôn tập thông minh</span>
                 <h2 class="text-2xl sm:text-3xl font-extrabold">Phần Luyện Tập & Flashcard 3D</h2>
                 <p class="text-lavender-100 text-xs sm:text-sm">Khi hiển thị đáp án sẽ hiện đầy đủ Tiếng Anh, Tiếng Việt, IPA, Ví dụ, Đồng nghĩa & Trái nghĩa.</p>
             </div>
@@ -551,9 +553,9 @@
 
         <!-- Practice Mode Selector Cards -->
         <div id="practice-mode-selector" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
-            <div class="glass-card p-5 sm:p-6 rounded-3xl hover:translate-y-[-3px] transition cursor-pointer border-l-4 border-l-amber-400 group" onclick="playSound(); openScopeModal('flashcard')">
+            <div class="glass-card hover-card p-5 sm:p-6 rounded-3xl cursor-pointer border-l-4 border-l-amber-400 group" onclick="playSound(); openScopeModal('flashcard')">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center group-hover:scale-110 transition">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center group-hover:scale-105 transition">
                         <i data-lucide="layers" class="w-5 h-5"></i>
                     </div>
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-amber-900/60 text-amber-300">Flashcard 3D</span>
@@ -565,9 +567,9 @@
                 </div>
             </div>
 
-            <div class="glass-card p-5 sm:p-6 rounded-3xl hover:translate-y-[-3px] transition cursor-pointer border-l-4 border-l-rose-400 group" onclick="playSound(); openScopeModal('spelling')">
+            <div class="glass-card hover-card p-5 sm:p-6 rounded-3xl cursor-pointer border-l-4 border-l-rose-400 group" onclick="playSound(); openScopeModal('spelling')">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-11 h-11 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center group-hover:scale-110 transition">
+                    <div class="w-11 h-11 rounded-xl bg-rose-500/20 text-rose-300 flex items-center justify-center group-hover:scale-105 transition">
                         <i data-lucide="keyboard" class="w-5 h-5"></i>
                     </div>
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-rose-900/60 text-rose-300">Chính tả</span>
@@ -579,9 +581,9 @@
                 </div>
             </div>
 
-            <div class="glass-card p-5 sm:p-6 rounded-3xl hover:translate-y-[-3px] transition cursor-pointer border-l-4 border-l-sky-400 group" onclick="playSound(); openScopeModal('synonym')">
+            <div class="glass-card hover-card p-5 sm:p-6 rounded-3xl cursor-pointer border-l-4 border-l-sky-400 group" onclick="playSound(); openScopeModal('synonym')">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center group-hover:scale-110 transition">
+                    <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center group-hover:scale-105 transition">
                         <i data-lucide="git-merge" class="w-5 h-5"></i>
                     </div>
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-sky-900/60 text-sky-300">Đồng nghĩa</span>
@@ -593,9 +595,9 @@
                 </div>
             </div>
 
-            <div class="glass-card p-5 sm:p-6 rounded-3xl hover:translate-y-[-3px] transition cursor-pointer border-l-4 border-l-violet-400 group" onclick="playSound(); openScopeModal('meaning')">
+            <div class="glass-card hover-card p-5 sm:p-6 rounded-3xl cursor-pointer border-l-4 border-l-violet-400 group" onclick="playSound(); openScopeModal('meaning')">
                 <div class="flex items-center justify-between mb-4">
-                    <div class="w-11 h-11 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center group-hover:scale-110 transition">
+                    <div class="w-11 h-11 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center group-hover:scale-105 transition">
                         <i data-lucide="book-open" class="w-5 h-5"></i>
                     </div>
                     <span class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-violet-900/60 text-violet-300">Nghĩa từ</span>
@@ -617,7 +619,7 @@
                 <span id="flashcard-counter" class="text-xs font-bold text-amber-400">Thẻ 1 / 10</span>
                 <div class="flex items-center space-x-1.5">
                     <button onclick="playSound(); speakFlashcardCurrent(0.65)" title="Đọc chậm" class="px-2.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-300 text-xs font-bold transition">0.6x</button>
-                    <button onclick="playSound(); speakFlashcardCurrent(0.9)" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white hover:bg-amber-500 transition flex items-center space-x-1.5 text-xs font-bold shadow-md">
+                    <button onclick="playSound(); speakFlashcardCurrent(0.9)" class="px-3.5 py-2 rounded-xl bg-amber-600 text-white hover:bg-amber-500 transition flex items-center space-x-1.5 text-xs font-bold">
                         <i data-lucide="volume-2" class="w-4 h-4"></i><span>Đọc</span>
                     </button>
                 </div>
@@ -625,15 +627,13 @@
 
             <div class="perspective-1000 cursor-pointer" onclick="playSound(); toggleFlashcardFlip()">
                 <div id="flashcard-inner" class="flip-card-inner">
-                    <!-- Front -->
-                    <div class="flip-card-front rounded-3xl bg-slate-900/95 border border-violet-500/30 shadow-2xl p-6 space-y-3">
+                    <div class="flip-card-front rounded-3xl bg-slate-900 border border-slate-700 shadow-2xl p-6 space-y-3">
                         <span id="flashcard-type-tag" class="px-3 py-1 rounded-full text-xs font-bold bg-amber-900/60 text-amber-300">noun</span>
                         <h3 id="flashcard-word" class="text-3xl sm:text-5xl font-extrabold text-white mt-2">success</h3>
                         <p id="flashcard-ipa" class="text-sm font-mono text-lavender-300">/səkˈses/</p>
                         <p class="text-[11px] text-slate-400 pt-3 flex items-center space-x-1"><i data-lucide="rotate-cw" class="w-3.5 h-3.5"></i><span>Chạm vào thẻ để lật xem toàn bộ nội dung</span></p>
                     </div>
-                    <!-- Back -->
-                    <div id="flashcard-back-full" class="flip-card-back rounded-3xl bg-gradient-to-br from-slate-900 to-indigo-950/95 border border-sky-400/35 shadow-2xl p-5 sm:p-6 text-left space-y-3"></div>
+                    <div id="flashcard-back-full" class="flip-card-back rounded-3xl bg-gradient-to-br from-slate-900 to-indigo-950 border border-sky-400/35 shadow-2xl p-5 sm:p-6 text-left space-y-3"></div>
                 </div>
             </div>
 
@@ -641,8 +641,8 @@
                 <button onclick="playSound(); prevFlashcard()" id="flashcard-prev-btn" class="px-4 sm:px-5 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 font-semibold text-xs sm:text-sm transition flex items-center space-x-1.5">
                     <i data-lucide="chevron-left" class="w-4 h-4"></i><span>Trước</span>
                 </button>
-                <button onclick="playSound(); toggleFlashcardFlip()" class="px-4 py-3 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-lavender-300 font-semibold text-xs sm:text-sm transition">Lật thẻ</button>
-                <button onclick="playSound(); nextFlashcard()" id="flashcard-next-btn" class="px-4 sm:px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm shadow-lg transition flex items-center space-x-1.5">
+                <button onclick="playSound(); toggleFlashcardFlip()" class="px-4 py-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-lavender-300 font-semibold text-xs sm:text-sm transition">Lật thẻ</button>
+                <button onclick="playSound(); nextFlashcard()" id="flashcard-next-btn" class="px-4 sm:px-6 py-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white font-bold text-xs sm:text-sm transition flex items-center space-x-1.5">
                     <span>Tiếp</span><i data-lucide="chevron-right" class="w-4 h-4"></i>
                 </button>
             </div>
@@ -661,7 +661,7 @@
             <div class="text-center space-y-4">
                 <div class="flex items-center justify-center flex-wrap gap-2">
                     <span class="px-3 py-1 rounded-full text-xs font-bold bg-rose-900/60 text-rose-300">Luyện chính tả</span>
-                    <button onclick="playSound(); speakSpellingCurrent(0.88)" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-500 transition flex items-center space-x-1.5 text-xs font-bold shadow-md">
+                    <button onclick="playSound(); speakSpellingCurrent(0.88)" class="px-3 py-1.5 rounded-xl bg-rose-600 text-white hover:bg-rose-500 transition flex items-center space-x-1.5 text-xs font-bold">
                         <i data-lucide="volume-2" class="w-4 h-4"></i><span>Nghe đọc từ</span>
                     </button>
                     <button onclick="playSound(); speakSpellingCurrent(0.6)" class="px-2.5 py-1.5 rounded-xl bg-slate-800 text-rose-300 hover:bg-slate-700 text-xs font-bold transition">Chậm</button>
@@ -671,16 +671,16 @@
             </div>
 
             <div class="space-y-4 pt-2">
-                <input type="text" id="spelling-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ tiếng Anh vào đây..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-900/90 border border-slate-700 text-white text-center text-lg font-bold placeholder-slate-500 focus:outline-none focus:ring-4 focus:ring-rose-500/40 transition">
+                <input type="text" id="spelling-input" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Gõ từ tiếng Anh vào đây..." class="w-full px-4 py-3.5 rounded-2xl bg-slate-900 border border-slate-700 text-white text-center text-lg font-bold placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-rose-500 transition">
                 <div id="spelling-feedback" class="hidden p-4 rounded-2xl text-center font-bold text-sm"></div>
                 <div id="spelling-full-answer-card" class="hidden"></div>
             </div>
 
             <div class="flex justify-end pt-4 border-t border-slate-700/80">
-                <button onclick="playSound(); checkSpellingAnswer()" id="spelling-submit-btn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm shadow-lg transition">
+                <button onclick="playSound(); checkSpellingAnswer()" id="spelling-submit-btn" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-rose-600 hover:bg-rose-500 text-white font-bold text-sm transition">
                     Kiểm tra đáp án (Enter)
                 </button>
-                <button onclick="playSound(); nextSpellingQuestion()" id="spelling-next-btn" class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-bold text-sm shadow-lg transition">
+                <button onclick="playSound(); nextSpellingQuestion()" id="spelling-next-btn" class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-bold text-sm transition">
                     Câu tiếp theo
                 </button>
             </div>
@@ -718,7 +718,7 @@
             </div>
 
             <div class="flex justify-end pt-4 border-t border-slate-700/80">
-                <button onclick="playSound(); nextQuizQuestion()" id="quiz-next-btn" class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold text-sm shadow-lg transition">
+                <button onclick="playSound(); nextQuizQuestion()" id="quiz-next-btn" class="hidden w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold text-sm transition">
                     Câu tiếp theo
                 </button>
             </div>
@@ -726,7 +726,7 @@
 
         <!-- Quiz Result View -->
         <div id="quiz-result-view" class="hidden glass-card p-6 sm:p-8 rounded-3xl shadow-xl text-center space-y-6 max-w-lg mx-auto">
-            <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-3xl bg-emerald-900/60 border border-emerald-500/30 text-emerald-300 flex items-center justify-center shadow-lg">
+            <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto rounded-3xl bg-emerald-900/60 border border-emerald-500/30 text-emerald-300 flex items-center justify-center">
                 <i data-lucide="trophy" class="w-8 h-8 sm:w-10 sm:h-10"></i>
             </div>
             <div class="space-y-2">
@@ -750,7 +750,7 @@
                 </div>
             </div>
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-                <button onclick="playSound(); restartQuiz()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold text-sm shadow-lg transition">Làm bài khác</button>
+                <button onclick="playSound(); restartQuiz()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold text-sm transition">Làm bài khác</button>
                 <button onclick="playSound(); exitQuiz()" class="w-full sm:w-auto px-6 py-3 rounded-xl bg-slate-800 text-slate-300 font-semibold text-sm hover:bg-slate-700 transition">Về trang luyện tập</button>
             </div>
         </div>
@@ -771,30 +771,29 @@
             </button>
         </div>
 
-        <!-- 4 Mini Stats Dashboard Cards (Moved from Search Tab) -->
         <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-            <div class="glass-card p-4 sm:p-5 rounded-2xl flex items-center space-x-3">
+            <div class="glass-card hover-card p-4 sm:p-5 rounded-2xl flex items-center space-x-3">
                 <div class="w-11 h-11 rounded-xl bg-violet-500/20 text-violet-300 flex items-center justify-center shrink-0"><i data-lucide="database" class="w-5 h-5"></i></div>
                 <div>
                     <p class="text-[11px] text-slate-400 font-medium">Tổng kho từ</p>
                     <p id="stat-total-vocab" class="text-xl font-extrabold">0</p>
                 </div>
             </div>
-            <div class="glass-card p-4 sm:p-5 rounded-2xl flex items-center space-x-3 cursor-pointer" onclick="playSound(); switchTab('saved')">
+            <div class="glass-card hover-card p-4 sm:p-5 rounded-2xl flex items-center space-x-3 cursor-pointer" onclick="playSound(); switchTab('saved')">
                 <div class="w-11 h-11 rounded-xl bg-emerald-500/20 text-emerald-300 flex items-center justify-center shrink-0"><i data-lucide="bookmark-check" class="w-5 h-5"></i></div>
                 <div>
                     <p class="text-[11px] text-slate-400 font-medium">Đã lưu</p>
                     <p id="stat-saved-vocab" class="text-xl font-extrabold text-emerald-400">0</p>
                 </div>
             </div>
-            <div class="glass-card p-4 sm:p-5 rounded-2xl flex items-center space-x-3 cursor-pointer" onclick="playSound(); switchTab('lookup')">
+            <div class="glass-card hover-card p-4 sm:p-5 rounded-2xl flex items-center space-x-3 cursor-pointer" onclick="playSound(); switchTab('lookup')">
                 <div class="w-11 h-11 rounded-xl bg-amber-500/20 text-amber-300 flex items-center justify-center shrink-0"><i data-lucide="help-circle" class="w-5 h-5"></i></div>
                 <div>
                     <p class="text-[11px] text-slate-400 font-medium">Cần tìm hiểu</p>
                     <p id="stat-lookup-vocab" class="text-xl font-extrabold text-amber-400">0</p>
                 </div>
             </div>
-            <div class="glass-card p-4 sm:p-5 rounded-2xl flex items-center space-x-3 cursor-pointer" onclick="playSound(); switchTab('practice')">
+            <div class="glass-card hover-card p-4 sm:p-5 rounded-2xl flex items-center space-x-3 cursor-pointer" onclick="playSound(); switchTab('practice')">
                 <div class="w-11 h-11 rounded-xl bg-sky-500/20 text-sky-300 flex items-center justify-center shrink-0"><i data-lucide="zap" class="w-5 h-5"></i></div>
                 <div>
                     <p class="text-[11px] text-slate-400 font-medium">Bài đã luyện</p>
@@ -810,35 +809,10 @@
                 <i data-lucide="clipboard-list" class="w-10 h-10"></i>
             </div>
             <h3 class="text-xl font-bold">Chưa có lịch sử làm bài nào</h3>
-            <button onclick="playSound(); switchTab('practice')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold text-sm shadow-lg transition">Bắt đầu luyện tập</button>
+            <button onclick="playSound(); switchTab('practice')" class="px-6 py-3 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 text-white font-semibold text-sm transition">Bắt đầu luyện tập</button>
         </div>
     </section>
 </main>
-
-<!-- FLOATING BOTTOM GLASS PILL SEARCH BAR -->
-<div class="fixed bottom-4 sm:bottom-6 inset-x-0 z-40 px-4 flex justify-center pointer-events-none">
-    <div class="floating-search-pill pointer-events-auto w-full max-w-xl rounded-full px-4 py-2.5 flex items-center space-x-3">
-        <div class="w-8 h-8 rounded-full bg-gradient-to-tr from-violet-600/40 to-sky-500/40 border border-violet-400/30 flex items-center justify-center text-lavender-200 shrink-0">
-            <i data-lucide="search" class="w-4 h-4"></i>
-        </div>
-        <input
-            type="text"
-            id="floating-search-input"
-            oninput="handleFloatingSearch(this.value)"
-            placeholder="Tìm từ tiếng Anh, nghĩa hoặc từ đồng nghĩa... ( / )"
-            class="flex-1 bg-transparent text-white placeholder-slate-400 text-sm font-medium focus:outline-none min-w-0"
-        >
-        <button
-            type="button"
-            id="clear-search-btn"
-            onclick="playSound(); clearSearch()"
-            title="Xóa nhanh"
-            class="hidden p-1.5 rounded-full bg-slate-800/90 hover:bg-rose-600/80 text-slate-300 hover:text-white transition shrink-0"
-        >
-            <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-    </div>
-</div>
 
 <!-- Scope Selection Modal for Practice -->
 <div id="scope-selection-modal" class="fixed inset-0 z-50 hidden bg-slate-950/70 backdrop-blur-sm flex items-center justify-center p-4">
@@ -864,7 +838,7 @@
             <div id="date-selector-subview" class="hidden p-3 bg-slate-900 rounded-xl space-y-3 border border-slate-800">
                 <label class="block text-xs font-semibold text-slate-300">Chọn ngày (DD - MM - YYYY):</label>
                 <select id="practice-date-select" class="w-full px-3 py-2 rounded-lg bg-slate-800 border border-slate-700 text-xs text-white focus:outline-none focus:ring-2 focus:ring-violet-500"></select>
-                <button onclick="playSound(); startQuizWithDate()" class="w-full py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs font-bold transition shadow">Bắt đầu với ngày này</button>
+                <button onclick="playSound(); startQuizWithDate()" class="w-full py-2 bg-violet-600 hover:bg-violet-500 text-white rounded-lg text-xs font-bold transition">Bắt đầu với ngày này</button>
             </div>
             <button onclick="playSound(); startPracticeWithScope('week')" class="w-full p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-700/80 border border-slate-700 text-left transition flex items-center justify-between group">
                 <div class="flex items-center space-x-3">
@@ -984,7 +958,7 @@
             </div>
             <div class="flex items-center justify-end space-x-3 pt-4 border-t border-slate-700">
                 <button onclick="playSound(); cancelEditWord()" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-300 transition">Hủy</button>
-                <button onclick="playSound(); saveNewOrEditedWord()" id="btn-save-word" class="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-xs font-bold text-white transition shadow-lg flex items-center space-x-1.5">
+                <button onclick="playSound(); saveNewOrEditedWord()" id="btn-save-word" class="px-5 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-xs font-bold text-white transition flex items-center space-x-1.5">
                     <i data-lucide="save" class="w-4 h-4"></i><span>Lưu & Đồng bộ</span>
                 </button>
             </div>
@@ -993,7 +967,7 @@
 </div>
 
 <!-- PDF EXPORT & PREVIEW MODAL -->
-<div id="pdf-export-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-md flex items-center justify-center p-2 sm:p-4">
+<div id="pdf-export-modal" class="fixed inset-0 z-50 hidden bg-slate-950/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
     <div class="bg-slate-900 border border-violet-500/30 w-full max-w-5xl max-h-[95vh] rounded-3xl shadow-2xl flex flex-col overflow-hidden">
         <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-900/95">
             <div class="flex items-center space-x-3">
@@ -1009,7 +983,7 @@
                 <select id="pdf-scope-select" onchange="renderPdfPreviewContent()" class="px-3 py-2 rounded-xl bg-slate-800 border border-violet-500/30 text-xs font-semibold text-white focus:outline-none focus:ring-2 focus:ring-violet-500">
                     <option value="all">Toàn bộ từ đã lưu</option>
                 </select>
-                <button onclick="playSound(); downloadPdfFile()" id="btn-download-pdf" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white text-xs font-bold flex items-center space-x-1.5 shadow-lg transition">
+                <button onclick="playSound(); downloadPdfFile()" id="btn-download-pdf" class="px-4 py-2 rounded-xl bg-gradient-to-r from-violet-600 to-blue-600 hover:from-violet-500 hover:to-blue-500 text-white text-xs font-bold flex items-center space-x-1.5 transition">
                     <i data-lucide="download" class="w-4 h-4"></i>
                     <span>Tải file PDF</span>
                 </button>
@@ -1025,13 +999,26 @@
 </div>
 
 <!-- Toast Container -->
-<div id="toast-container" class="fixed bottom-24 right-4 sm:right-6 z-[110] flex flex-col space-y-2 pointer-events-none max-w-[90vw]"></div>
+<div id="toast-container" class="fixed bottom-5 right-4 sm:right-6 z-[110] flex flex-col space-y-2 pointer-events-none max-w-[90vw]"></div>
 
 <script>
-    // --- Floating Search Bar Controller ---
-    function handleFloatingSearch(val) {
-        if (currentTab !== 'search') switchTab('search');
-        handleSearch(val);
+    // Hàm gọi Lucide an toàn khi script defer tải xong
+    function refreshIcons() {
+        if (window.lucide && typeof window.lucide.createIcons === 'function') {
+            window.lucide.createIcons();
+        }
+    }
+
+    // --- Header Search Bar Controller với Debounce tăng tốc độ ---
+    let searchDebounceTimer = null;
+    function handleHeaderSearch(val) {
+        const q = val.trim();
+        document.getElementById('clear-search-btn').classList.toggle('hidden', q.length === 0);
+        clearTimeout(searchDebounceTimer);
+        searchDebounceTimer = setTimeout(() => {
+            if (currentTab !== 'search') switchTab('search');
+            handleSearch(val);
+        }, 120);
     }
 
     // --- Global Loading Overlay Controller ---
@@ -1040,7 +1027,7 @@
         document.getElementById('loading-title').innerText = title;
         document.getElementById('loading-subtitle').innerText = subtitle;
         overlay.classList.remove('hidden');
-        lucide.createIcons();
+        refreshIcons();
     }
     function hideLoading() {
         document.getElementById('global-loading-overlay').classList.add('hidden');
@@ -1055,7 +1042,7 @@
             document.getElementById('confirm-modal-message').innerText = message;
             document.getElementById('confirm-modal-ok-btn').innerText = okText;
             document.getElementById('custom-confirm-modal').classList.remove('hidden');
-            lucide.createIcons();
+            refreshIcons();
         });
     }
     function resolveConfirmModal(result) {
@@ -1086,14 +1073,14 @@
         const activeTag = document.activeElement.tagName.toLowerCase();
         if (e.key === '/' && activeTag !== 'input' && activeTag !== 'textarea' && activeTag !== 'select') {
             e.preventDefault();
-            document.getElementById('floating-search-input').focus();
+            document.getElementById('header-search-input').focus();
         } else if (e.key === 'Escape') {
             closeWordModal();
             closePdfExportModal();
             closeScopeModal();
             closeDrawer();
             resolveConfirmModal(false);
-            document.getElementById('floating-search-input').blur();
+            document.getElementById('header-search-input').blur();
         }
     });
 
@@ -1148,7 +1135,7 @@
                 if (enVoice) utterance.voice = enVoice;
                 window._currentUtterance = utterance;
                 window.speechSynthesis.speak(utterance);
-            }, 60);
+            }, 40);
         } catch (err) {
             showToast("Không thể phát âm lúc này.", "error");
         }
@@ -1169,7 +1156,7 @@
         const drawer = document.getElementById('side-drawer');
         backdrop.classList.add('opacity-0');
         drawer.classList.add('-translate-x-full');
-        setTimeout(() => backdrop.classList.add('hidden'), 300);
+        setTimeout(() => backdrop.classList.add('hidden'), 260);
     }
 
     // --- Sample Vocabulary Data ---
@@ -1289,7 +1276,7 @@
         document.getElementById('wotd-word').innerText = getVal(currentWotdWord, ['english', 'từ vựng', 'word']);
         document.getElementById('wotd-ipa').innerText = getVal(currentWotdWord, ['ipa', 'phiên âm']);
         document.getElementById('wotd-meaning').innerText = getVal(currentWotdWord, ['vietnamese', 'tiếng việt', 'meaning']);
-        lucide.createIcons();
+        refreshIcons();
     }
     function speakWotd() { if (currentWotdWord) speakWord(getVal(currentWotdWord, ['english', 'từ vựng', 'word'])); }
     function openWotdDetail() { if (currentWotdWord) openWordModal(encodeURIComponent(getVal(currentWotdWord, ['english', 'từ vựng', 'word']))); }
@@ -1311,7 +1298,7 @@
         renderLookupQueue();
         renderQuizHistory();
         if (HARDCODED_SCRIPT_URL && !HARDCODED_SCRIPT_URL.includes("...")) syncData(true);
-        lucide.createIcons();
+        refreshIcons();
     });
 
     function checkAndUpdateStreak() {
@@ -1324,7 +1311,7 @@
             }
             localStorage.setItem('vocab_study_streak', JSON.stringify(studyStreak));
         }
-        document.getElementById('streak-counter').innerText = `Chuỗi: ${studyStreak.count} ngày`;
+        document.getElementById('streak-counter').innerText = `${studyStreak.count} ngày`;
         document.getElementById('mobile-streak-counter').innerText = `${studyStreak.count} ngày liên tiếp`;
     }
 
@@ -1356,7 +1343,7 @@
         else if (tabId === 'lookup') renderLookupQueue();
         else if (tabId === 'history') { updateBadges(); renderQuizHistory(); }
         else if (tabId === 'practice') exitQuiz();
-        lucide.createIcons();
+        refreshIcons();
         window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -1368,7 +1355,7 @@
         toast.className = `flex items-center space-x-3 px-4 py-3 rounded-2xl shadow-xl pointer-events-auto transform translate-y-2 opacity-0 transition-all duration-300 ${bgClass}`;
         toast.innerHTML = `<i data-lucide="${icon}" class="w-5 h-5 shrink-0"></i><span class="text-xs sm:text-sm font-medium">${message}</span>`;
         container.appendChild(toast);
-        lucide.createIcons();
+        refreshIcons();
         setTimeout(() => toast.classList.remove('translate-y-2', 'opacity-0'), 10);
         setTimeout(() => { toast.classList.add('translate-y-2', 'opacity-0'); setTimeout(() => toast.remove(), 300); }, 3200);
     }
@@ -1462,13 +1449,13 @@
         const q = query.trim();
         currentSearchQuery = q;
         document.getElementById('clear-search-btn').classList.toggle('hidden', q.length === 0);
-        const fInput = document.getElementById('floating-search-input');
-        if (fInput && fInput.value !== query) fInput.value = query;
+        const hInput = document.getElementById('header-search-input');
+        if (hInput && hInput.value !== query) hInput.value = query;
         renderSearchResults(q);
     }
     function clearSearch() {
-        const fInput = document.getElementById('floating-search-input');
-        if (fInput) { fInput.value = ''; fInput.focus(); }
+        const hInput = document.getElementById('header-search-input');
+        if (hInput) { hInput.value = ''; hInput.focus(); }
         currentSearchQuery = '';
         document.getElementById('clear-search-btn').classList.add('hidden');
         renderSearchResults('');
@@ -1499,7 +1486,7 @@
         }
         emptyState.classList.add('hidden');
         container.innerHTML = lookupQueue.map(word => `
-            <div class="glass-card p-4 rounded-2xl flex items-center justify-between space-x-3 group">
+            <div class="glass-card hover-card p-4 rounded-2xl flex items-center justify-between space-x-3 group">
                 <div class="flex items-center space-x-3 cursor-pointer flex-1" onclick="playSound(); openAddWordModalWithQuery('${escapeJsArg(word)}')">
                     <div class="w-10 h-10 rounded-xl bg-amber-900/40 text-amber-400 flex items-center justify-center"><i data-lucide="help-circle" class="w-5 h-5"></i></div>
                     <div>
@@ -1513,7 +1500,7 @@
                 </div>
             </div>
         `).join('');
-        lucide.createIcons();
+        refreshIcons();
     }
 
     function removeFromLookupQueue(word) {
@@ -1558,7 +1545,7 @@
 
         if (currentTopic === 'all' && filteredLookup.length > 0) {
             htmlContent += filteredLookup.map(word => `
-                <div class="glass-card p-5 rounded-3xl border-l-4 border-l-amber-400 flex flex-col justify-between space-y-4">
+                <div class="glass-card hover-card p-5 rounded-3xl border-l-4 border-l-amber-400 flex flex-col justify-between space-y-4">
                     <div class="space-y-3">
                         <div class="flex items-start justify-between">
                             <h3 class="english-word-tag">${escapeHtml(word)}</h3>
@@ -1585,12 +1572,12 @@
             const isSaved = saveCount > 0;
 
             return `
-                <div class="glass-card p-5 rounded-3xl hover:-translate-y-1 transition flex flex-col justify-between space-y-4 group">
+                <div class="glass-card hover-card p-5 rounded-3xl flex flex-col justify-between space-y-4 group">
                     <div class="space-y-3">
                         <div class="flex items-start justify-between gap-2">
                             <div>
                                 <div class="flex items-center space-x-1.5 flex-wrap gap-y-1.5">
-                                    <span onclick="playSound(); openWordModal('${encodeURIComponent(word)}')" class="english-word-tag cursor-pointer hover:scale-105 transition">${escapeHtml(word)}</span>
+                                    <span onclick="playSound(); openWordModal('${encodeURIComponent(word)}')" class="english-word-tag cursor-pointer">${escapeHtml(word)}</span>
                                     <button onclick="playSound(); speakWord('${escapeJsArg(word)}')" class="p-1.5 rounded-lg bg-violet-600/30 text-lavender-200 hover:bg-violet-600/60 transition" title="Nghe phát âm">
                                         <i data-lucide="volume-2" class="w-3.5 h-3.5"></i>
                                     </button>
@@ -1622,7 +1609,7 @@
         }).join('');
 
         grid.innerHTML = htmlContent;
-        lucide.createIcons();
+        refreshIcons();
     }
 
     function findWordByString(wordStr) {
@@ -1668,7 +1655,7 @@
         document.getElementById('modal-view-content').classList.remove('hidden');
         document.getElementById('modal-edit-form').classList.add('hidden');
         document.getElementById('word-detail-modal').classList.remove('hidden');
-        lucide.createIcons();
+        refreshIcons();
     }
 
     async function deleteWordCompletely(wordStr) {
@@ -1714,7 +1701,7 @@
         document.getElementById('modal-view-content').classList.add('hidden');
         document.getElementById('modal-edit-form').classList.remove('hidden');
         document.getElementById('word-detail-modal').classList.remove('hidden');
-        lucide.createIcons();
+        refreshIcons();
     }
     function openAddWordModalWithQuery(queryWord) { openAddWordModal(); document.getElementById('edit-word').value = queryWord; }
     function closeWordModal() { document.getElementById('word-detail-modal').classList.add('hidden'); }
@@ -1740,7 +1727,7 @@
         document.getElementById('modal-view-header').classList.add('hidden');
         document.getElementById('modal-view-content').classList.add('hidden');
         document.getElementById('modal-edit-form').classList.remove('hidden');
-        lucide.createIcons();
+        refreshIcons();
     }
     function cancelEditWord() { isCreatingNewWord ? closeWordModal() : openWordModal(currentEditingWordOriginal); }
 
@@ -1890,7 +1877,7 @@
                             const type = getVal(item, ['type', 'từ loại', 'loại từ']);
                             const ipa = getVal(item, ['ipa', 'phiên âm']);
                             return `
-                                <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 flex flex-col justify-between space-y-3">
+                                <div class="p-4 rounded-2xl bg-slate-900/80 border border-slate-800 hover:border-slate-600 transition flex flex-col justify-between space-y-3">
                                     <div>
                                         <div class="flex items-center justify-between gap-2">
                                             <div class="flex items-center space-x-2">
@@ -1913,7 +1900,7 @@
                 </div>
             `;
         }).join('');
-        lucide.createIcons();
+        refreshIcons();
         updateBadges();
     }
 
@@ -1953,7 +1940,7 @@
         if (defaultScope && (defaultScope === 'all' || dates.includes(defaultScope))) select.value = defaultScope;
         renderPdfPreviewContent();
         document.getElementById('pdf-export-modal').classList.remove('hidden');
-        lucide.createIcons();
+        refreshIcons();
     }
     function closePdfExportModal() { document.getElementById('pdf-export-modal').classList.add('hidden'); }
 
@@ -2060,7 +2047,7 @@
             : dates.map(d => `<option value="${d}">${formatDateVN(d)} (${savedWordsByDate[d].length} từ)</option>`).join('');
         document.getElementById('date-selector-subview').classList.add('hidden');
         document.getElementById('scope-selection-modal').classList.remove('hidden');
-        lucide.createIcons();
+        refreshIcons();
     }
     function closeScopeModal() { document.getElementById('scope-selection-modal').classList.add('hidden'); }
 
@@ -2120,7 +2107,7 @@
         document.getElementById('flashcard-prev-btn').disabled = flashcardIndex === 0;
         document.getElementById('flashcard-prev-btn').style.opacity = flashcardIndex === 0 ? '0.5' : '1';
         speakWord(word, 0.9);
-        lucide.createIcons();
+        refreshIcons();
     }
     function speakFlashcardCurrent(rate = 0.9) { speakWord(getVal(currentFlashcards[flashcardIndex], ['english', 'từ vựng', 'word']), rate); }
     function nextFlashcard() {
@@ -2159,7 +2146,7 @@
         document.getElementById('spelling-full-answer-card').classList.add('hidden');
         document.getElementById('spelling-submit-btn').classList.remove('hidden');
         document.getElementById('spelling-next-btn').classList.add('hidden');
-        lucide.createIcons();
+        refreshIcons();
     }
     function speakSpellingCurrent(rate = 0.88) { speakWord(getVal(spellingQuestions[spellingIndex], ['english', 'từ vựng', 'word']), rate); }
     function checkSpellingAnswer() {
@@ -2188,7 +2175,7 @@
         fullCard.innerHTML = renderFullWordInfoHtml(item, isCorrect ? "Thông tin chi tiết đáp án" : "Xem lại toàn bộ nội dung từ vựng", isCorrect);
         document.getElementById('spelling-submit-btn').classList.add('hidden');
         document.getElementById('spelling-next-btn').classList.remove('hidden');
-        lucide.createIcons();
+        refreshIcons();
     }
     function nextSpellingQuestion() {
         spellingIndex++;
@@ -2206,7 +2193,7 @@
             document.getElementById('result-percent').innerText = `${percent}%`;
             document.getElementById('quiz-result-view').classList.remove('hidden');
             try { confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } }); } catch (e) {}
-            lucide.createIcons();
+            refreshIcons();
         }
     }
 
@@ -2256,7 +2243,7 @@
         document.getElementById('quiz-options-grid').innerHTML = q.options.map(opt => `
             <button onclick="playSound(); handleAnswerSelection(this, '${escapeJsArg(opt)}', '${escapeJsArg(q.correctAnswer)}')" class="quiz-option-btn p-4 rounded-2xl bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-left transition font-semibold text-sm sm:text-base text-white">${escapeHtml(opt)}</button>
         `).join('');
-        lucide.createIcons();
+        refreshIcons();
     }
 
     function handleAnswerSelection(btn, selected, correct) {
@@ -2265,14 +2252,14 @@
         const item = currentQuiz.questions[currentQuiz.currentIndex].item;
 
         if (isCorrect) {
-            btn.className = "quiz-option-btn p-4 rounded-2xl bg-emerald-600 border border-emerald-400 text-left font-semibold text-sm sm:text-base text-white shadow-lg";
+            btn.className = "quiz-option-btn p-4 rounded-2xl bg-emerald-600 border border-emerald-400 text-left font-semibold text-sm sm:text-base text-white";
             currentQuiz.score += 10; currentQuiz.correctCount++;
             document.getElementById('quiz-score').innerText = currentQuiz.score;
             showToast("Chính xác!", "success");
         } else {
-            btn.className = "quiz-option-btn p-4 rounded-2xl bg-rose-600 border border-rose-400 text-left font-semibold text-sm sm:text-base text-white shadow-lg";
+            btn.className = "quiz-option-btn p-4 rounded-2xl bg-rose-600 border border-rose-400 text-left font-semibold text-sm sm:text-base text-white";
             document.querySelectorAll('.quiz-option-btn').forEach(b => {
-                if (b.innerText.trim() === correct.trim()) b.className = "quiz-option-btn p-4 rounded-2xl bg-emerald-600 border border-emerald-400 text-left font-semibold text-sm sm:text-base text-white shadow-lg";
+                if (b.innerText.trim() === correct.trim()) b.className = "quiz-option-btn p-4 rounded-2xl bg-emerald-600 border border-emerald-400 text-left font-semibold text-sm sm:text-base text-white";
             });
         }
 
@@ -2284,7 +2271,7 @@
         );
         fullCardContainer.classList.remove('hidden');
         document.getElementById('quiz-next-btn').classList.remove('hidden');
-        lucide.createIcons();
+        refreshIcons();
     }
 
     function nextQuizQuestion() {
@@ -2302,7 +2289,7 @@
             document.getElementById('result-percent').innerText = `${percent}%`;
             document.getElementById('quiz-result-view').classList.remove('hidden');
             try { confetti({ particleCount: 100, spread: 80, origin: { y: 0.6 } }); } catch (e) {}
-            lucide.createIcons();
+            refreshIcons();
         }
     }
 
@@ -2318,7 +2305,7 @@
         if (!quizHistory || quizHistory.length === 0) { container.innerHTML = ''; emptyState.classList.remove('hidden'); return; }
         emptyState.classList.add('hidden');
         container.innerHTML = quizHistory.map(h => `
-            <div class="glass-card p-4 rounded-2xl flex items-center justify-between">
+            <div class="glass-card hover-card p-4 rounded-2xl flex items-center justify-between">
                 <div class="flex items-center space-x-3">
                     <div class="w-10 h-10 rounded-xl bg-emerald-900/50 text-emerald-400 flex items-center justify-center"><i data-lucide="award" class="w-5 h-5"></i></div>
                     <div>
@@ -2332,7 +2319,7 @@
                 </div>
             </div>
         `).join('');
-        lucide.createIcons();
+        refreshIcons();
     }
     async function clearQuizHistory() {
         const ok = await askConfirm("Xóa lịch sử làm bài", "Bạn có chắc chắn muốn xóa toàn bộ lịch sử luyện tập?");
