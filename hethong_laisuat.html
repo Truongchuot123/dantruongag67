@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi" class="h-full bg-[#030712] text-slate-100">
+<html lang="vi" class="h-full bg-slate-50 text-slate-900">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -60,45 +60,49 @@
     <style>
         body {
             font-family: 'Plus Jakarta Sans', sans-serif;
-            background-color: #030712;
+            background-color: #f4f7fb;
             background-image: 
-                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.1) 0px, transparent 50%),
-                radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.1) 0px, transparent 50%),
-                radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.06) 0px, transparent 50%);
+                radial-gradient(at 0% 0%, rgba(16, 185, 129, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(99, 102, 241, 0.12) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(14, 165, 233, 0.08) 0px, transparent 50%);
             background-attachment: fixed;
+            color: #0f172a;
             overflow-x: hidden;
         }
         .font-mono-num { font-family: 'JetBrains Mono', monospace; font-variant-numeric: tabular-nums; }
 
         /* Custom Scrollbar */
         ::-webkit-scrollbar { width: 6px; height: 6px; }
-        ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.3); }
-        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.25); border-radius: 99px; }
-        ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.45); }
+        ::-webkit-scrollbar-track { background: rgba(226, 232, 240, 0.5); }
+        ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.55); border-radius: 99px; }
+        ::-webkit-scrollbar-thumb:hover { background: rgba(100, 116, 139, 0.75); }
 
-        /* Modern Bento Glass Cards */
+        /* Modern Bento Light Glass Cards */
         .bento-card {
-            background: linear-gradient(145deg, rgba(17, 24, 39, 0.78), rgba(9, 13, 22, 0.88));
-            backdrop-filter: blur(22px);
-            -webkit-backdrop-filter: blur(22px);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            box-shadow: 0 20px 40px -15px rgba(0, 0, 0, 0.65), inset 0 1px 0 0 rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.88);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(226, 232, 240, 0.95);
+            box-shadow: 0 12px 32px -10px rgba(15, 23, 42, 0.07), 0 2px 6px -1px rgba(15, 23, 42, 0.04);
             transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.28s ease;
         }
         .bento-card:hover {
-            border-color: rgba(255, 255, 255, 0.15);
+            border-color: rgba(203, 213, 225, 1);
+            box-shadow: 0 18px 38px -12px rgba(15, 23, 42, 0.1), 0 4px 10px -2px rgba(15, 23, 42, 0.05);
         }
 
         /* Hero Cards */
         .hero-emerald {
-            background: linear-gradient(135deg, rgba(6, 78, 59, 0.6) 0%, rgba(15, 23, 42, 0.92) 65%, rgba(6, 95, 70, 0.4) 100%);
-            border: 1px solid rgba(52, 211, 153, 0.28);
-            box-shadow: 0 25px 50px -12px rgba(16, 185, 129, 0.22), inset 0 1px 0 0 rgba(167, 243, 208, 0.18);
+            background: linear-gradient(135deg, #059669 0%, #047857 55%, #0f766e 100%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 20px 45px -12px rgba(5, 150, 105, 0.32), inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+            color: #ffffff;
         }
         .hero-indigo {
-            background: linear-gradient(135deg, rgba(49, 46, 129, 0.6) 0%, rgba(15, 23, 42, 0.92) 65%, rgba(67, 56, 202, 0.4) 100%);
-            border: 1px solid rgba(129, 140, 248, 0.28);
-            box-shadow: 0 25px 50px -12px rgba(99, 102, 241, 0.22), inset 0 1px 0 0 rgba(199, 210, 254, 0.18);
+            background: linear-gradient(135deg, #4f46e5 0%, #4338ca 55%, #6366f1 100%);
+            border: 1px solid rgba(255, 255, 255, 0.25);
+            box-shadow: 0 20px 45px -12px rgba(79, 70, 229, 0.32), inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
+            color: #ffffff;
         }
 
         /* Inputs */
@@ -107,32 +111,32 @@
         input[type="number"] { -moz-appearance: textfield; }
 
         .modern-input {
-            background: rgba(3, 7, 18, 0.7);
-            border: 1px solid rgba(71, 85, 105, 0.45);
-            color: #f8fafc;
+            background: #f8fafc;
+            border: 1px solid #cbd5e1;
+            color: #0f172a;
             transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
         }
         .modern-input:focus {
-            background: rgba(3, 7, 18, 0.98);
+            background: #ffffff;
             border-color: #10b981;
             box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.18);
             outline: none;
         }
         .modern-input-indigo:focus {
             border-color: #6366f1;
-            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.2);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.18);
         }
         .modern-input-rose:focus {
             border-color: #f43f5e;
-            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.2);
+            box-shadow: 0 0 0 3px rgba(244, 63, 94, 0.18);
         }
 
         /* Active Denomination Row Highlight */
         .denom-row-active {
-            background: linear-gradient(90deg, rgba(16, 185, 129, 0.11) 0%, rgba(16, 185, 129, 0.03) 100%);
+            background: linear-gradient(90deg, rgba(16, 185, 129, 0.12) 0%, rgba(16, 185, 129, 0.03) 100%);
         }
         .denom-row-active td:first-child {
-            border-left: 3px solid #10b981;
+            border-left: 3px solid #059669;
         }
 
         /* Micro-interactions */
@@ -150,48 +154,72 @@
         input[type=range]::-webkit-slider-runnable-track {
             height: 8px;
             border-radius: 99px;
-            background: rgba(30, 41, 59, 0.95);
-            border: 1px solid rgba(255,255,255,0.08);
+            background: #e2e8f0;
+            border: 1px solid #cbd5e1;
         }
         input[type=range]::-webkit-slider-thumb {
             -webkit-appearance: none;
             height: 20px;
             width: 20px;
             border-radius: 50%;
-            background: #818cf8;
-            border: 3px solid #0f172a;
-            box-shadow: 0 0 14px rgba(99, 102, 241, 0.9);
+            background: #4f46e5;
+            border: 3px solid #ffffff;
+            box-shadow: 0 2px 10px rgba(79, 70, 229, 0.5);
             cursor: pointer;
             margin-top: -7px;
             transition: transform 0.15s ease;
         }
-        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.22); }
+        input[type=range]::-webkit-slider-thumb:hover { transform: scale(1.2); }
 
         /* PDF Export Container */
+        #pdf-export-wrapper { display: none; }
         #pdf-export-container {
-            position: absolute; left: -9999px; top: -9999px; z-index: -9999; width: 210mm;
-            background: #ffffff !important; color: #000000 !important; padding: 15mm 18mm;
-            box-sizing: border-box; font-family: Arial, sans-serif;
+            width: 190mm;
+            background: #ffffff !important;
+            color: #000000 !important;
+            padding: 12mm 14mm;
+            box-sizing: border-box;
+            font-family: Arial, 'Helvetica Neue', sans-serif;
+            line-height: 1.4;
         }
-        #pdf-export-container * { color: #000000 !important; border-color: #000000 !important; }
-        #pdf-export-container table.pdf-table { width: 100%; border-collapse: collapse; margin-top: 10px; margin-bottom: 15px; border: 1px solid #000000 !important; }
-        #pdf-export-container table.pdf-table th, #pdf-export-container table.pdf-table td { border: 1px solid #000000 !important; padding: 7px 8px; font-size: 12px; }
-        #pdf-export-container table.pdf-table th { background-color: #f1f5f9 !important; font-weight: 700; text-align: center; }
+        #pdf-export-container * {
+            color: #000000 !important;
+            border-color: #000000 !important;
+            box-shadow: none !important;
+        }
+        #pdf-export-container table.pdf-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 8px;
+            margin-bottom: 14px;
+            border: 1px solid #000000 !important;
+        }
+        #pdf-export-container table.pdf-table th,
+        #pdf-export-container table.pdf-table td {
+            border: 1px solid #000000 !important;
+            padding: 6px 8px;
+            font-size: 12px;
+        }
+        #pdf-export-container table.pdf-table th {
+            background-color: #f1f5f9 !important;
+            font-weight: 700;
+            text-align: center;
+        }
 
-        /* Custom SweetAlert2 Dark Glass Theme */
+        /* Custom SweetAlert2 Light Glass Theme */
         .swal2-popup.fintrack-swal {
-            background: linear-gradient(145deg, rgba(17, 24, 39, 0.96), rgba(9, 13, 22, 0.98)) !important;
-            backdrop-filter: blur(24px) !important;
-            border: 1px solid rgba(255, 255, 255, 0.12) !important;
+            background: rgba(255, 255, 255, 0.98) !important;
+            backdrop-filter: blur(20px) !important;
+            border: 1px solid #e2e8f0 !important;
             border-radius: 24px !important;
-            color: #f8fafc !important;
-            box-shadow: 0 25px 60px -15px rgba(0, 0, 0, 0.85) !important;
+            color: #0f172a !important;
+            box-shadow: 0 25px 60px -15px rgba(15, 23, 42, 0.18) !important;
             padding: 1.5rem !important;
             max-width: 560px !important;
             width: 95% !important;
         }
         .swal2-title.fintrack-swal-title {
-            color: #ffffff !important;
+            color: #0f172a !important;
             font-size: 1.1rem !important;
             font-weight: 800 !important;
             padding: 0 0 0.5rem 0 !important;
@@ -199,13 +227,13 @@
         .swal2-html-container.fintrack-swal-html {
             margin: 0.5rem 0 0 0 !important;
             padding: 0 !important;
-            color: #cbd5e1 !important;
+            color: #334155 !important;
             text-align: left !important;
             overflow-x: auto !important;
         }
         .swal2-confirm.fintrack-swal-btn {
             background: linear-gradient(135deg, #10b981, #059669) !important;
-            color: #030712 !important;
+            color: #ffffff !important;
             font-weight: 800 !important;
             font-size: 0.78rem !important;
             padding: 0.65rem 1.5rem !important;
@@ -214,30 +242,30 @@
         }
     </style>
 </head>
-<body class="min-h-full flex flex-col antialiased selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="min-h-full flex flex-col antialiased selection:bg-emerald-500/20 selection:text-emerald-900">
 
     <!-- Floating Glass Header -->
     <header class="sticky top-0 z-40 px-4 sm:px-6 lg:px-8 pt-3 pb-2">
         <div class="max-w-7xl mx-auto bento-card rounded-2xl px-4 sm:px-6 py-3 flex flex-wrap justify-between items-center gap-3">
             <!-- Brand -->
             <div class="flex items-center gap-3.5">
-                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-indigo-500 p-[1px] shadow-lg shadow-emerald-500/25">
-                    <div class="w-full h-full bg-slate-950/90 rounded-[11px] flex items-center justify-center">
-                        <i class="fa-solid fa-layer-group text-lg bg-gradient-to-tr from-emerald-400 to-indigo-400 bg-clip-text text-transparent"></i>
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-tr from-emerald-500 via-teal-400 to-indigo-500 p-[1.5px] shadow-md shadow-emerald-500/20">
+                    <div class="w-full h-full bg-white rounded-[10px] flex items-center justify-center">
+                        <i class="fa-solid fa-layer-group text-lg bg-gradient-to-tr from-emerald-600 to-indigo-600 bg-clip-text text-transparent"></i>
                     </div>
                 </div>
                 <div>
                     <div class="flex items-center gap-2">
-                        <h1 class="font-extrabold text-xl tracking-tight text-white">FinTrack <span class="text-emerald-400">Pro</span></h1>
+                        <h1 class="font-extrabold text-xl tracking-tight text-slate-900">FinTrack <span class="text-emerald-600">Pro</span></h1>
                     </div>
                 </div>
             </div>
             <div class="flex items-center gap-2 sm:gap-3">
-                <div class="flex items-center gap-1.5 bg-slate-950/90 p-1.5 rounded-xl border border-white/10">
-                    <button id="module-counter" onclick="switchModule('counter')" class="px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/25">
+                <div class="flex items-center gap-1.5 bg-slate-100 p-1.5 rounded-xl border border-slate-200">
+                    <button id="module-counter" onclick="switchModule('counter')" class="px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-emerald-600 text-white shadow-md shadow-emerald-600/25">
                         <i class="fa-solid fa-wallet"></i> Tiền Mặt
                     </button>
-                    <button id="module-savings" onclick="switchModule('savings')" class="px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all duration-300 flex items-center gap-2 btn-press">
+                    <button id="module-savings" onclick="switchModule('savings')" class="px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all duration-300 flex items-center gap-2 btn-press">
                         <i class="fa-solid fa-piggy-bank"></i> Tiết Kiệm
                     </button>
                 </div>
@@ -255,52 +283,52 @@
             
             <!-- Sub-navigation & Quick Action -->
             <div class="flex flex-wrap justify-between items-center gap-3">
-                <div class="inline-flex bg-slate-900/85 p-1 rounded-xl border border-white/10 gap-1">
-                    <button id="tab-counter-input" onclick="switchTab('counter-input')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-white/10 text-white shadow-sm">
+                <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm gap-1">
+                    <button id="tab-counter-input" onclick="switchTab('counter-input')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-slate-900 text-white shadow-sm">
                         <i class="fa-solid fa-calculator text-emerald-400"></i> Kiểm Kê
                     </button>
-                    <button id="tab-counter-stats" onclick="switchTab('counter-stats')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-chart-pie text-emerald-400"></i> Thống kê
+                    <button id="tab-counter-stats" onclick="switchTab('counter-stats')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-emerald-600"></i> Thống kê
                     </button>
-                    <button id="tab-counter-splitter" onclick="switchTab('counter-splitter')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-wand-magic-sparkles text-amber-400"></i> Tách Mệnh Giá
+                    <button id="tab-counter-splitter" onclick="switchTab('counter-splitter')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-wand-magic-sparkles text-amber-500"></i> Tách Mệnh Giá
                     </button>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <button onclick="triggerPrint()" class="bento-card hover:border-emerald-500/40 text-emerald-300 hover:text-white px-4 py-2 rounded-xl text-xs font-bold transition-all btn-press flex items-center gap-2">
-                        <i class="fa-solid fa-file-pdf text-rose-400"></i> Xuất PDF
+                    <button onclick="triggerPrint()" class="bento-card hover:border-emerald-400 text-slate-700 hover:text-emerald-700 px-4 py-2 rounded-xl text-xs font-bold transition-all btn-press flex items-center gap-2">
+                        <i class="fa-solid fa-file-pdf text-rose-500"></i> Xuất PDF
                     </button>
                 </div>
             </div>
 
             <!-- Hero Summary Card -->
             <div class="hero-emerald rounded-3xl p-6 sm:p-8 relative overflow-hidden">
-                <div class="absolute -right-12 -top-12 w-72 h-72 bg-emerald-400/15 rounded-full blur-3xl pointer-events-none"></div>
+                <div class="absolute -right-12 -top-12 w-72 h-72 bg-white/10 rounded-full blur-3xl pointer-events-none"></div>
                 <div class="relative z-10 grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
                     <div class="lg:col-span-7 space-y-3">
-                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/15 border border-emerald-400/25 text-emerald-300 text-xs font-bold">
-                            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/15 border border-white/25 text-white text-xs font-bold">
+                            <span class="w-2 h-2 rounded-full bg-emerald-200 animate-ping"></span>
                             SỐ DƯ QUỸ TIỀN MẶT HIỆN TẠI
                         </div>
                         <div class="text-4xl sm:text-6xl font-extrabold text-white font-mono-num tracking-tight" id="counter-grand-total">0 ₫</div>
-                        <p class="text-xs sm:text-sm text-emerald-200/85 font-medium flex items-center gap-2" id="counter-grand-words">
-                            <i class="fa-solid fa-comment-dollar text-emerald-400"></i> Bằng chữ: Không đồng
+                        <p class="text-xs sm:text-sm text-emerald-50 font-medium flex items-center gap-2" id="counter-grand-words">
+                            <i class="fa-solid fa-comment-dollar text-emerald-200"></i> Bằng chữ: Không đồng
                         </p>
                     </div>
 
                     <div class="lg:col-span-5 grid grid-cols-3 gap-3">
-                        <div class="bg-slate-950/65 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
-                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tổng Nạp Vào</p>
-                            <p class="text-sm sm:text-base font-extrabold text-emerald-400 font-mono-num mt-1" id="counter-total-in">0 ₫</p>
+                        <div class="bg-white/15 border border-white/20 rounded-2xl p-4 backdrop-blur-md">
+                            <p class="text-[10px] font-bold text-emerald-100 uppercase tracking-wider">Tổng Nạp Vào</p>
+                            <p class="text-sm sm:text-base font-extrabold text-white font-mono-num mt-1" id="counter-total-in">0 ₫</p>
                         </div>
-                        <div class="bg-slate-950/65 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
-                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tổng Đã Rút</p>
-                            <p class="text-sm sm:text-base font-extrabold text-rose-400 font-mono-num mt-1" id="counter-total-out">0 ₫</p>
+                        <div class="bg-white/15 border border-white/20 rounded-2xl p-4 backdrop-blur-md">
+                            <p class="text-[10px] font-bold text-emerald-100 uppercase tracking-wider">Tổng Đã Rút</p>
+                            <p class="text-sm sm:text-base font-extrabold text-rose-100 font-mono-num mt-1" id="counter-total-out">0 ₫</p>
                         </div>
-                        <div class="bg-slate-950/65 border border-white/10 rounded-2xl p-4 backdrop-blur-md">
-                            <p class="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Tổng Tờ Quỹ</p>
-                            <p class="text-sm sm:text-base font-extrabold text-sky-400 font-mono-num mt-1" id="counter-total-bills">0 tờ</p>
+                        <div class="bg-white/15 border border-white/20 rounded-2xl p-4 backdrop-blur-md">
+                            <p class="text-[10px] font-bold text-emerald-100 uppercase tracking-wider">Tổng Tờ Quỹ</p>
+                            <p class="text-sm sm:text-base font-extrabold text-sky-100 font-mono-num mt-1" id="counter-total-bills">0 tờ</p>
                         </div>
                     </div>
                 </div>
@@ -312,15 +340,15 @@
                     
                     <!-- Bảng đếm mệnh giá -->
                     <div class="lg:col-span-7 bento-card rounded-3xl overflow-hidden flex flex-col">
-                        <div class="p-5 border-b border-white/10 flex flex-wrap justify-between items-center gap-3 bg-white/[0.02]">
+                        <div class="p-5 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50/60">
                             <div>
-                                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-money-bills text-emerald-400"></i> BAGR ĐẾM TIỀN THEO MỆNH GIÁ
+                                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-money-bills text-emerald-600"></i> BẢNG ĐẾM TIỀN THEO MỆNH GIÁ
                                 </h3>
                             </div>
                             <div class="flex items-center gap-2">
-                                <span class="text-xs font-mono-num font-bold text-sky-300 bg-sky-500/10 border border-sky-500/20 px-3 py-1.5 rounded-xl" id="batch-bills-badge">0 tờ</span>
-                                <button onclick="clearCurrentBatch()" class="text-xs font-bold text-slate-300 hover:text-rose-400 bg-white/5 hover:bg-rose-500/10 px-3.5 py-2 rounded-xl border border-white/10 btn-press flex items-center gap-1.5">
+                                <span class="text-xs font-mono-num font-bold text-sky-700 bg-sky-50 border border-sky-200 px-3 py-1.5 rounded-xl" id="batch-bills-badge">0 tờ</span>
+                                <button onclick="clearCurrentBatch()" class="text-xs font-bold text-slate-600 hover:text-rose-600 bg-white hover:bg-rose-50 px-3.5 py-2 rounded-xl border border-slate-200 btn-press flex items-center gap-1.5">
                                     <i class="fa-solid fa-rotate-left"></i> Đặt lại
                                 </button>
                             </div>
@@ -329,28 +357,28 @@
                         <div class="overflow-x-auto flex-grow">
                             <table class="w-full text-left border-collapse">
                                 <thead>
-                                    <tr class="bg-slate-950/75 border-b border-white/10 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                                    <tr class="bg-slate-100/80 border-b border-slate-200 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
                                         <th class="py-3.5 px-3 text-center w-10">#</th>
                                         <th class="py-3.5 px-3 text-right">Mệnh Giá</th>
                                         <th class="py-3.5 px-3 text-center">Số Tờ</th>
                                         <th class="py-3.5 px-4 text-right">Thành Tiền</th>
                                     </tr>
                                 </thead>
-                                <tbody id="denom-table-body" class="divide-y divide-white/[0.05] text-sm"></tbody>
+                                <tbody id="denom-table-body" class="divide-y divide-slate-100 text-sm"></tbody>
                             </table>
                         </div>
 
                         <!-- Footer bảng đếm -->
-                        <div class="p-5 bg-slate-950/70 border-t border-white/10 flex flex-col sm:flex-row justify-between items-center gap-4">
+                        <div class="p-5 bg-slate-50/80 border-t border-slate-200 flex flex-col sm:flex-row justify-between items-center gap-4">
                             <div class="flex items-center gap-2 w-full sm:w-auto">
                                 <input type="number" id="custom-denom-input" placeholder="Mệnh giá khác..." class="modern-input px-3.5 py-2 rounded-xl text-xs font-mono-num w-full sm:w-40">
-                                <button onclick="addCustomDenom()" class="bg-white/10 hover:bg-white/15 text-emerald-400 px-3.5 py-2 rounded-xl text-xs font-bold btn-press shrink-0 border border-white/10">
+                                <button onclick="addCustomDenom()" class="bg-white hover:bg-emerald-50 text-emerald-700 px-3.5 py-2 rounded-xl text-xs font-bold btn-press shrink-0 border border-slate-200 shadow-sm">
                                     + Thêm
                                 </button>
                             </div>
-                            <div class="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto bg-emerald-500/15 px-4 py-2.5 rounded-2xl border border-emerald-500/30 animate-pulse-glow">
-                                <span class="text-xs font-bold text-emerald-200">Tổng Tiền:</span>
-                                <span class="text-xl font-extrabold text-emerald-400 font-mono-num" id="current-batch-total">0 ₫</span>
+                            <div class="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto bg-emerald-50 px-4 py-2.5 rounded-2xl border border-emerald-200">
+                                <span class="text-xs font-bold text-emerald-800">Tổng Tiền:</span>
+                                <span class="text-xl font-extrabold text-emerald-600 font-mono-num" id="current-batch-total">0 ₫</span>
                             </div>
                         </div>
                     </div>
@@ -358,32 +386,32 @@
                     <!-- Cột thao tác: Nạp quỹ / Rút tiền & Lịch sử -->
                     <div class="lg:col-span-5 space-y-6">
                         
-                        <!-- Card Giao Dịch Tiền Mặt (Chuyển đổi Nạp / Rút) -->
+                        <!-- Card Giao Dịch Tiền Mặt -->
                         <div class="bento-card p-6 rounded-3xl">
-                            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-950/90 rounded-2xl border border-white/10 mb-5">
-                                <button id="btn-cash-mode-in" type="button" onclick="switchCashMode('in')" class="py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 shadow-md">
+                            <div class="grid grid-cols-2 gap-1.5 p-1 bg-slate-100 rounded-2xl border border-slate-200 mb-5">
+                                <button id="btn-cash-mode-in" type="button" onclick="switchCashMode('in')" class="py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-sm">
                                     <i class="fa-solid fa-arrow-down-to-bracket"></i> Nạp / Kiểm Kê
                                 </button>
-                                <button id="btn-cash-mode-out" type="button" onclick="switchCashMode('out')" class="py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-white">
+                                <button id="btn-cash-mode-out" type="button" onclick="switchCashMode('out')" class="py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900">
                                     <i class="fa-solid fa-arrow-up-from-bracket"></i> Rút Tiền Mặt
                                 </button>
                             </div>
 
                             <!-- Form Nạp Quỹ -->
                             <div id="cash-panel-in" class="space-y-4">
-                                <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 flex justify-between items-center">
-                                    <span class="text-xs font-bold text-emerald-200">Số tiền:</span>
-                                    <span class="text-base font-extrabold text-emerald-400 font-mono-num" id="cash-in-preview">0 ₫</span>
+                                <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex justify-between items-center">
+                                    <span class="text-xs font-bold text-emerald-800">Số tiền:</span>
+                                    <span class="text-base font-extrabold text-emerald-600 font-mono-num" id="cash-in-preview">0 ₫</span>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ngày ghi nhận</label>
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ngày ghi nhận</label>
                                     <input type="date" id="counter-date" class="modern-input w-full px-4 py-2.5 rounded-xl text-sm font-mono-num">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ghi chú nguồn tiền</label>
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ghi chú nguồn tiền</label>
                                     <input type="text" id="counter-note" placeholder="VD: Doanh thu ca sáng, tiền quỹ..." class="modern-input w-full px-4 py-2.5 rounded-xl text-sm">
                                 </div>
-                                <button onclick="saveCounterSession('in')" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-500/25 btn-press flex items-center justify-center gap-2 text-sm">
+                                <button onclick="saveCounterSession('in')" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-600/20 btn-press flex items-center justify-center gap-2 text-sm">
                                     <i class="fa-solid fa-circle-plus"></i> Xác Nhận
                                 </button>
                             </div>
@@ -392,31 +420,31 @@
                             <div id="cash-panel-out" class="space-y-4 hidden">
                                 <div>
                                     <div class="flex justify-between items-center mb-1.5">
-                                        <label class="text-[11px] font-bold text-rose-300 uppercase tracking-wider">Số tiền muốn rút (VNĐ)</label>
-                                        <button type="button" onclick="fillCashFromBatch()" class="text-[11px] font-bold text-sky-400 hover:underline">
+                                        <label class="text-[11px] font-bold text-rose-600 uppercase tracking-wider">Số tiền muốn rút (VNĐ)</label>
+                                        <button type="button" onclick="fillCashFromBatch()" class="text-[11px] font-bold text-sky-600 hover:underline">
                                             Lấy từ bảng đếm
                                         </button>
                                     </div>
                                     <div class="relative">
-                                        <input type="text" id="cash-withdraw-amount" oninput="formatCurrencyInput(this)" placeholder="500.000" class="modern-input modern-input-rose w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-rose-400 text-lg pr-12">
-                                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold text-sm">₫</span>
+                                        <input type="text" id="cash-withdraw-amount" oninput="formatCurrencyInput(this)" placeholder="500.000" class="modern-input modern-input-rose w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-rose-600 text-lg pr-12">
+                                        <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold text-sm">₫</span>
                                     </div>
                                     <div class="flex flex-wrap gap-1.5 mt-2">
-                                        <button type="button" onclick="quickSetWithdraw('cash-withdraw-amount', 100000)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[11px] font-mono-num font-bold text-slate-300 border border-white/10 transition">+100k</button>
-                                        <button type="button" onclick="quickSetWithdraw('cash-withdraw-amount', 500000)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[11px] font-mono-num font-bold text-slate-300 border border-white/10 transition">+500k</button>
-                                        <button type="button" onclick="quickSetWithdraw('cash-withdraw-amount', 1000000)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[11px] font-mono-num font-bold text-slate-300 border border-white/10 transition">+1Tr</button>
-                                        <button type="button" onclick="setMaxCashWithdraw()" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-bold text-rose-300 border border-rose-500/30 transition">Rút hết quỹ</button>
+                                        <button type="button" onclick="quickSetWithdraw('cash-withdraw-amount', 100000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-[11px] font-mono-num font-bold text-slate-700 border border-slate-200 transition">+100k</button>
+                                        <button type="button" onclick="quickSetWithdraw('cash-withdraw-amount', 500000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-[11px] font-mono-num font-bold text-slate-700 border border-slate-200 transition">+500k</button>
+                                        <button type="button" onclick="quickSetWithdraw('cash-withdraw-amount', 1000000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-[11px] font-mono-num font-bold text-slate-700 border border-slate-200 transition">+1Tr</button>
+                                        <button type="button" onclick="setMaxCashWithdraw()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-600 border border-rose-200 transition">Rút hết quỹ</button>
                                     </div>
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ngày rút tiền</label>
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ngày rút tiền</label>
                                     <input type="date" id="cash-withdraw-date" class="modern-input modern-input-rose w-full px-4 py-2.5 rounded-xl text-sm font-mono-num">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Lý do rút tiền</label>
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Lý do rút tiền</label>
                                     <input type="text" id="cash-withdraw-note" placeholder="Nhập lý do rút tiền..." class="modern-input modern-input-rose w-full px-4 py-2.5 rounded-xl text-sm">
                                 </div>
-                                <button onclick="saveCounterSession('out')" class="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-rose-600/25 btn-press flex items-center justify-center gap-2 text-sm">
+                                <button onclick="saveCounterSession('out')" class="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-rose-600/20 btn-press flex items-center justify-center gap-2 text-sm">
                                     <i class="fa-solid fa-money-bill-transfer"></i> Xác Nhận
                                 </button>
                             </div>
@@ -424,17 +452,16 @@
 
                         <!-- Lịch sử biến động tiền mặt -->
                         <div class="bento-card p-6 rounded-3xl flex flex-col h-[380px]">
-                            <div class="flex justify-between items-center mb-3 pb-3 border-b border-white/10">
-                                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                                    <i class="fa-solid fa-clock-rotate-left text-slate-400"></i> Biến Động Số dư
+                            <div class="flex justify-between items-center mb-3 pb-3 border-b border-slate-200">
+                                <h3 class="text-sm font-extrabold text-slate-900 flex items-center gap-2">
+                                    <i class="fa-solid fa-clock-rotate-left text-slate-500"></i> Biến Động Số Dư
                                 </h3>
-                                <button onclick="confirmClearCounter()" class="text-xs text-rose-400 hover:text-rose-300 font-bold px-2.5 py-1 rounded-lg hover:bg-rose-500/10 transition">
+                                <button onclick="confirmClearCounter()" class="text-xs text-rose-600 hover:text-rose-700 font-bold px-2.5 py-1 rounded-lg hover:bg-rose-50 transition">
                                     <i class="fa-solid fa-trash-can mr-1"></i> Xóa tất cả
                                 </button>
                             </div>
-                            <!-- Thanh tìm kiếm nhanh -->
                             <div class="relative mb-3">
-                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-500 text-xs"></i>
+                                <i class="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-xs"></i>
                                 <input type="text" id="counter-search" oninput="updateCounterUI()" placeholder="Tìm theo ghi chú hoặc ngày..." class="modern-input w-full pl-9 pr-3 py-2 rounded-xl text-xs">
                             </div>
                             <div id="counter-sessions-list" class="space-y-2.5 overflow-y-auto pr-1 flex-grow"></div>
@@ -446,15 +473,15 @@
             <!-- VIEW 1.2: THỐNG KÊ TIỀN MẶT -->
             <div id="view-counter-stats" class="view-section space-y-6">
                 <div class="bento-card rounded-3xl overflow-hidden">
-                    <div class="p-5 border-b border-white/10 bg-white/[0.02]">
-                        <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                            <i class="fa-solid fa-layer-group text-emerald-400"></i> Cơ Cấu Mệnh Giá Đã Kiểm Kê
+                    <div class="p-5 border-b border-slate-200 bg-slate-50/60">
+                        <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-layer-group text-emerald-600"></i> Cơ Cấu Mệnh Giá Đã Kiểm Kê
                         </h3>
                     </div>
                     <div class="overflow-x-auto">
                         <table class="w-full text-left border-collapse min-w-[650px]">
                             <thead>
-                                <tr class="bg-slate-950/70 border-b border-white/10 text-[10px] font-extrabold text-slate-400 uppercase tracking-wider">
+                                <tr class="bg-slate-100/80 border-b border-slate-200 text-[10px] font-extrabold text-slate-500 uppercase tracking-wider">
                                     <th class="p-4 text-center w-14">STT</th>
                                     <th class="p-4 text-right">Mệnh Giá</th>
                                     <th class="p-4 text-center">Tổng Số Tờ</th>
@@ -463,22 +490,22 @@
                                     <th class="p-4 w-44">Phân Bổ</th>
                                 </tr>
                             </thead>
-                            <tbody id="aggregate-denom-table-body" class="divide-y divide-white/[0.05] text-sm font-mono-num"></tbody>
-                            <tfoot id="aggregate-denom-table-foot" class="bg-slate-950/80 font-mono-num font-extrabold"></tfoot>
+                            <tbody id="aggregate-denom-table-body" class="divide-y divide-slate-100 text-sm font-mono-num"></tbody>
+                            <tfoot id="aggregate-denom-table-foot" class="bg-slate-50 font-mono-num font-extrabold"></tfoot>
                         </table>
                     </div>
                 </div>
 
                 <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
                     <div class="bento-card p-6 rounded-3xl">
-                        <h3 class="text-sm font-extrabold text-white mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-simple text-emerald-400"></i> Số Lượng Tờ Theo Mệnh Giá
+                        <h3 class="text-sm font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-simple text-emerald-600"></i> Số Lượng Tờ Theo Mệnh Giá
                         </h3>
                         <div class="h-[300px] relative"><canvas id="counterDenomChart"></canvas></div>
                     </div>
                     <div class="bento-card p-6 rounded-3xl">
-                        <h3 class="text-sm font-extrabold text-white mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-line text-emerald-400"></i> Biến Động Số Dư Quỹ Tiền Mặt
+                        <h3 class="text-sm font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-line text-emerald-600"></i> Biến Động Số Dư Quỹ Tiền Mặt
                         </h3>
                         <div class="h-[300px] relative"><canvas id="counterTrendChart"></canvas></div>
                     </div>
@@ -488,23 +515,23 @@
             <!-- VIEW 1.3: CÔNG CỤ TÁCH / ĐỔI TIỀN THÔNG MINH -->
             <div id="view-counter-splitter" class="view-section">
                 <div class="bento-card p-6 sm:p-8 rounded-3xl max-w-3xl mx-auto space-y-6">
-                    <div class="flex items-center gap-4 pb-5 border-b border-white/10">
-                        <div class="w-12 h-12 rounded-2xl bg-amber-500/15 text-amber-400 flex items-center justify-center text-xl border border-amber-500/25">
+                    <div class="flex items-center gap-4 pb-5 border-b border-slate-200">
+                        <div class="w-12 h-12 rounded-2xl bg-amber-50 text-amber-600 flex items-center justify-center text-xl border border-amber-200">
                             <i class="fa-solid fa-wand-magic-sparkles"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-extrabold text-white">Công Cụ Đổi & Tách Mệnh Giá Tiền Tối Ưu</h3>
-                            <p class="text-xs text-slate-400">Tự động phân bổ số tiền lớn thành các tờ tiền ít nhất hoặc điền thẳng vào bảng đếm</p>
+                            <h3 class="text-lg font-extrabold text-slate-900">Công Cụ Đổi & Tách Mệnh Giá Tiền Tối Ưu</h3>
+                            <p class="text-xs text-slate-500">Tự động phân bổ số tiền lớn thành các tờ tiền ít nhất hoặc điền thẳng vào bảng đếm</p>
                         </div>
                     </div>
 
                     <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 items-end">
                         <div class="sm:col-span-2">
-                            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Nhập số tiền cần quy đổi (VNĐ)</label>
-                            <input type="text" id="splitter-amount-input" oninput="formatCurrencyInput(this); runMoneySplitter()" placeholder="VD: 13.870.000" class="modern-input w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-amber-400 text-xl">
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Nhập số tiền cần quy đổi (VNĐ)</label>
+                            <input type="text" id="splitter-amount-input" oninput="formatCurrencyInput(this); runMoneySplitter()" placeholder="VD: 13.870.000" class="modern-input w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-amber-600 text-xl">
                         </div>
                         <div>
-                            <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Mệnh giá tối đa dùng</label>
+                            <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Mệnh giá tối đa dùng</label>
                             <select id="splitter-max-denom" onchange="runMoneySplitter()" class="modern-input w-full px-4 py-3.5 rounded-xl font-mono-num font-bold text-sm">
                                 <option value="500000">500.000 ₫ (Tất cả)</option>
                                 <option value="200000">200.000 ₫</option>
@@ -514,12 +541,12 @@
                         </div>
                     </div>
 
-                    <div id="splitter-result-box" class="bg-slate-950/70 rounded-2xl border border-white/10 p-5 space-y-3">
+                    <div id="splitter-result-box" class="bg-slate-50 rounded-2xl border border-slate-200 p-5 space-y-3">
                         <p class="text-xs text-slate-500 text-center py-6">Nhập số tiền phía trên để xem phân bổ số tờ chi tiết...</p>
                     </div>
 
                     <div class="flex justify-end">
-                        <button onclick="applySplitterToBatch()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold px-6 py-3 rounded-xl shadow-lg shadow-amber-500/20 btn-press text-xs flex items-center gap-2">
+                        <button onclick="applySplitterToBatch()" class="bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-white font-extrabold px-6 py-3 rounded-xl shadow-lg shadow-amber-500/20 btn-press text-xs flex items-center gap-2">
                             <i class="fa-solid fa-file-import"></i> Đổ Kết Quả Vào Bảng Đếm
                         </button>
                     </div>
@@ -535,24 +562,27 @@
             
             <!-- Sub-navigation -->
             <div class="flex flex-wrap justify-between items-center gap-3">
-                <div class="inline-flex bg-slate-900/85 p-1 rounded-xl border border-white/10 gap-1">
-                    <button id="tab-dashboard" onclick="switchTab('dashboard')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-white/10 text-white shadow-sm">
+                <div class="inline-flex bg-white p-1 rounded-xl border border-slate-200 shadow-sm gap-1">
+                    <button id="tab-dashboard" onclick="switchTab('dashboard')" class="px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-slate-900 text-white shadow-sm">
                         <i class="fa-solid fa-chart-pie text-indigo-400"></i> Tổng Quan
                     </button>
-                    <button id="tab-transactions" onclick="switchTab('transactions')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-money-bill-transfer text-indigo-400"></i> Gửi & Rút Tiết Kiệm
+                    <button id="tab-transactions" onclick="switchTab('transactions')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-money-bill-transfer text-indigo-600"></i> Gửi & Rút Tiết Kiệm
                     </button>
-                    <button id="tab-settings" onclick="switchTab('settings')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2">
-                        <i class="fa-solid fa-sliders text-indigo-400"></i> Cấu Hìn
+                    <button id="tab-settings" onclick="switchTab('settings')" class="px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2">
+                        <i class="fa-solid fa-sliders text-indigo-600"></i> Cấu Hình
                     </button>
                 </div>
 
                 <div class="flex items-center gap-2">
-                    <div class="inline-flex rounded-xl p-1 bg-slate-900/90 border border-white/10">
-                        <button id="btn-calc-today" onclick="setCalculationTarget('today')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white">
+                    <button onclick="triggerPrintSavings()" class="bento-card hover:border-indigo-400 text-slate-700 hover:text-indigo-700 px-4 py-2 rounded-xl text-xs font-bold transition-all btn-press flex items-center gap-2">
+                        <i class="fa-solid fa-file-pdf text-rose-500"></i> Xuất PDF
+                    </button>
+                    <div class="inline-flex rounded-xl p-1 bg-white border border-slate-200 shadow-sm">
+                        <button id="btn-calc-today" onclick="setCalculationTarget('today')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900">
                             Hôm nay
                         </button>
-                        <button id="btn-calc-end" onclick="setCalculationTarget('end')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-500 text-white shadow">
+                        <button id="btn-calc-end" onclick="setCalculationTarget('end')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow">
                             Đáo hạn
                         </button>
                     </div>
@@ -566,60 +596,60 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
                     <div class="hero-indigo p-6 rounded-3xl relative overflow-hidden">
                         <div class="flex justify-between items-center mb-3">
-                            <span class="text-[11px] font-bold text-indigo-200 uppercase tracking-wider">Vốn Gốc Thực Còn</span>
-                            <i class="fa-solid fa-vault text-indigo-300 text-lg"></i>
+                            <span class="text-[11px] font-bold text-indigo-100 uppercase tracking-wider">Vốn Gốc Thực Còn</span>
+                            <i class="fa-solid fa-vault text-indigo-200 text-lg"></i>
                         </div>
                         <p class="text-2xl sm:text-3xl font-extrabold text-white font-mono-num" id="card-total-principal">0 ₫</p>
-                        <p class="text-[11px] text-indigo-300/80 mt-2 font-medium" id="card-withdrawn-info">Đã rút gốc: 0 ₫</p>
+                        <p class="text-[11px] text-indigo-100 mt-2 font-medium" id="card-withdrawn-info">Đã rút gốc: 0 ₫</p>
                     </div>
 
                     <div class="bento-card p-6 rounded-3xl relative overflow-hidden">
                         <div class="flex justify-between items-center mb-3">
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tiền Lãi Sinh Ra</span>
-                            <div class="w-8 h-8 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tiền Lãi Sinh Ra</span>
+                            <div class="w-8 h-8 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center"><i class="fa-solid fa-arrow-trend-up"></i></div>
                         </div>
-                        <p class="text-2xl sm:text-3xl font-extrabold text-emerald-400 font-mono-num" id="card-total-interest">0 ₫</p>
-                        <p class="text-[11px] text-slate-400 mt-2">Tự động điều chỉnh khi rút vốn</p>
+                        <p class="text-2xl sm:text-3xl font-extrabold text-emerald-600 font-mono-num" id="card-total-interest">0 ₫</p>
+                        <p class="text-[11px] text-slate-500 mt-2">Tự động điều chỉnh khi rút vốn</p>
                     </div>
 
                     <div class="bento-card p-6 rounded-3xl relative overflow-hidden">
                         <div class="flex justify-between items-center mb-3">
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tổng Tài Sản (Gốc+Lãi)</span>
-                            <div class="w-8 h-8 rounded-xl bg-purple-500/15 text-purple-400 flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></div>
+                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tổng Tài Sản (Gốc+Lãi)</span>
+                            <div class="w-8 h-8 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center"><i class="fa-solid fa-sack-dollar"></i></div>
                         </div>
-                        <p class="text-2xl sm:text-3xl font-extrabold text-purple-400 font-mono-num" id="card-current-balance">0 ₫</p>
-                        <p class="text-[11px] text-slate-400 mt-2">Giá trị thực nhận</p>
+                        <p class="text-2xl sm:text-3xl font-extrabold text-purple-600 font-mono-num" id="card-current-balance">0 ₫</p>
+                        <p class="text-[11px] text-slate-500 mt-2">Giá trị thực nhận</p>
                     </div>
 
                     <div class="bento-card p-6 rounded-3xl relative overflow-hidden">
                         <div class="flex justify-between items-center mb-3">
-                            <span class="text-[11px] font-bold text-slate-400 uppercase tracking-wider">Tỷ Suất Sinh Lời</span>
-                            <div class="w-8 h-8 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center"><i class="fa-solid fa-percent"></i></div>
+                            <span class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Tỷ Suất Sinh Lời</span>
+                            <div class="w-8 h-8 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center"><i class="fa-solid fa-percent"></i></div>
                         </div>
-                        <p class="text-2xl sm:text-3xl font-extrabold text-amber-400 font-mono-num" id="card-yield">0%</p>
-                        <p class="text-[11px] text-slate-400 mt-2">Trên tổng vốn tích lũy</p>
+                        <p class="text-2xl sm:text-3xl font-extrabold text-amber-600 font-mono-num" id="card-yield">0%</p>
+                        <p class="text-[11px] text-slate-500 mt-2">Trên tổng vốn tích lũy</p>
                     </div>
                 </div>
 
-                <!-- Mục tiêu tiết kiệm (Savings Goal Tracker) -->
+                <!-- Mục tiêu tiết kiệm -->
                 <div class="bento-card p-6 rounded-3xl">
                     <div class="flex flex-wrap justify-between items-center gap-3 mb-3">
                         <div class="flex items-center gap-3">
-                            <div class="w-9 h-9 rounded-xl bg-amber-500/15 text-amber-400 flex items-center justify-center border border-amber-500/25">
+                            <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center border border-amber-200">
                                 <i class="fa-solid fa-trophy"></i>
                             </div>
                             <div>
-                                <h3 class="text-sm font-extrabold text-white" id="goal-title-display">Mục Tiêu Tích Lũy Tài Chính</h3>
-                                <p class="text-[11px] text-slate-400">Đích đến: <span id="goal-target-display" class="font-mono-num font-bold text-amber-400">50.000.000 ₫</span></p>
+                                <h3 class="text-sm font-extrabold text-slate-900" id="goal-title-display">Mục Tiêu Tích Lũy Tài Chính</h3>
+                                <p class="text-[11px] text-slate-500">Đích đến: <span id="goal-target-display" class="font-mono-num font-bold text-amber-600">50.000.000 ₫</span></p>
                             </div>
                         </div>
                         <div class="flex items-center gap-3">
-                            <span id="goal-percent-badge" class="text-xs font-extrabold font-mono-num px-3 py-1 rounded-full bg-amber-500/15 text-amber-300 border border-amber-500/30">0%</span>
-                            <button onclick="switchTab('settings')" class="text-xs text-slate-400 hover:text-white underline">Chỉnh mục tiêu</button>
+                            <span id="goal-percent-badge" class="text-xs font-extrabold font-mono-num px-3 py-1 rounded-full bg-amber-50 text-amber-700 border border-amber-200">0%</span>
+                            <button onclick="switchTab('settings')" class="text-xs text-slate-500 hover:text-slate-900 underline">Chỉnh mục tiêu</button>
                         </div>
                     </div>
-                    <div class="w-full bg-slate-950 rounded-full h-3.5 border border-white/10 overflow-hidden">
-                        <div id="goal-progress-bar" class="bg-gradient-to-r from-amber-500 via-orange-400 to-emerald-400 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
+                    <div class="w-full bg-slate-100 rounded-full h-3.5 border border-slate-200 overflow-hidden">
+                        <div id="goal-progress-bar" class="bg-gradient-to-r from-amber-500 via-orange-400 to-emerald-500 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
                     </div>
                 </div>
 
@@ -628,36 +658,36 @@
                     <div class="bento-card p-6 rounded-3xl flex flex-col justify-center">
                         <div class="flex justify-between items-center mb-4">
                             <div>
-                                <h3 class="text-sm font-extrabold text-white">Tiến Độ Kỳ Hạn Gửi</h3>
-                                <p class="text-xs text-slate-400 mt-0.5">Kỳ hạn cấu hình: <span id="time-widget-duration" class="font-bold text-indigo-400">12 tháng</span></p>
+                                <h3 class="text-sm font-extrabold text-slate-900">Tiến Độ Kỳ Hạn Gửi</h3>
+                                <p class="text-xs text-slate-500 mt-0.5">Kỳ hạn cấu hình: <span id="time-widget-duration" class="font-bold text-indigo-600">12 tháng</span></p>
                             </div>
-                            <button onclick="switchTab('transactions')" class="text-xs font-bold bg-indigo-500/15 hover:bg-indigo-500/25 text-indigo-300 px-3.5 py-2 rounded-xl border border-indigo-500/30 transition">
+                            <button onclick="switchTab('transactions')" class="text-xs font-bold bg-indigo-50 hover:bg-indigo-100 text-indigo-700 px-3.5 py-2 rounded-xl border border-indigo-200 transition">
                                 + Nạp / Rút tiền
                             </button>
                         </div>
-                        <div class="w-full bg-slate-950 rounded-full h-3 border border-white/10 overflow-hidden mb-3">
-                            <div id="time-widget-progress-bar" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-400 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
+                        <div class="w-full bg-slate-100 rounded-full h-3 border border-slate-200 overflow-hidden mb-3">
+                            <div id="time-widget-progress-bar" class="bg-gradient-to-r from-indigo-500 via-purple-500 to-emerald-500 h-full rounded-full transition-all duration-700" style="width: 0%"></div>
                         </div>
                         <div class="flex justify-between text-xs font-bold">
-                            <span class="text-slate-400">Đã trôi qua: <span id="time-widget-elapsed" class="text-indigo-400">0 tháng</span></span>
-                            <span class="text-slate-400">Còn lại: <span id="time-widget-remaining" class="text-slate-200">12 tháng</span></span>
+                            <span class="text-slate-500">Đã trôi qua: <span id="time-widget-elapsed" class="text-indigo-600">0 tháng</span></span>
+                            <span class="text-slate-500">Còn lại: <span id="time-widget-remaining" class="text-slate-800">12 tháng</span></span>
                         </div>
                     </div>
 
                     <div class="bento-card p-6 rounded-3xl">
                         <div class="flex justify-between items-center mb-4">
-                            <h3 class="text-sm font-extrabold text-white"><i class="fa-solid fa-timeline text-indigo-400 mr-2"></i>Mô Phỏng Số Dư Từng Tháng</h3>
-                            <span class="bg-indigo-500/20 text-indigo-300 px-3 py-1 rounded-xl font-mono-num font-bold text-xs border border-indigo-500/30" id="slider-month-label">Tháng 0</span>
+                            <h3 class="text-sm font-extrabold text-slate-900"><i class="fa-solid fa-timeline text-indigo-600 mr-2"></i>Mô Phỏng Số Dư Từng Tháng</h3>
+                            <span class="bg-indigo-50 text-indigo-700 px-3 py-1 rounded-xl font-mono-num font-bold text-xs border border-indigo-200" id="slider-month-label">Tháng 0</span>
                         </div>
                         <input type="range" id="timeline-slider" min="0" max="12" value="12" oninput="updateSliderView(this.value)" class="w-full mb-5">
-                        <div class="grid grid-cols-2 gap-4 bg-slate-950/60 p-3.5 rounded-2xl border border-white/10">
+                        <div class="grid grid-cols-2 gap-4 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                             <div>
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Vốn Gốc Tại Mốc</span>
-                                <span class="font-extrabold text-white font-mono-num text-sm sm:text-base" id="slider-val-principal">0 ₫</span>
+                                <span class="text-[10px] font-bold text-slate-500 uppercase block">Vốn Gốc Tại Mốc</span>
+                                <span class="font-extrabold text-slate-900 font-mono-num text-sm sm:text-base" id="slider-val-principal">0 ₫</span>
                             </div>
                             <div>
-                                <span class="text-[10px] font-bold text-slate-400 uppercase block">Tổng Gốc + Lãi</span>
-                                <span class="font-extrabold text-indigo-400 font-mono-num text-sm sm:text-base" id="slider-val-total">0 ₫</span>
+                                <span class="text-[10px] font-bold text-slate-500 uppercase block">Tổng Gốc + Lãi</span>
+                                <span class="font-extrabold text-indigo-600 font-mono-num text-sm sm:text-base" id="slider-val-total">0 ₫</span>
                             </div>
                         </div>
                     </div>
@@ -666,26 +696,26 @@
                 <!-- Chart & Monthly Breakdown Table -->
                 <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
                     <div class="bento-card p-6 rounded-3xl xl:col-span-2 min-h-[380px] flex flex-col">
-                        <h3 class="text-sm font-extrabold text-white mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-chart-column text-indigo-400"></i> Biểu Đồ
+                        <h3 class="text-sm font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-chart-column text-indigo-600"></i> Biểu Đồ
                         </h3>
                         <div class="flex-grow relative w-full"><canvas id="growthChart"></canvas></div>
                     </div>
 
                     <div class="bento-card rounded-3xl overflow-hidden flex flex-col xl:col-span-1 max-h-[460px]">
-                        <div class="p-4 border-b border-white/10 bg-white/[0.02]">
-                            <h3 class="text-sm font-extrabold text-white">Chi Tiết Lãi Từng Tháng</h3>
+                        <div class="p-4 border-b border-slate-200 bg-slate-50/60">
+                            <h3 class="text-sm font-extrabold text-slate-900">Chi Tiết Lãi Từng Tháng</h3>
                         </div>
                         <div class="overflow-y-auto flex-grow">
                             <table class="w-full text-left border-collapse text-xs">
                                 <thead>
-                                    <tr class="bg-slate-950/90 font-bold text-slate-400 sticky top-0">
+                                    <tr class="bg-slate-100 font-bold text-slate-500 sticky top-0 border-b border-slate-200">
                                         <th class="p-3 pl-4">Kỳ</th>
                                         <th class="p-3 text-right">Lãi Tháng</th>
                                         <th class="p-3 text-right pr-4">Tổng Dư</th>
                                     </tr>
                                 </thead>
-                                <tbody id="monthly-table-body" class="divide-y divide-white/[0.05] font-mono-num"></tbody>
+                                <tbody id="monthly-table-body" class="divide-y divide-slate-100 font-mono-num"></tbody>
                             </table>
                         </div>
                     </div>
@@ -698,19 +728,19 @@
                     
                     <!-- Form Nhập Giao Dịch -->
                     <div class="lg:col-span-5 bento-card p-6 rounded-3xl h-fit">
-                        <h3 class="text-sm font-extrabold text-white mb-4 flex items-center gap-2">
-                            <i class="fa-solid fa-pen-to-square text-indigo-400"></i> Tạo Giao Dịch Tiết Kiệm
+                        <h3 class="text-sm font-extrabold text-slate-900 mb-4 flex items-center gap-2">
+                            <i class="fa-solid fa-pen-to-square text-indigo-600"></i> Tạo Giao Dịch Tiết Kiệm
                         </h3>
 
                         <!-- 3 Tabs: Gửi Tiền | Phòng Khám | Rút Tiền -->
-                        <div class="grid grid-cols-3 gap-1 p-1 bg-slate-950/90 border border-white/10 rounded-2xl mb-5">
-                            <button id="tab-tx-normal" type="button" onclick="switchTxType('normal')" class="py-2 text-[11px] font-extrabold rounded-xl bg-indigo-500 text-white transition-all flex items-center justify-center gap-1.5 shadow">
+                        <div class="grid grid-cols-3 gap-1 p-1 bg-slate-100 border border-slate-200 rounded-2xl mb-5">
+                            <button id="tab-tx-normal" type="button" onclick="switchTxType('normal')" class="py-2 text-[11px] font-extrabold rounded-xl bg-indigo-600 text-white transition-all flex items-center justify-center gap-1.5 shadow">
                                 <i class="fa-solid fa-plus-circle"></i> Gửi Tiền
                             </button>
-                            <button id="tab-tx-clinic" type="button" onclick="switchTxType('clinic')" class="py-2 text-[11px] font-extrabold rounded-xl text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5">
+                            <button id="tab-tx-clinic" type="button" onclick="switchTxType('clinic')" class="py-2 text-[11px] font-extrabold rounded-xl text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-user-doctor"></i> Phòng Khám
                             </button>
-                            <button id="tab-tx-withdraw" type="button" onclick="switchTxType('withdraw')" class="py-2 text-[11px] font-extrabold rounded-xl text-slate-400 hover:text-rose-300 transition-all flex items-center justify-center gap-1.5">
+                            <button id="tab-tx-withdraw" type="button" onclick="switchTxType('withdraw')" class="py-2 text-[11px] font-extrabold rounded-xl text-slate-600 hover:text-rose-600 transition-all flex items-center justify-center gap-1.5">
                                 <i class="fa-solid fa-minus-circle"></i> Rút Tiền
                             </button>
                         </div>
@@ -718,19 +748,19 @@
                         <!-- Form 1: Gửi tiền thường -->
                         <form id="transaction-form" onsubmit="handleSavingsSubmit(event, 'normal')" class="space-y-4">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Số tiền gửi vào (VNĐ)</label>
-                                <input type="text" id="tx-amount" oninput="formatCurrencyInput(this)" required placeholder="10.000.000" class="modern-input modern-input-indigo w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-white text-lg">
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Số tiền gửi vào (VNĐ)</label>
+                                <input type="text" id="tx-amount" oninput="formatCurrencyInput(this)" required placeholder="10.000.000" class="modern-input modern-input-indigo w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-slate-900 text-lg">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ngày gửi</label>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ngày gửi</label>
                                 <input type="date" id="tx-date" required class="modern-input modern-input-indigo w-full px-4 py-2.5 rounded-xl font-mono-num text-sm">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ghi chú</label>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ghi chú</label>
                                 <input type="text" id="tx-note" list="tx-note-suggestions" placeholder="VD: Lương tháng, thưởng..." class="modern-input modern-input-indigo w-full px-4 py-2.5 rounded-xl text-sm">
                                 <datalist id="tx-note-suggestions"></datalist>
                             </div>
-                            <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-indigo-600/25 btn-press flex items-center justify-center gap-2 text-sm">
+                            <button type="submit" class="w-full bg-gradient-to-r from-indigo-600 to-purple-600 hover:from-indigo-500 hover:to-purple-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-indigo-600/20 btn-press flex items-center justify-center gap-2 text-sm">
                                 <i class="fa-solid fa-circle-plus"></i> Xác nhận
                             </button>
                         </form>
@@ -739,55 +769,55 @@
                         <form id="transaction-form-clinic" onsubmit="handleSavingsSubmit(event, 'clinic')" class="space-y-4 hidden">
                             <div class="grid grid-cols-2 gap-3">
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Số ca</label>
-                                    <input type="number" id="tx-clinic-cases" min="0" oninput="calculateClinicTotal()" placeholder="0" class="modern-input w-full px-4 py-2.5 rounded-xl font-mono-num font-extrabold text-white text-base">
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Số ca</label>
+                                    <input type="number" id="tx-clinic-cases" min="0" oninput="calculateClinicTotal()" placeholder="0" class="modern-input w-full px-4 py-2.5 rounded-xl font-mono-num font-extrabold text-slate-900 text-base">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Tiền típ</label>
-                                    <input type="text" id="tx-clinic-tips" oninput="formatCurrencyInput(this); calculateClinicTotal()" placeholder="0" class="modern-input w-full px-4 py-2.5 rounded-xl font-mono-num font-extrabold text-white text-base">
+                                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tiền típ</label>
+                                    <input type="text" id="tx-clinic-tips" oninput="formatCurrencyInput(this); calculateClinicTotal()" placeholder="0" class="modern-input w-full px-4 py-2.5 rounded-xl font-mono-num font-extrabold text-slate-900 text-base">
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ngày</label>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ngày</label>
                                 <input type="date" id="tx-clinic-date" required class="modern-input w-full px-4 py-2.5 rounded-xl font-mono-num text-sm">
                             </div>
-                            <div class="bg-emerald-500/10 p-4 rounded-2xl border border-emerald-500/25 flex justify-between items-center">
-                                <span class="text-xs font-bold text-emerald-300">Tổng thu nhập</span>
-                                <span id="tx-clinic-total" class="font-extrabold text-emerald-400 font-mono-num text-xl">0 ₫</span>
+                            <div class="bg-emerald-50 p-4 rounded-2xl border border-emerald-200 flex justify-between items-center">
+                                <span class="text-xs font-bold text-emerald-800">Tổng thu nhập</span>
+                                <span id="tx-clinic-total" class="font-extrabold text-emerald-600 font-mono-num text-xl">0 ₫</span>
                             </div>
-                            <button type="submit" class="w-full bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-500/25 btn-press flex items-center justify-center gap-2 text-sm">
+                            <button type="submit" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-emerald-600/20 btn-press flex items-center justify-center gap-2 text-sm">
                                 <i class="fa-solid fa-notes-medical"></i> Xác nhận
                             </button>
                         </form>
 
                         <!-- Form 3: Rút Tiền Tiết Kiệm -->
                         <form id="transaction-form-withdraw" onsubmit="handleSavingsSubmit(event, 'withdraw')" class="space-y-4 hidden">
-                            <div class="p-3.5 rounded-2xl bg-rose-500/10 border border-rose-500/20 flex justify-between items-center">
-                                <span class="text-xs font-bold text-rose-200">Số dư:</span>
-                                <span class="text-sm font-extrabold text-rose-400 font-mono-num" id="savings-available-principal">0 ₫</span>
+                            <div class="p-3.5 rounded-2xl bg-rose-50 border border-rose-200 flex justify-between items-center">
+                                <span class="text-xs font-bold text-rose-800">Số dư:</span>
+                                <span class="text-sm font-extrabold text-rose-600 font-mono-num" id="savings-available-principal">0 ₫</span>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-rose-300 uppercase tracking-wider mb-1.5">Nhập số tiền rút (VNĐ)</label>
+                                <label class="block text-[11px] font-bold text-rose-600 uppercase tracking-wider mb-1.5">Nhập số tiền rút (VNĐ)</label>
                                 <div class="relative">
-                                    <input type="text" id="tx-withdraw-amount" oninput="formatCurrencyInput(this)" required placeholder="2.000.000" class="modern-input modern-input-rose w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-rose-400 text-lg pr-12">
-                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold">₫</span>
+                                    <input type="text" id="tx-withdraw-amount" oninput="formatCurrencyInput(this)" required placeholder="2.000.000" class="modern-input modern-input-rose w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-rose-600 text-lg pr-12">
+                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">₫</span>
                                 </div>
                                 <div class="flex flex-wrap gap-1.5 mt-2">
-                                    <button type="button" onclick="quickSetWithdraw('tx-withdraw-amount', 500000)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[11px] font-mono-num font-bold text-slate-300 border border-white/10 transition">+500k</button>
-                                    <button type="button" onclick="quickSetWithdraw('tx-withdraw-amount', 1000000)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[11px] font-mono-num font-bold text-slate-300 border border-white/10 transition">+1Tr</button>
-                                    <button type="button" onclick="quickSetWithdraw('tx-withdraw-amount', 5000000)" class="px-2.5 py-1 rounded-lg bg-white/5 hover:bg-rose-500/20 text-[11px] font-mono-num font-bold text-slate-300 border border-white/10 transition">+5Tr</button>
-                                    <button type="button" onclick="setMaxSavingsWithdraw()" class="px-2.5 py-1 rounded-lg bg-rose-500/15 hover:bg-rose-500/25 text-[11px] font-bold text-rose-300 border border-rose-500/30 transition">Rút toàn bộ</button>
+                                    <button type="button" onclick="quickSetWithdraw('tx-withdraw-amount', 500000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-[11px] font-mono-num font-bold text-slate-700 border border-slate-200 transition">+500k</button>
+                                    <button type="button" onclick="quickSetWithdraw('tx-withdraw-amount', 1000000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-[11px] font-mono-num font-bold text-slate-700 border border-slate-200 transition">+1Tr</button>
+                                    <button type="button" onclick="quickSetWithdraw('tx-withdraw-amount', 5000000)" class="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-rose-50 text-[11px] font-mono-num font-bold text-slate-700 border border-slate-200 transition">+5Tr</button>
+                                    <button type="button" onclick="setMaxSavingsWithdraw()" class="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-[11px] font-bold text-rose-600 border border-rose-200 transition">Rút toàn bộ</button>
                                 </div>
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ngày</label>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ngày</label>
                                 <input type="date" id="tx-withdraw-date" required class="modern-input modern-input-rose w-full px-4 py-2.5 rounded-xl font-mono-num text-sm">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ghi chú</label>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ghi chú</label>
                                 <input type="text" id="tx-withdraw-note" placeholder="VD: Rút tiền mua sắm, việc gấp..." class="modern-input modern-input-rose w-full px-4 py-2.5 rounded-xl text-sm">
                             </div>
-                            <button type="submit" class="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-rose-600/25 btn-press flex items-center justify-center gap-2 text-sm">
+                            <button type="submit" class="w-full bg-gradient-to-r from-rose-600 to-pink-600 hover:from-rose-500 hover:to-pink-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-rose-600/20 btn-press flex items-center justify-center gap-2 text-sm">
                                 <i class="fa-solid fa-arrow-up-from-bracket"></i> Xác Nhận
                             </button>
                         </form>
@@ -795,16 +825,16 @@
 
                     <!-- Danh sách lịch sử giao dịch -->
                     <div class="lg:col-span-7 bento-card p-6 rounded-3xl flex flex-col">
-                        <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-4 border-b border-white/10">
+                        <div class="flex flex-wrap justify-between items-center gap-3 mb-5 pb-4 border-b border-slate-200">
                             <div class="flex items-center gap-3">
-                                <h3 class="text-sm font-extrabold text-white">Sổ Giao Dịch Tiết Kiệm</h3>
-                                <span id="tx-count" class="bg-indigo-500/15 text-indigo-300 text-xs font-bold px-2.5 py-0.5 rounded-lg border border-indigo-500/25">0 khoản</span>
+                                <h3 class="text-sm font-extrabold text-slate-900">Sổ Giao Dịch Tiết Kiệm</h3>
+                                <span id="tx-count" class="bg-indigo-50 text-indigo-700 text-xs font-bold px-2.5 py-0.5 rounded-lg border border-indigo-200">0 khoản</span>
                             </div>
                             <div class="flex items-center gap-2">
-                                <select id="tx-filter-note" onchange="renderSavingsTransactions()" class="modern-input rounded-xl px-3 py-1.5 text-xs text-slate-300 cursor-pointer">
+                                <select id="tx-filter-note" onchange="renderSavingsTransactions()" class="modern-input rounded-xl px-3 py-1.5 text-xs text-slate-700 cursor-pointer">
                                     <option value="">Tất cả giao dịch</option>
                                 </select>
-                                <button onclick="confirmClearSavings()" title="Xóa toàn bộ dữ liệu tiết kiệm" class="p-2 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition">
+                                <button onclick="confirmClearSavings()" title="Xóa toàn bộ dữ liệu tiết kiệm" class="p-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 transition">
                                     <i class="fa-solid fa-trash-can text-xs"></i>
                                 </button>
                             </div>
@@ -817,61 +847,61 @@
             <!-- VIEW 2.3: CẤU HÌNH LÃI SUẤT & MỤC TIÊU -->
             <div id="view-settings" class="view-section">
                 <div class="bento-card p-6 sm:p-8 rounded-3xl max-w-2xl mx-auto">
-                    <div class="flex items-center gap-4 mb-6 pb-5 border-b border-white/10">
-                        <div class="w-12 h-12 rounded-2xl bg-indigo-500/15 text-indigo-400 flex items-center justify-center text-xl border border-indigo-500/25">
+                    <div class="flex items-center gap-4 mb-6 pb-5 border-b border-slate-200">
+                        <div class="w-12 h-12 rounded-2xl bg-indigo-50 text-indigo-600 flex items-center justify-center text-xl border border-indigo-200">
                             <i class="fa-solid fa-sliders"></i>
                         </div>
                         <div>
-                            <h3 class="text-lg font-extrabold text-white">Cấu Hình Kỳ Hạn, Lãi Suất & Mục Tiêu</h3>
-                            <p class="text-xs text-slate-400">Thiết lập mốc thời gian, lãi suất năm và mục tiêu tích lũy của bạn</p>
+                            <h3 class="text-lg font-extrabold text-slate-900">Cấu Hình Kỳ Hạn, Lãi Suất & Mục Tiêu</h3>
+                            <p class="text-xs text-slate-500">Thiết lập mốc thời gian, lãi suất năm và mục tiêu tích lũy của bạn</p>
                         </div>
                     </div>
 
                     <form id="settings-form" onsubmit="handleSettingsSubmit(event)" class="space-y-5">
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ngày bắt đầu tính lãi</label>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ngày bắt đầu tính lãi</label>
                                 <input type="date" id="config-start-date" required class="modern-input modern-input-indigo w-full px-4 py-2.5 rounded-xl font-mono-num text-sm">
                             </div>
                             <div>
-                                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Tổng kỳ hạn (Tháng)</label>
+                                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Tổng kỳ hạn (Tháng)</label>
                                 <input type="number" id="config-duration" min="1" max="120" required class="modern-input modern-input-indigo w-full px-4 py-2.5 rounded-xl font-mono-num text-sm">
                             </div>
                         </div>
 
                         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                            <div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10">
-                                <label class="block text-xs font-bold text-indigo-300 mb-2">Lãi suất 6 tháng đầu (%/năm)</label>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <label class="block text-xs font-bold text-indigo-700 mb-2">Lãi suất 6 tháng đầu (%/năm)</label>
                                 <div class="relative">
                                     <input type="number" id="config-rate-1" step="0.01" required class="modern-input modern-input-indigo w-full pr-10 pl-4 py-2.5 rounded-xl font-mono-num text-lg font-extrabold">
-                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold">%</span>
+                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
                                 </div>
                             </div>
-                            <div class="p-4 rounded-2xl bg-slate-950/60 border border-white/10">
-                                <label class="block text-xs font-bold text-emerald-300 mb-2">Lãi suất từ tháng 7 (%/năm)</label>
+                            <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                                <label class="block text-xs font-bold text-emerald-700 mb-2">Lãi suất từ tháng 7 (%/năm)</label>
                                 <div class="relative">
                                     <input type="number" id="config-rate-2" step="0.01" required class="modern-input modern-input-indigo w-full pr-10 pl-4 py-2.5 rounded-xl font-mono-num text-lg font-extrabold">
-                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-500 font-bold">%</span>
+                                    <span class="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
                                 </div>
                             </div>
                         </div>
 
                         <!-- Goal Settings -->
-                        <div class="p-4 rounded-2xl bg-amber-500/5 border border-amber-500/20 space-y-3">
-                            <h4 class="text-xs font-extrabold text-amber-300 uppercase tracking-wider"><i class="fa-solid fa-trophy mr-1.5"></i> Mục Tiêu Tiết Kiệm</h4>
+                        <div class="p-4 rounded-2xl bg-amber-50/70 border border-amber-200 space-y-3">
+                            <h4 class="text-xs font-extrabold text-amber-800 uppercase tracking-wider"><i class="fa-solid fa-trophy mr-1.5"></i> Mục Tiêu Tiết Kiệm</h4>
                             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Tên mục tiêu</label>
-                                    <input type="text" id="config-goal-name" placeholder="VD: Mua xe, Quỹ dự phòng..." class="modern-input w-full px-3.5 py-2.5 rounded-xl text-sm">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Tên mục tiêu</label>
+                                    <input type="text" id="config-goal-name" placeholder="VD: Mua xe, Quỹ dự phòng..." class="modern-input w-full px-3.5 py-2.5 rounded-xl text-sm bg-white">
                                 </div>
                                 <div>
-                                    <label class="block text-[11px] font-bold text-slate-400 mb-1">Số tiền mục tiêu (VNĐ)</label>
-                                    <input type="text" id="config-goal-amount" oninput="formatCurrencyInput(this)" placeholder="50.000.000" class="modern-input w-full px-3.5 py-2.5 rounded-xl font-mono-num font-bold text-amber-400 text-sm">
+                                    <label class="block text-[11px] font-bold text-slate-600 mb-1">Số tiền mục tiêu (VNĐ)</label>
+                                    <input type="text" id="config-goal-amount" oninput="formatCurrencyInput(this)" placeholder="50.000.000" class="modern-input w-full px-3.5 py-2.5 rounded-xl font-mono-num font-bold text-amber-600 text-sm bg-white">
                                 </div>
                             </div>
                         </div>
 
-                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-indigo-600/30 btn-press flex items-center justify-center gap-2 text-sm mt-2">
+                        <button type="submit" class="w-full bg-indigo-600 hover:bg-indigo-500 text-white font-extrabold py-3.5 rounded-xl shadow-lg shadow-indigo-600/25 btn-press flex items-center justify-center gap-2 text-sm mt-2">
                             <i class="fa-solid fa-check"></i> Lưu Cấu Hình
                         </button>
                     </form>
@@ -881,131 +911,181 @@
     </main>
 
     <!-- MODAL CHUYỂN TIỀN MẶT SANG TIẾT KIỆM -->
-    <div id="transfer-savings-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
-        <div class="bento-card rounded-3xl w-full max-w-md p-6 space-y-5 animate-scale-in">
-            <div class="flex justify-between items-center border-b border-white/10 pb-3">
-                <h3 class="text-base font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-paper-plane text-indigo-400"></i> Chuyển Quỹ Sang Tiết Kiệm
+    <div id="transfer-savings-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bento-card rounded-3xl w-full max-w-md p-6 space-y-5 animate-scale-in bg-white">
+            <div class="flex justify-between items-center border-b border-slate-200 pb-3">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-paper-plane text-indigo-600"></i> Chuyển Quỹ Sang Tiết Kiệm
                 </h3>
-                <button onclick="closeModal('transfer-savings-modal')" class="text-slate-400 hover:text-white"><i class="fa-solid fa-xmark"></i></button>
+                <button onclick="closeModal('transfer-savings-modal')" class="text-slate-400 hover:text-slate-800"><i class="fa-solid fa-xmark"></i></button>
             </div>
-            <div class="p-3.5 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 flex justify-between items-center">
-                <span class="text-xs font-bold text-emerald-200">Số dư quỹ tiền mặt:</span>
-                <span class="text-sm font-extrabold text-emerald-400 font-mono-num" id="modal-cash-balance">0 ₫</span>
-            </div>
-            <div>
-                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Số tiền muốn chuyển (VNĐ)</label>
-                <input type="text" id="transfer-amount-input" oninput="formatCurrencyInput(this)" placeholder="1.000.000" class="modern-input modern-input-indigo w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-indigo-400 text-lg">
+            <div class="p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 flex justify-between items-center">
+                <span class="text-xs font-bold text-emerald-800">Số dư quỹ tiền mặt:</span>
+                <span class="text-sm font-extrabold text-emerald-600 font-mono-num" id="modal-cash-balance">0 ₫</span>
             </div>
             <div>
-                <label class="block text-[11px] font-bold text-slate-400 uppercase tracking-wider mb-1.5">Ghi chú giao dịch</label>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Số tiền muốn chuyển (VNĐ)</label>
+                <input type="text" id="transfer-amount-input" oninput="formatCurrencyInput(this)" placeholder="1.000.000" class="modern-input modern-input-indigo w-full px-4 py-3 rounded-xl font-mono-num font-extrabold text-indigo-600 text-lg">
+            </div>
+            <div>
+                <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ghi chú giao dịch</label>
                 <input type="text" id="transfer-note-input" value="Chuyển từ quỹ tiền mặt sang tiết kiệm" class="modern-input w-full px-4 py-2.5 rounded-xl text-sm">
             </div>
             <div class="flex gap-3 pt-2">
-                <button onclick="closeModal('transfer-savings-modal')" class="flex-1 py-3 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">Hủy</button>
-                <button onclick="executeTransferToSavings()" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/30 btn-press">Xác Nhận Chuyển</button>
+                <button onclick="closeModal('transfer-savings-modal')" class="flex-1 py-3 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Hủy</button>
+                <button onclick="executeTransferToSavings()" class="flex-1 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-500 text-xs font-extrabold text-white shadow-lg shadow-indigo-600/20 btn-press">Xác Nhận Chuyển</button>
             </div>
         </div>
     </div>
 
     <!-- CUSTOM CONFIRM DIALOG -->
-    <div id="custom-confirm-modal" class="fixed inset-0 z-50 bg-slate-950/85 backdrop-blur-md hidden items-center justify-center p-4">
-        <div class="bento-card rounded-3xl w-full max-w-sm p-6 space-y-4 animate-scale-in text-center">
-            <div class="w-12 h-12 rounded-2xl bg-rose-500/15 text-rose-400 flex items-center justify-center text-xl mx-auto border border-rose-500/25">
+    <div id="custom-confirm-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bento-card rounded-3xl w-full max-w-sm p-6 space-y-4 animate-scale-in text-center bg-white">
+            <div class="w-12 h-12 rounded-2xl bg-rose-50 text-rose-600 flex items-center justify-center text-xl mx-auto border border-rose-200">
                 <i class="fa-solid fa-triangle-exclamation"></i>
             </div>
-            <h3 class="text-base font-extrabold text-white" id="confirm-modal-title">Xác nhận thao tác</h3>
-            <p class="text-xs text-slate-400" id="confirm-modal-message">Bạn có chắc chắn muốn thực hiện hành động này không?</p>
+            <h3 class="text-base font-extrabold text-slate-900" id="confirm-modal-title">Xác nhận thao tác</h3>
+            <p class="text-xs text-slate-500" id="confirm-modal-message">Bạn có chắc chắn muốn thực hiện hành động này không?</p>
             <div class="flex gap-3 pt-2">
-                <button onclick="closeModal('custom-confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-white/5 hover:bg-white/10 text-xs font-bold text-slate-300">Hủy bỏ</button>
-                <button id="confirm-modal-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white shadow-lg shadow-rose-600/30 btn-press">Đồng ý xóa</button>
+                <button onclick="closeModal('custom-confirm-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-xs font-bold text-slate-700">Hủy bỏ</button>
+                <button id="confirm-modal-ok-btn" class="flex-1 py-2.5 rounded-xl bg-rose-600 hover:bg-rose-500 text-xs font-extrabold text-white shadow-lg shadow-rose-600/20 btn-press">Đồng ý xóa</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL XEM TRƯỚC & TẢI PDF -->
+    <div id="pdf-preview-modal" class="fixed inset-0 z-50 bg-slate-900/50 backdrop-blur-sm hidden items-center justify-center p-3 sm:p-6 opacity-0 transition-opacity duration-300">
+        <div class="bento-card rounded-3xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden bg-white scale-95 transition-transform duration-300">
+            <div class="px-5 py-4 border-b border-slate-200 flex flex-wrap justify-between items-center gap-3 bg-slate-50/80">
+                <div class="flex items-center gap-2.5">
+                    <div class="w-9 h-9 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center border border-rose-200">
+                        <i class="fa-solid fa-file-pdf"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-sm font-extrabold text-slate-900">Xem Trước Báo Cáo PDF</h3>
+                        <p class="text-[11px] text-slate-500">Kiểm tra nội dung trước khi tải xuống hoặc in</p>
+                    </div>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button type="button" onclick="printFromPreview()" class="px-3.5 py-2 rounded-xl bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 text-xs font-bold btn-press flex items-center gap-1.5">
+                        <i class="fa-solid fa-print"></i> In
+                    </button>
+                    <a id="btn-download-pdf" href="#" download="Bao_Cao.pdf" class="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold shadow-md shadow-emerald-600/20 btn-press flex items-center gap-1.5">
+                        <i class="fa-solid fa-download"></i> Tải PDF
+                    </a>
+                    <button type="button" onclick="closePDFModal()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-rose-50 text-slate-500 hover:text-rose-600 flex items-center justify-center transition">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="relative flex-grow bg-slate-200/70">
+                <div id="pdf-loading" class="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-white/90 z-10">
+                    <div class="w-10 h-10 border-4 border-emerald-200 border-t-emerald-600 rounded-full animate-spin"></div>
+                    <p class="text-xs font-bold text-slate-600">Đang tạo tài liệu PDF...</p>
+                </div>
+                <iframe id="pdf-iframe" class="w-full h-full border-0 opacity-0 transition-opacity duration-300" title="Xem trước PDF"></iframe>
             </div>
         </div>
     </div>
 
     <!-- KHU VỰC CHUẨN BỊ XUẤT PDF -->
-    <div id="pdf-export-container">
-        <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 20px;">
-            <h1 style="font-size: 20px; font-weight: 900; margin: 0 0 6px 0; text-transform: uppercase;">BIÊN BẢN KIỂM KÊ & QUẢN LÝ QUỸ TIỀN MẶT</h1>
-            <p style="font-size: 12px; margin: 0; font-style: italic;">Thời điểm xuất báo cáo: <span id="printDateStr"></span></p>
-        </div>
-        
-        <div style="border: 1px solid #000; padding: 12px 16px; margin-bottom: 20px; background-color: #f8fafc;">
-            <table style="width: 100%; border: none !important;">
-                <tr>
-                    <td style="border: none !important; padding: 3px 0; font-size: 13px;"><strong>Tổng tiền nạp vào:</strong> <span id="printTotalInStr">0 ₫</span></td>
-                    <td style="border: none !important; padding: 3px 0; font-size: 13px; text-align: right;"><strong>Tổng tiền đã rút:</strong> <span id="printTotalOutStr">0 ₫</span></td>
-                </tr>
-                <tr>
-                    <td colspan="2" style="border: none !important; padding: 6px 0 2px 0; font-size: 15px;"><strong>SỐ DƯ QUỸ TIỀN MẶT HIỆN TẠI:</strong> <span id="printGrandTotalStr" style="font-weight: 800; font-size: 17px;">0 ₫</span></td>
-                </tr>
-                <tr>
-                    <td colspan="2" style="border: none !important; padding: 2px 0; font-size: 12px; font-style: italic;"><strong>Bằng chữ:</strong> <span id="printTotalInWords"></span></td>
-                </tr>
+    <div id="pdf-export-wrapper">
+        <div id="pdf-export-container">
+            <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 20px;">
+                <h1 style="font-size: 20px; font-weight: 900; margin: 0 0 6px 0; text-transform: uppercase;">BIÊN BẢN KIỂM KÊ & QUẢN LÝ QUỸ TIỀN MẶT</h1>
+                <p style="font-size: 12px; margin: 0; font-style: italic;">Thời gian: <span id="printDateStr"></span></p>
+            </div>
+            
+            <div style="border: 1px solid #000; padding: 12px 16px; margin-bottom: 20px; background-color: #f8fafc;">
+                <table style="width: 100%; border: none !important; border-collapse: collapse;">
+                    <tr>
+                        <td style="border: none !important; padding: 3px 0; font-size: 13px;"><strong>Tổng tiền nạp vào:</strong> <span id="printTotalInStr">0 ₫</span></td>
+                        <td style="border: none !important; padding: 3px 0; font-size: 13px; text-align: right;"><strong>Tổng tiền đã rút:</strong> <span id="printTotalOutStr">0 ₫</span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="border: none !important; padding: 6px 0 2px 0; font-size: 15px;"><strong>SỐ DƯ QUỸ TIỀN MẶT HIỆN TẠI:</strong> <span id="printGrandTotalStr" style="font-weight: 800; font-size: 17px;">0 ₫</span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="border: none !important; padding: 2px 0; font-size: 12px; font-style: italic;"><strong>Bằng chữ:</strong> <span id="printTotalInWords"></span></td>
+                    </tr>
+                </table>
+            </div>
+
+            <h3 style="font-size: 13px; font-weight: 800; text-transform: uppercase; margin: 15px 0 8px 0;">1. BẢNG THỐNG KÊ MỆNH GIÁ ĐÃ ĐẾM</h3>
+            <table class="pdf-table">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">STT</th>
+                        <th style="width: 30%;">Mệnh giá (VNĐ)</th>
+                        <th style="width: 27%;">Số lượng (Tờ)</th>
+                        <th style="width: 35%;">Thành tiền (VNĐ)</th>
+                    </tr>
+                </thead>
+                <tbody id="printTableBody"></tbody>
+                <tfoot>
+                    <tr style="background-color: #f1f5f9; font-weight: bold;">
+                        <th colspan="2" style="text-align: right;">TỔNG CỘNG:</th>
+                        <th style="text-align: center;" id="printFooterTotalBills">0</th>
+                        <th style="text-align: right;" id="printGrandTotal">0 ₫</th>
+                    </tr>
+                </tfoot>
+            </table>
+
+            <h3 style="font-size: 13px; font-weight: 800; text-transform: uppercase; margin: 20px 0 8px 0;">2. LỊCH SỬ GIAO DỊCH NẠP / RÚT TIỀN MẶT</h3>
+            <table class="pdf-table">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">STT</th>
+                        <th style="width: 16%;">Ngày</th>
+                        <th style="width: 16%;">Loại GD</th>
+                        <th style="width: 38%;">Ghi chú</th>
+                        <th style="width: 22%;">Số tiền (VNĐ)</th>
+                    </tr>
+                </thead>
+                <tbody id="printSessionsBody"></tbody>
             </table>
         </div>
 
-        <h3 style="font-size: 13px; font-weight: 800; text-transform: uppercase; margin: 15px 0 8px 0;">1. BẢNG THỐNG KÊ MỆNH GIÁ ĐÃ ĐẾM</h3>
-        <table class="pdf-table">
-            <thead>
-                <tr>
-                    <th style="width: 8%;">STT</th>
-                    <th style="width: 30%;">Mệnh giá (VNĐ)</th>
-                    <th style="width: 27%;">Số lượng (Tờ)</th>
-                    <th style="width: 35%;">Thành tiền (VNĐ)</th>
-                </tr>
-            </thead>
-            <tbody id="printTableBody"></tbody>
-            <tfoot>
-                <tr style="background-color: #f1f5f9; font-weight: bold;">
-                    <th colspan="2" style="text-align: right;">TỔNG CỘNG:</th>
-                    <th style="text-align: center;" id="printFooterTotalBills">0</th>
-                    <th style="text-align: right;" id="printGrandTotal">0 ₫</th>
-                </tr>
-            </tfoot>
-        </table>
-
-        <h3 style="font-size: 13px; font-weight: 800; text-transform: uppercase; margin: 20px 0 8px 0;">2. LỊCH SỬ GIAO DỊCH NẠP / RÚT TIỀN MẶT</h3>
-        <table class="pdf-table">
-            <thead>
-                <tr>
-                    <th style="width: 8%;">STT</th>
-                    <th style="width: 16%;">Ngày</th>
-                    <th style="width: 16%;">Loại GD</th>
-                    <th style="width: 38%;">Ghi chú</th>
-                    <th style="width: 22%;">Số tiền (VNĐ)</th>
-                </tr>
-            </thead>
-            <tbody id="printSessionsBody"></tbody>
-        </table>
-    </div>
-
-    <!-- Modal Xem Trước PDF -->
-    <div id="pdf-preview-modal" class="fixed inset-0 z-50 bg-slate-950/90 backdrop-blur-md hidden items-center justify-center p-4 transition-opacity duration-300 opacity-0">
-        <div class="bento-card rounded-3xl w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden transform transition-transform duration-300 scale-95">
-            <div class="flex justify-between items-center p-4 border-b border-white/10 bg-slate-900/80">
-                <h3 class="text-sm font-extrabold text-white flex items-center gap-2">
-                    <i class="fa-solid fa-file-pdf text-rose-400"></i> Xem Trước Biên Bản PDF
-                </h3>
-                <div class="flex items-center gap-2">
-                    <button onclick="printFromPreview()" class="bg-white/10 hover:bg-white/15 text-white px-3.5 py-2 rounded-xl text-xs font-bold btn-press flex items-center gap-1.5">
-                        <i class="fa-solid fa-print"></i> In Ngay
-                    </button>
-                    <a id="btn-download-pdf" href="#" download="Bao_Cao_Quy_Tien_Mat.pdf" class="bg-emerald-500 hover:bg-emerald-400 text-slate-950 px-3.5 py-2 rounded-xl text-xs font-extrabold btn-press flex items-center gap-1.5">
-                        <i class="fa-solid fa-download"></i> Tải PDF
-                    </a>
-                    <button onclick="closePDFModal()" class="text-slate-400 hover:text-white w-8 h-8 flex items-center justify-center rounded-xl hover:bg-white/10 ml-1">
-                        <i class="fa-solid fa-xmark"></i>
-                    </button>
-                </div>
+        <!-- Mẫu PDF Sổ Giao Dịch Tiết Kiệm -->
+        <div id="pdf-savings-container" style="width: 190mm; background: #ffffff !important; color: #000000 !important; padding: 12mm 14mm; box-sizing: border-box; font-family: Arial, 'Helvetica Neue', sans-serif; line-height: 1.4;">
+            <div style="text-align: center; border-bottom: 2px solid #000; padding-bottom: 12px; margin-bottom: 20px;">
+                <h1 style="font-size: 20px; font-weight: 900; margin: 0 0 6px 0; text-transform: uppercase;">BÁO CÁO SỔ GIAO DỊCH TIẾT KIỆM & LÃI SUẤT</h1>
+                <p style="font-size: 12px; margin: 0; font-style: italic;">Thời điểm xuất báo cáo: <span id="printSavingsDateStr"></span> • Chế độ tính: <span id="printSavingsModeStr"></span></p>
             </div>
-            <div class="flex-grow relative bg-slate-950 p-3">
-                <div id="pdf-loading" class="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/90 z-10">
-                    <div class="w-9 h-9 border-2 border-emerald-500/20 border-t-emerald-400 rounded-full animate-spin mb-3"></div>
-                    <p class="text-emerald-400 font-bold text-xs">Đang khởi tạo file PDF...</p>
-                </div>
-                <iframe id="pdf-iframe" class="w-full h-full rounded-2xl bg-white opacity-0 transition-opacity duration-300" src=""></iframe>
+
+            <div style="border: 1px solid #000; padding: 12px 16px; margin-bottom: 18px; background-color: #f8fafc;">
+                <table style="width: 100%; border: none !important; border-collapse: collapse;">
+                    <tr>
+                        <td style="border: none !important; padding: 3px 0; font-size: 12.5px;"><strong>Kỳ hạn:</strong> <span id="printSavingsDurationStr">12 tháng</span></td>
+                        <td style="border: none !important; padding: 3px 0; font-size: 12.5px; text-align: right;"><strong>Lãi suất:</strong> <span id="printSavingsRatesStr"></span></td>
+                    </tr>
+                    <tr>
+                        <td style="border: none !important; padding: 4px 0; font-size: 13px;"><strong>Vốn gốc thực còn:</strong> <span id="printSavingsPrincipalStr">0 ₫</span></td>
+                        <td style="border: none !important; padding: 4px 0; font-size: 13px; text-align: right;"><strong>Tiền lãi sinh ra:</strong> <span id="printSavingsInterestStr">0 ₫</span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="border: none !important; padding: 6px 0 2px 0; font-size: 15px;"><strong>TỔNG TÀI SẢN (GỐC + LÃI):</strong> <span id="printSavingsBalanceStr" style="font-weight: 800; font-size: 17px;">0 ₫</span></td>
+                    </tr>
+                    <tr>
+                        <td colspan="2" style="border: none !important; padding: 2px 0; font-size: 12px; font-style: italic;"><strong>Bằng chữ:</strong> <span id="printSavingsWordsStr"></span></td>
+                    </tr>
+                </table>
             </div>
+
+            <h3 style="font-size: 13px; font-weight: 800; text-transform: uppercase; margin: 14px 0 8px 0;">1. SỔ GIAO DỊCH GỬI / RÚT TIẾT KIỆM</h3>
+            <table class="pdf-table">
+                <thead>
+                    <tr>
+                        <th style="width: 8%;">STT</th>
+                        <th style="width: 16%;">Ngày</th>
+                        <th style="width: 18%;">Loại GD</th>
+                        <th style="width: 34%;">Ghi chú</th>
+                        <th style="width: 24%;">Số tiền (VNĐ)</th>
+                    </tr>
+                </thead>
+                <tbody id="printSavingsTxBody"></tbody>
+            </table>
         </div>
     </div>
 
@@ -1035,6 +1115,7 @@
         let growthChartInstance = null;
         let counterDenomChartInstance = null;
         let counterTrendChartInstance = null;
+        let currentPdfBlobUrl = null;
 
         document.addEventListener('DOMContentLoaded', () => {
             loadData();
@@ -1049,7 +1130,7 @@
                 document.getElementById('config-start-date').value = today;
             }
 
-            Chart.defaults.color = '#94a3b8';
+            Chart.defaults.color = '#64748b';
             Chart.defaults.font.family = '"Plus Jakarta Sans", sans-serif';
 
             initCounter();
@@ -1152,16 +1233,16 @@
             const container = document.getElementById('toast-container');
             const toast = document.createElement('div');
             const styles = {
-                success: 'bg-slate-900/95 border-emerald-500/40 text-emerald-300',
-                error: 'bg-slate-900/95 border-rose-500/40 text-rose-300',
-                info: 'bg-slate-900/95 border-sky-500/40 text-sky-300'
+                success: 'bg-white border-emerald-200 text-emerald-700',
+                error: 'bg-white border-rose-200 text-rose-700',
+                info: 'bg-white border-sky-200 text-sky-700'
             };
             const icons = {
-                success: 'fa-circle-check text-emerald-400',
-                error: 'fa-circle-exclamation text-rose-400',
-                info: 'fa-circle-info text-sky-400'
+                success: 'fa-circle-check text-emerald-500',
+                error: 'fa-circle-exclamation text-rose-500',
+                info: 'fa-circle-info text-sky-500'
             };
-            toast.className = `${styles[type] || styles.success} border px-4 py-3 rounded-2xl shadow-2xl flex items-center gap-3 transform translate-y-6 opacity-0 transition-all duration-300 backdrop-blur-xl font-bold text-xs max-w-sm`;
+            toast.className = `${styles[type] || styles.success} border px-4 py-3 rounded-2xl shadow-xl flex items-center gap-3 transform translate-y-6 opacity-0 transition-all duration-300 backdrop-blur-xl font-bold text-xs max-w-sm`;
             toast.innerHTML = `<i class="fa-solid ${icons[type] || icons.success} text-base"></i> <span>${msg}</span>`;
             container.appendChild(toast);
             requestAnimationFrame(() => toast.classList.remove('translate-y-6', 'opacity-0'));
@@ -1180,14 +1261,14 @@
             const containerS = document.getElementById('module-savings-container');
 
             if (module === 'counter') {
-                btnC.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-emerald-500 text-slate-950 shadow-lg shadow-emerald-500/25';
-                btnS.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all duration-300 flex items-center gap-2 btn-press';
+                btnC.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-emerald-600 text-white shadow-md shadow-emerald-600/25';
+                btnS.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all duration-300 flex items-center gap-2 btn-press';
                 containerC.classList.remove('hidden');
                 containerS.classList.add('hidden');
                 switchTab(currentTabCounter);
             } else {
-                btnS.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-indigo-500 text-white shadow-lg shadow-indigo-500/25';
-                btnC.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-400 hover:text-white transition-all duration-300 flex items-center gap-2 btn-press';
+                btnS.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold transition-all duration-300 flex items-center gap-2 btn-press bg-indigo-600 text-white shadow-md shadow-indigo-600/25';
+                btnC.className = 'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm font-bold text-slate-600 hover:text-slate-900 transition-all duration-300 flex items-center gap-2 btn-press';
                 containerS.classList.remove('hidden');
                 containerC.classList.add('hidden');
                 switchTab(currentTabSavings);
@@ -1205,10 +1286,10 @@
                 if (!el || !btn) return;
                 if (t === tabId) {
                     el.classList.add('active');
-                    btn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-white/10 text-white shadow-sm';
+                    btn.className = 'px-4 py-2 rounded-lg text-xs font-bold transition-all flex items-center gap-2 bg-slate-900 text-white shadow-sm';
                 } else {
                     el.classList.remove('active');
-                    btn.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-400 hover:text-white transition-all flex items-center gap-2';
+                    btn.className = 'px-4 py-2 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 transition-all flex items-center gap-2';
                 }
             });
 
@@ -1218,7 +1299,7 @@
             else if (tabId === 'transactions') { updateAvailableSavingsDisplay(); }
         }
 
-        // ================= MODULE 1: TIỀN MẶT (REAL-TIME DENOMINATION UPDATE) =================
+        // ================= MODULE 1: TIỀN MẶT =================
         function initCounter() { renderDenomTable(); updateCounterUI(); }
         function getSortedDenoms() { return [...new Set([...defaultDenoms, ...appData.counter.customDenoms])].sort((a, b) => a - b); }
 
@@ -1229,13 +1310,13 @@
             const panelOut = document.getElementById('cash-panel-out');
 
             if (mode === 'in') {
-                btnIn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 bg-emerald-500 text-slate-950 shadow-md';
-                btnOut.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-white';
+                btnIn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 bg-emerald-600 text-white shadow-sm';
+                btnOut.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
                 panelIn.classList.remove('hidden');
                 panelOut.classList.add('hidden');
             } else {
-                btnOut.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 bg-rose-500 text-white shadow-md';
-                btnIn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 text-slate-400 hover:text-white';
+                btnOut.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 bg-rose-600 text-white shadow-sm';
+                btnIn.className = 'py-2.5 rounded-xl text-xs font-extrabold transition-all flex items-center justify-center gap-2 text-slate-600 hover:text-slate-900';
                 panelOut.classList.remove('hidden');
                 panelIn.classList.add('hidden');
             }
@@ -1274,22 +1355,22 @@
                 const total = numCount * denom;
                 const isCustom = !defaultDenoms.includes(denom);
                 html += `
-                <tr id="denom-row-${denom}" class="hover:bg-white/[0.03] transition-colors group ${numCount > 0 ? 'denom-row-active' : ''}">
-                    <td class="py-3 px-3 text-center font-bold text-slate-500 text-xs">${idx + 1}</td>
-                    <td class="py-3 px-3 text-right font-extrabold text-white font-mono-num whitespace-nowrap">
-                        ${isCustom ? `<button onclick="removeCustomDenom(${denom})" class="text-rose-400 mr-1.5 opacity-0 group-hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>` : ''}
+                <tr id="denom-row-${denom}" class="hover:bg-slate-50 transition-colors group ${numCount > 0 ? 'denom-row-active' : ''}">
+                    <td class="py-3 px-3 text-center font-bold text-slate-400 text-xs">${idx + 1}</td>
+                    <td class="py-3 px-3 text-right font-extrabold text-slate-800 font-mono-num whitespace-nowrap">
+                        ${isCustom ? `<button onclick="removeCustomDenom(${denom})" class="text-rose-500 mr-1.5 opacity-0 group-hover:opacity-100"><i class="fa-solid fa-xmark"></i></button>` : ''}
                         ${denom.toLocaleString('vi-VN')} ₫
                     </td>
                     <td class="py-3 px-3">
                         <div class="flex items-center justify-center gap-1">
-                            <button type="button" onclick="adjustDenomCount(${denom}, -1)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-rose-500/80 hover:text-white text-slate-400 font-bold btn-press border border-white/10">-</button>
-                            <input type="number" id="denom-input-${denom}" min="0" value="${count}" placeholder="0" oninput="setDenomCount(${denom}, this.value)" class="w-16 sm:w-20 text-center modern-input rounded-lg py-1 text-emerald-400 font-mono-num font-extrabold text-sm">
-                            <button type="button" onclick="adjustDenomCount(${denom}, 1)" class="w-7 h-7 rounded-lg bg-white/5 hover:bg-emerald-500 hover:text-slate-950 text-slate-400 font-bold btn-press border border-white/10">+</button>
-                            <button type="button" onclick="adjustDenomCount(${denom}, 10)" class="hidden sm:inline-block px-1.5 h-7 rounded-lg bg-white/[0.04] hover:bg-emerald-500/20 text-emerald-400/80 hover:text-emerald-300 font-mono-num text-[10px] font-bold btn-press border border-white/5">+10</button>
-                            <button type="button" onclick="adjustDenomCount(${denom}, 50)" class="hidden md:inline-block px-1.5 h-7 rounded-lg bg-white/[0.04] hover:bg-emerald-500/20 text-emerald-400/80 hover:text-emerald-300 font-mono-num text-[10px] font-bold btn-press border border-white/5">+50</button>
+                            <button type="button" onclick="adjustDenomCount(${denom}, -1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-rose-500 hover:text-white text-slate-600 font-bold btn-press border border-slate-200">-</button>
+                            <input type="number" id="denom-input-${denom}" min="0" value="${count}" placeholder="0" oninput="setDenomCount(${denom}, this.value)" class="w-16 sm:w-20 text-center modern-input rounded-lg py-1 text-emerald-700 font-mono-num font-extrabold text-sm">
+                            <button type="button" onclick="adjustDenomCount(${denom}, 1)" class="w-7 h-7 rounded-lg bg-slate-100 hover:bg-emerald-600 hover:text-white text-slate-600 font-bold btn-press border border-slate-200">+</button>
+                            <button type="button" onclick="adjustDenomCount(${denom}, 10)" class="hidden sm:inline-block px-1.5 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-mono-num text-[10px] font-bold btn-press border border-emerald-200">+10</button>
+                            <button type="button" onclick="adjustDenomCount(${denom}, 50)" class="hidden md:inline-block px-1.5 h-7 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 font-mono-num text-[10px] font-bold btn-press border border-emerald-200">+50</button>
                         </div>
                     </td>
-                    <td id="denom-subtotal-${denom}" class="py-3 px-4 text-right font-extrabold ${total > 0 ? 'text-emerald-400' : 'text-slate-600'} font-mono-num whitespace-nowrap">
+                    <td id="denom-subtotal-${denom}" class="py-3 px-4 text-right font-extrabold ${total > 0 ? 'text-emerald-600' : 'text-slate-400'} font-mono-num whitespace-nowrap">
                         ${total > 0 ? formatVND(total) : '—'}
                     </td>
                 </tr>`;
@@ -1298,7 +1379,6 @@
             updateCurrentBatchTotal();
         }
 
-        // Cập nhật trực tiếp từng dòng mà không re-render toàn bộ bảng (giữ focus mượt mà và hiển thị thành tiền tức thì)
         function updateSingleDenomRowUI(denom) {
             const count = currentCounterBatch[denom] || 0;
             const total = count * denom;
@@ -1316,7 +1396,7 @@
             }
             if (subtotalEl) {
                 subtotalEl.innerText = total > 0 ? formatVND(total) : '—';
-                subtotalEl.className = `py-3 px-4 text-right font-extrabold ${total > 0 ? 'text-emerald-400' : 'text-slate-600'} font-mono-num whitespace-nowrap transition-all`;
+                subtotalEl.className = `py-3 px-4 text-right font-extrabold ${total > 0 ? 'text-emerald-600' : 'text-slate-400'} font-mono-num whitespace-nowrap transition-all`;
             }
             updateCurrentBatchTotal();
         }
@@ -1472,7 +1552,7 @@
         function updateCounterUI() {
             const stats = calculateCounterStats();
             animateValue('counter-grand-total', stats.balance, ' ₫');
-            document.getElementById('counter-grand-words').innerHTML = `<i class="fa-solid fa-comment-dollar text-emerald-400"></i> Bằng chữ: ${docso(stats.balance)}`;
+            document.getElementById('counter-grand-words').innerHTML = `<i class="fa-solid fa-comment-dollar text-emerald-200"></i> Bằng chữ: ${docso(stats.balance)}`;
             animateValue('counter-total-in', stats.totalIn, ' ₫');
             animateValue('counter-total-out', stats.totalOut, ' ₫');
             animateValue('counter-total-bills', stats.totalBills, ' tờ');
@@ -1489,7 +1569,7 @@
             }
 
             if (filtered.length === 0) {
-                container.innerHTML = `<div class="text-center py-10 text-slate-500 text-xs border border-dashed border-white/10 rounded-2xl">Không tìm thấy giao dịch tiền mặt nào.</div>`;
+                container.innerHTML = `<div class="text-center py-10 text-slate-400 text-xs border border-dashed border-slate-300 rounded-2xl bg-slate-50/50">Không tìm thấy giao dịch tiền mặt nào.</div>`;
             } else {
                 let html = '';
                 filtered.forEach(s => {
@@ -1510,10 +1590,10 @@
                         }
                         if (hasAnyCount) {
                             denomBadgesHtml = `
-                            <div class="mt-2 pt-2 border-t border-white/[0.06] flex items-center">
-                                <button type="button" onclick="openSessionDenomSweetAlert('${s.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${isOut ? 'bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30' : 'bg-emerald-500/15 hover:bg-emerald-500/25 text-emerald-300 border border-emerald-500/30'} transition btn-press cursor-pointer">
+                            <div class="mt-2 pt-2 border-t border-slate-200/70 flex items-center">
+                                <button type="button" onclick="openSessionDenomSweetAlert('${s.id}')" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[10px] font-extrabold ${isOut ? 'bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200' : 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200'} transition btn-press cursor-pointer">
                                     <i class="fa-solid fa-table-list text-[10px]"></i>
-                                    <span>Xem chi tiết/span>
+                                    <span>Xem chi tiết</span>
                                     <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-80"></i>
                                 </button>
                             </div>`;
@@ -1521,22 +1601,22 @@
                     }
 
                     html += `
-                    <div class="p-3.5 bg-slate-950/60 rounded-2xl border ${isOut ? 'border-rose-500/20 hover:border-rose-500/40' : 'border-white/5 hover:border-emerald-500/30'} group transition-all">
+                    <div class="p-3.5 bg-slate-50/80 rounded-2xl border ${isOut ? 'border-rose-200 hover:border-rose-300' : 'border-slate-200 hover:border-emerald-300'} group transition-all">
                         <div class="flex justify-between items-start gap-2">
                             <div class="flex items-start gap-3">
-                                <div class="w-9 h-9 rounded-xl ${isOut ? 'bg-rose-500/15 text-rose-400' : 'bg-emerald-500/15 text-emerald-400'} flex items-center justify-center shrink-0 mt-0.5">
+                                <div class="w-9 h-9 rounded-xl ${isOut ? 'bg-rose-100 text-rose-600' : 'bg-emerald-100 text-emerald-600'} flex items-center justify-center shrink-0 mt-0.5">
                                     <i class="fa-solid ${isOut ? 'fa-arrow-up-right-from-square' : 'fa-arrow-down-left'} text-xs"></i>
                                 </div>
                                 <div>
-                                    <p class="font-extrabold ${isOut ? 'text-rose-400' : 'text-emerald-400'} text-sm font-mono-num">
+                                    <p class="font-extrabold ${isOut ? 'text-rose-600' : 'text-emerald-600'} text-sm font-mono-num">
                                         ${isOut ? '-' : '+'}${formatVND(amt)}
                                     </p>
-                                    <p class="text-[11px] text-slate-400 mt-0.5">
-                                        ${formatDate(s.date)} ${sbills > 0 ? `• <span class="text-sky-300 font-semibold">${sbills} tờ</span>` : ''} ${s.note ? `• <span class="text-slate-300">${s.note}</span>` : ''}
+                                    <p class="text-[11px] text-slate-500 mt-0.5">
+                                        ${formatDate(s.date)} ${sbills > 0 ? `• <span class="text-sky-600 font-semibold">${sbills} tờ</span>` : ''} ${s.note ? `• <span class="text-slate-700 font-medium">${s.note}</span>` : ''}
                                     </p>
                                 </div>
                             </div>
-                            <button onclick="deleteCounterSession('${s.id}')" class="text-slate-500 hover:text-rose-400 p-2 rounded-lg hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition shrink-0">
+                            <button onclick="deleteCounterSession('${s.id}')" class="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 opacity-0 group-hover:opacity-100 transition shrink-0">
                                 <i class="fa-solid fa-trash-can text-xs"></i>
                             </button>
                         </div>
@@ -1552,7 +1632,6 @@
             }
         }
 
-        // Hiển thị bảng kê chi tiết mệnh giá của giao dịch bằng SweetAlert2
         function openSessionDenomSweetAlert(sessionId) {
             const session = appData.counter.sessions.find(item => item.id === sessionId);
             if (!session) return showToast("Không tìm thấy dữ liệu giao dịch!", "error");
@@ -1575,7 +1654,7 @@
                 totalAmount = session.amount || 0;
                 rowsHtml = `
                     <tr>
-                        <td colspan="3" class="py-5 px-3 text-center text-slate-400 text-xs italic">
+                        <td colspan="3" class="py-5 px-3 text-center text-slate-500 text-xs italic">
                             Giao dịch này không có kê khai từng tờ mệnh giá.
                         </td>
                     </tr>`;
@@ -1587,58 +1666,56 @@
                     totalAmount += lineTotal;
 
                     rowsHtml += `
-                        <tr class="${i % 2 === 0 ? 'bg-slate-900/50' : 'bg-slate-950/50'} border-b border-white/[0.06] hover:bg-white/[0.03]">
-                            <td class="py-2.5 px-3 text-right font-mono-num font-bold text-white text-xs">${denom.toLocaleString('vi-VN')} ₫</td>
-                            <td class="py-2.5 px-3 text-center font-mono-num font-extrabold ${isOut ? 'text-rose-300' : 'text-emerald-300'} text-xs">${qty.toLocaleString('vi-VN')} tờ</td>
-                            <td class="py-2.5 px-3 text-right font-mono-num font-extrabold text-white text-xs">${formatVND(lineTotal)}</td>
+                        <tr class="${i % 2 === 0 ? 'bg-white' : 'bg-slate-50'} border-b border-slate-100">
+                            <td class="py-2.5 px-3 text-right font-mono-num font-bold text-slate-800 text-xs">${denom.toLocaleString('vi-VN')} ₫</td>
+                            <td class="py-2.5 px-3 text-center font-mono-num font-extrabold ${isOut ? 'text-rose-600' : 'text-emerald-600'} text-xs">${qty.toLocaleString('vi-VN')} tờ</td>
+                            <td class="py-2.5 px-3 text-right font-mono-num font-extrabold text-slate-900 text-xs">${formatVND(lineTotal)}</td>
                         </tr>`;
                 });
             }
 
             const finalTotal = totalAmount > 0 ? totalAmount : (session.amount || 0);
-            const accentColor = isOut ? 'text-rose-400' : 'text-emerald-400';
+            const accentColor = isOut ? 'text-rose-600' : 'text-emerald-600';
             const badgeText = isOut ? 'Rút tiền mặt' : 'Nạp quỹ tiền mặt';
             const badgeClass = isOut
-                ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
-                : 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30';
+                ? 'bg-rose-50 text-rose-600 border-rose-200'
+                : 'bg-emerald-50 text-emerald-700 border-emerald-200';
 
             const htmlContent = `
                 <div class="space-y-3.5 pt-1">
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-950/80 p-3.5 rounded-2xl border border-white/10">
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 bg-slate-50 p-3.5 rounded-2xl border border-slate-200">
                         <div>
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Ngày giao dịch</span>
-                            <span class="text-xs font-extrabold text-white font-mono-num mt-0.5 inline-block">
-                                <i class="fa-regular fa-calendar text-sky-400 mr-1.5"></i>${dateStr}
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Ngày giao dịch</span>
+                            <span class="text-xs font-extrabold text-slate-900 font-mono-num mt-0.5 inline-block">
+                                <i class="fa-regular fa-calendar text-sky-600 mr-1.5"></i>${dateStr}
                             </span>
                         </div>
                         <div>
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Loại giao dịch</span>
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Loại giao dịch</span>
                             <span class="inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-extrabold border mt-1 ${badgeClass}">
                                 ${badgeText}
                             </span>
                         </div>
-                        <div class="sm:col-span-2 pt-1.5 border-t border-white/[0.06]">
-                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-400">Ghi chú</span>
-                            <span class="text-xs font-semibold text-slate-200 mt-0.5 inline-block">${noteStr}</span>
+                        <div class="sm:col-span-2 pt-1.5 border-t border-slate-200">
+                            <span class="block text-[10px] font-bold uppercase tracking-wider text-slate-500">Ghi chú</span>
+                            <span class="text-xs font-semibold text-slate-700 mt-0.5 inline-block">${noteStr}</span>
                         </div>
                     </div>
 
-                    <div class="rounded-2xl border border-white/10 overflow-hidden bg-slate-950/60">
+                    <div class="rounded-2xl border border-slate-200 overflow-hidden bg-white">
                         <table class="w-full text-left border-collapse">
                             <thead>
-                                <tr class="bg-slate-900/90 border-b border-white/10 text-[10px] font-extrabold uppercase tracking-wider text-slate-400">
+                                <tr class="bg-slate-100 border-b border-slate-200 text-[10px] font-extrabold uppercase tracking-wider text-slate-500">
                                     <th class="py-2.5 px-3 text-right">Mệnh giá</th>
                                     <th class="py-2.5 px-3 text-center">Số tờ</th>
                                     <th class="py-2.5 px-3 text-right">Thành tiền</th>
                                 </tr>
                             </thead>
-                            <tbody>
-                                ${rowsHtml}
-                            </tbody>
+                            <tbody>${rowsHtml}</tbody>
                             <tfoot>
-                                <tr class="bg-white/[0.04] border-t-2 border-white/15 font-mono-num">
-                                    <td class="py-3 px-3 text-right text-xs font-extrabold uppercase text-slate-200">Tổng</td>
-                                    <td class="py-3 px-3 text-center text-xs font-extrabold text-sky-400">${totalBills.toLocaleString('vi-VN')} tờ</td>
+                                <tr class="bg-slate-50 border-t-2 border-slate-200 font-mono-num">
+                                    <td class="py-3 px-3 text-right text-xs font-extrabold uppercase text-slate-700">Tổng</td>
+                                    <td class="py-3 px-3 text-center text-xs font-extrabold text-sky-600">${totalBills.toLocaleString('vi-VN')} tờ</td>
                                     <td class="py-3 px-3 text-right text-sm font-extrabold ${accentColor}">${isOut ? '-' : '+'}${formatVND(finalTotal)}</td>
                                 </tr>
                             </tfoot>
@@ -1682,14 +1759,14 @@
                 const ratioPct = totalDenomValue > 0 ? ((totalVal / totalDenomValue) * 100).toFixed(1) : 0;
 
                 html += `
-                <tr class="hover:bg-white/[0.02]">
-                    <td class="p-4 text-center text-slate-500 text-xs">${idx + 1}</td>
-                    <td class="p-4 text-right font-bold text-white">${denom.toLocaleString('vi-VN')} ₫</td>
-                    <td class="p-4 text-center text-slate-300">${totalBills.toLocaleString('vi-VN')}</td>
-                    <td class="p-4 text-right font-extrabold text-emerald-400 pr-6">${formatVND(totalVal)}</td>
-                    <td class="p-4 text-center text-slate-400 text-xs">${ratioPct}%</td>
+                <tr class="hover:bg-slate-50">
+                    <td class="p-4 text-center text-slate-400 text-xs">${idx + 1}</td>
+                    <td class="p-4 text-right font-bold text-slate-900">${denom.toLocaleString('vi-VN')} ₫</td>
+                    <td class="p-4 text-center text-slate-700">${totalBills.toLocaleString('vi-VN')}</td>
+                    <td class="p-4 text-right font-extrabold text-emerald-600 pr-6">${formatVND(totalVal)}</td>
+                    <td class="p-4 text-center text-slate-500 text-xs">${ratioPct}%</td>
                     <td class="p-4">
-                        <div class="w-full bg-slate-950 rounded-full h-2 overflow-hidden">
+                        <div class="w-full bg-slate-200 rounded-full h-2 overflow-hidden">
                             <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-full rounded-full" style="width: ${ratioPct}%"></div>
                         </div>
                     </td>
@@ -1697,15 +1774,15 @@
             });
 
             if (!hasData) {
-                tbody.innerHTML = `<tr><td colspan="6" class="text-center p-8 text-slate-500 text-xs">Chưa có dữ liệu mệnh giá.</td></tr>`;
+                tbody.innerHTML = `<tr><td colspan="6" class="text-center p-8 text-slate-400 text-xs">Chưa có dữ liệu mệnh giá.</td></tr>`;
                 tfoot.innerHTML = '';
             } else {
                 tbody.innerHTML = html;
                 tfoot.innerHTML = `
-                <tr class="border-t border-white/10">
-                    <td colspan="2" class="p-4 text-right text-xs uppercase text-slate-400">Tổng Theo Mệnh Giá:</td>
-                    <td class="p-4 text-center text-emerald-400">${stats.totalBills.toLocaleString('vi-VN')} tờ</td>
-                    <td class="p-4 text-right text-emerald-400 text-base pr-6">${formatVND(totalDenomValue)}</td>
+                <tr class="border-t border-slate-200">
+                    <td colspan="2" class="p-4 text-right text-xs uppercase text-slate-500">Tổng Theo Mệnh Giá:</td>
+                    <td class="p-4 text-center text-emerald-600">${stats.totalBills.toLocaleString('vi-VN')} tờ</td>
+                    <td class="p-4 text-right text-emerald-600 text-base pr-6">${formatVND(totalDenomValue)}</td>
                     <td colspan="2"></td>
                 </tr>`;
             }
@@ -1725,7 +1802,7 @@
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(255,255,255,0.05)' } } },
+                    scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(15,23,42,0.06)' } } },
                     plugins: { legend: { display: false } }
                 }
             });
@@ -1744,18 +1821,18 @@
             const ctx2 = document.getElementById('counterTrendChart').getContext('2d');
             if (counterTrendChartInstance) counterTrendChartInstance.destroy();
             let grad = ctx2.createLinearGradient(0, 0, 0, 280);
-            grad.addColorStop(0, 'rgba(16, 185, 129, 0.3)');
+            grad.addColorStop(0, 'rgba(16, 185, 129, 0.25)');
             grad.addColorStop(1, 'rgba(16, 185, 129, 0)');
 
             counterTrendChartInstance = new Chart(ctx2, {
                 type: 'line',
                 data: {
                     labels: labels2,
-                    datasets: [{ data: data2, borderColor: '#10b981', backgroundColor: grad, borderWidth: 2.5, fill: true, tension: 0.35 }]
+                    datasets: [{ data: data2, borderColor: '#059669', backgroundColor: grad, borderWidth: 2.5, fill: true, tension: 0.35 }]
                 },
                 options: {
                     responsive: true, maintainAspectRatio: false,
-                    scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => (v / 1000000) + 'M' } } },
+                    scales: { x: { grid: { display: false } }, y: { grid: { color: 'rgba(15,23,42,0.06)' }, ticks: { callback: v => (v / 1000000) + 'M' } } },
                     plugins: { legend: { display: false }, tooltip: { callbacks: { label: c => formatVND(c.raw) } } }
                 }
             });
@@ -1788,16 +1865,16 @@
             });
 
             lastSplitterResult = result;
-            let html = `<div class="flex justify-between items-center pb-2 border-b border-white/10 text-xs font-bold text-slate-300">
-                            <span>Tổng số tờ quy đổi: <strong class="text-amber-400 font-mono-num">${totalBills} tờ</strong></span>
-                            ${remaining > 0 ? `<span class="text-rose-400">Số dư lẻ không chia hết: ${formatVND(remaining)}</span>` : '<span class="text-emerald-400">Chia hết 100%</span>'}
+            let html = `<div class="flex justify-between items-center pb-2 border-b border-slate-200 text-xs font-bold text-slate-600">
+                            <span>Tổng số tờ quy đổi: <strong class="text-amber-600 font-mono-num">${totalBills} tờ</strong></span>
+                            ${remaining > 0 ? `<span class="text-rose-600">Số dư lẻ không chia hết: ${formatVND(remaining)}</span>` : '<span class="text-emerald-600">Chia hết 100%</span>'}
                         </div><div class="grid grid-cols-2 sm:grid-cols-3 gap-2.5 pt-2">`;
 
             for (const d of denoms) {
                 if (result[d]) {
-                    html += `<div class="p-3 rounded-xl bg-white/[0.04] border border-white/10 flex justify-between items-center">
-                                <span class="text-xs font-bold text-white font-mono-num">${d.toLocaleString('vi-VN')} ₫</span>
-                                <span class="text-xs font-extrabold text-amber-400 font-mono-num">× ${result[d]} tờ</span>
+                    html += `<div class="p-3 rounded-xl bg-white border border-slate-200 flex justify-between items-center shadow-sm">
+                                <span class="text-xs font-bold text-slate-800 font-mono-num">${d.toLocaleString('vi-VN')} ₫</span>
+                                <span class="text-xs font-extrabold text-amber-600 font-mono-num">× ${result[d]} tờ</span>
                              </div>`;
                 }
             }
@@ -1891,9 +1968,9 @@
 
         function switchTxType(type) {
             const tabs = {
-                normal: { btn: 'tab-tx-normal', form: 'transaction-form', activeClass: 'bg-indigo-500 text-white shadow' },
-                clinic: { btn: 'tab-tx-clinic', form: 'transaction-form-clinic', activeClass: 'bg-emerald-500 text-slate-950 shadow' },
-                withdraw: { btn: 'tab-tx-withdraw', form: 'transaction-form-withdraw', activeClass: 'bg-rose-500 text-white shadow' }
+                normal: { btn: 'tab-tx-normal', form: 'transaction-form', activeClass: 'bg-indigo-600 text-white shadow' },
+                clinic: { btn: 'tab-tx-clinic', form: 'transaction-form-clinic', activeClass: 'bg-emerald-600 text-white shadow' },
+                withdraw: { btn: 'tab-tx-withdraw', form: 'transaction-form-withdraw', activeClass: 'bg-rose-600 text-white shadow' }
             };
 
             Object.keys(tabs).forEach(k => {
@@ -1903,7 +1980,7 @@
                     b.className = `py-2 text-[11px] font-extrabold rounded-xl transition-all flex items-center justify-center gap-1.5 ${tabs[k].activeClass}`;
                     f.classList.remove('hidden');
                 } else {
-                    b.className = 'py-2 text-[11px] font-extrabold rounded-xl text-slate-400 hover:text-white transition-all flex items-center justify-center gap-1.5';
+                    b.className = 'py-2 text-[11px] font-extrabold rounded-xl text-slate-600 hover:text-slate-900 transition-all flex items-center justify-center gap-1.5';
                     f.classList.add('hidden');
                 }
             });
@@ -2021,7 +2098,7 @@
 
             document.getElementById('tx-count').innerText = `${txs.length} khoản`;
             if (txs.length === 0) {
-                container.innerHTML = `<div class="text-center py-12 text-slate-500 text-xs border border-dashed border-white/10 rounded-2xl">Chưa có giao dịch tiết kiệm nào.</div>`;
+                container.innerHTML = `<div class="text-center py-12 text-slate-400 text-xs border border-dashed border-slate-300 rounded-2xl bg-slate-50/50">Chưa có giao dịch tiết kiệm nào.</div>`;
                 return;
             }
 
@@ -2037,32 +2114,32 @@
             for (const [month, items] of Object.entries(groups)) {
                 const monthNet = items.reduce((s, t) => s + (t.type === 'withdraw' ? -t.amount : t.amount), 0);
                 html += `
-                <div class="bg-slate-950/60 rounded-2xl border border-white/10 overflow-hidden">
-                    <div class="px-4 py-2.5 bg-white/[0.03] flex justify-between items-center border-b border-white/10">
-                        <span class="font-bold text-slate-300 text-xs">${month}</span>
-                        <span class="font-extrabold ${monthNet >= 0 ? 'text-indigo-400' : 'text-rose-400'} font-mono-num text-xs">
+                <div class="bg-slate-50/80 rounded-2xl border border-slate-200 overflow-hidden">
+                    <div class="px-4 py-2.5 bg-slate-100/80 flex justify-between items-center border-b border-slate-200">
+                        <span class="font-bold text-slate-700 text-xs">${month}</span>
+                        <span class="font-extrabold ${monthNet >= 0 ? 'text-indigo-600' : 'text-rose-600'} font-mono-num text-xs">
                             ${monthNet >= 0 ? '+' : ''}${formatVND(monthNet)}
                         </span>
                     </div>
-                    <div class="divide-y divide-white/[0.05]">`;
+                    <div class="divide-y divide-slate-200/70 bg-white">`;
                 items.forEach(tx => {
                     const isWithdraw = tx.type === 'withdraw';
                     const isClinic = tx.note === "Tiền pk theo ca";
-                    const colorClass = isWithdraw ? 'text-rose-400' : (isClinic ? 'text-emerald-400' : 'text-white');
+                    const colorClass = isWithdraw ? 'text-rose-600' : (isClinic ? 'text-emerald-600' : 'text-slate-900');
                     const badge = isWithdraw
-                        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-500/15 text-rose-300 border border-rose-500/25">Rút vốn</span>`
-                        : (isClinic ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 border border-emerald-500/25">Phòng khám</span>` : '');
+                        ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-rose-50 text-rose-600 border border-rose-200">Rút vốn</span>`
+                        : (isClinic ? `<span class="text-[10px] font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">Phòng khám</span>` : '');
 
                     html += `
-                    <div class="p-4 flex justify-between items-center hover:bg-white/[0.02] transition group">
+                    <div class="p-4 flex justify-between items-center hover:bg-slate-50 transition group">
                         <div>
                             <div class="flex items-center gap-2">
                                 <p class="font-extrabold ${colorClass} text-sm font-mono-num">${isWithdraw ? '-' : '+'}${formatVND(tx.amount)}</p>
                                 ${badge}
                             </div>
-                            <p class="text-[11px] text-slate-400 mt-1">${formatDate(tx.date)} ${tx.note ? `• <span class="text-slate-300">${tx.note}</span>` : ''}</p>
+                            <p class="text-[11px] text-slate-500 mt-1">${formatDate(tx.date)} ${tx.note ? `• <span class="text-slate-700 font-medium">${tx.note}</span>` : ''}</p>
                         </div>
-                        <button onclick="deleteSavingsTx('${tx.id}')" class="text-slate-500 hover:text-rose-400 p-2 rounded-lg hover:bg-rose-500/10 opacity-0 group-hover:opacity-100 transition">
+                        <button onclick="deleteSavingsTx('${tx.id}')" class="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 opacity-0 group-hover:opacity-100 transition">
                             <i class="fa-solid fa-trash-can text-xs"></i>
                         </button>
                     </div>`;
@@ -2092,11 +2169,11 @@
             const btnT = document.getElementById('btn-calc-today');
             const btnE = document.getElementById('btn-calc-end');
             if (target === 'today') {
-                btnT.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-500 text-white shadow';
-                btnE.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+                btnT.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow';
+                btnE.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
             } else {
-                btnE.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-500 text-white shadow';
-                btnT.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-400 hover:text-white';
+                btnE.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all bg-indigo-600 text-white shadow';
+                btnT.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold transition-all text-slate-600 hover:text-slate-900';
             }
             updateSavingsDashboard();
         }
@@ -2240,10 +2317,10 @@
         function renderMonthlyTable() {
             const tbody = document.getElementById('monthly-table-body');
             tbody.innerHTML = calculatedMonthlyData.map(d => `
-                <tr class="border-b border-white/[0.04] ${d.isFuture ? 'opacity-40' : 'hover:bg-white/[0.02]'}">
-                    <td class="p-3 pl-4 text-slate-300 font-bold">T${d.monthIndex}</td>
-                    <td class="p-3 text-right text-emerald-400 font-bold">+${formatVND(d.interestGenerated)}</td>
-                    <td class="p-3 text-right pr-4 text-white font-extrabold">${formatVND(d.balance)}</td>
+                <tr class="border-b border-slate-100 ${d.isFuture ? 'opacity-45' : 'hover:bg-slate-50'}">
+                    <td class="p-3 pl-4 text-slate-700 font-bold">T${d.monthIndex}</td>
+                    <td class="p-3 text-right text-emerald-600 font-bold">+${formatVND(d.interestGenerated)}</td>
+                    <td class="p-3 text-right pr-4 text-slate-900 font-extrabold">${formatVND(d.balance)}</td>
                 </tr>`).join('');
         }
 
@@ -2263,80 +2340,238 @@
                     responsive: true, maintainAspectRatio: false,
                     scales: {
                         x: { stacked: true, grid: { display: false } },
-                        y: { stacked: true, grid: { color: 'rgba(255,255,255,0.05)' }, ticks: { callback: v => (v / 1000000) + 'M' } }
+                        y: { stacked: true, grid: { color: 'rgba(15,23,42,0.06)' }, ticks: { callback: v => (v / 1000000) + 'M' } }
                     },
                     plugins: { tooltip: { callbacks: { label: c => c.dataset.label + ': ' + formatVND(c.raw) } } }
                 }
             });
         }
 
-        // ================= ĐỌC SỐ TIỀN & PDF =================
-        const ChuSo = [" không ", " một ", " hai ", " ba ", " bốn ", " năm ", " sáu ", " bảy ", " tám ", " chín "];
+        // ================= ĐỌC SỐ TIỀN & PDF (ĐÃ SỬA LỖI TRANG TRẮNG) =================
+        const ChuSo = ["không", "một", "hai", "ba", "bốn", "năm", "sáu", "bảy", "tám", "chín"];
         function docso(so) {
-            if (so === 0) return "Không đồng";
-            let chuoi = "", hauto = "";
-            do {
-                let ty = so % 1000000000; so = Math.floor(so / 1000000000);
-                chuoi = docblock(ty, so > 0) + hauto + chuoi;
-                hauto = " tỷ";
-            } while (so > 0);
-            chuoi = chuoi.trim();
-            return chuoi.charAt(0).toUpperCase() + chuoi.slice(1) + " đồng chẵn.";
+            const num = Math.round(Number(so) || 0);
+            if (num === 0) return "Không đồng";
+            const isNeg = num < 0;
+            let n = Math.abs(num);
+
+            const units = ["", " nghìn", " triệu", " tỷ", " nghìn tỷ", " triệu tỷ"];
+            const groups = [];
+            while (n > 0) {
+                groups.push(n % 1000);
+                n = Math.floor(n / 1000);
+            }
+
+            let parts = [];
+            const highestIdx = groups.length - 1;
+            for (let i = highestIdx; i >= 0; i--) {
+                const g = groups[i];
+                if (g === 0) continue;
+                const hasLeading = i < highestIdx;
+                const blockText = docblock(g, hasLeading).trim();
+                if (blockText) {
+                    parts.push(blockText + units[i]);
+                }
+            }
+
+            let chuoi = parts.join(", ").replace(/\s+/g, " ").trim();
+            if (!chuoi) return "Không đồng";
+            chuoi = chuoi.charAt(0).toUpperCase() + chuoi.slice(1);
+            return (isNeg ? "Âm " : "") + chuoi + " đồng chẵn.";
         }
         function docblock(so, daydu) {
-            let chuoi = "", tram = Math.floor(so / 100); so %= 100;
-            let chuc = Math.floor(so / 10), donvi = so % 10;
-            if (daydu || tram > 0) { chuoi = " " + ChuSo[tram] + " trăm"; chuoi += dachuc(chuc, donvi, true); }
-            else chuoi = dachuc(chuc, donvi, false);
+            let chuoi = "";
+            const tram = Math.floor(so / 100);
+            const rem = so % 100;
+            const chuc = Math.floor(rem / 10);
+            const donvi = rem % 10;
+
+            if (daydu || tram > 0) {
+                chuoi += " " + ChuSo[tram] + " trăm";
+                chuoi += dachuc(chuc, donvi, true);
+            } else {
+                chuoi += dachuc(chuc, donvi, false);
+            }
             return chuoi;
         }
         function dachuc(chuc, donvi, daydu) {
             let chuoi = "";
-            if (chuc == 0 && donvi > 0) { if (daydu) chuoi += " lẻ"; chuoi += " " + ChuSo[donvi]; }
-            if (chuc == 1) { chuoi += " mười"; chuoi += donvi == 5 ? " lăm" : (donvi > 0 ? " " + ChuSo[donvi] : ""); }
-            if (chuc > 1) { chuoi += " " + ChuSo[chuc] + " mươi"; chuoi += donvi == 1 ? " mốt" : (donvi == 5 ? " lăm" : (donvi > 0 ? " " + ChuSo[donvi] : "")); }
+            if (chuc === 0) {
+                if (donvi > 0) {
+                    if (daydu) chuoi += " lẻ";
+                    chuoi += " " + ChuSo[donvi];
+                }
+            } else if (chuc === 1) {
+                chuoi += " mười";
+                if (donvi === 5) chuoi += " lăm";
+                else if (donvi > 0) chuoi += " " + ChuSo[donvi];
+            } else {
+                chuoi += " " + ChuSo[chuc] + " mươi";
+                if (donvi === 1) chuoi += " mốt";
+                else if (donvi === 5) chuoi += " lăm";
+                else if (donvi > 0) chuoi += " " + ChuSo[donvi];
+            }
             return chuoi;
         }
 
-        function triggerPrint() {
-            updatePrintView();
+        function renderPdfToPreview(sourceEl, filename) {
+            if (!sourceEl) {
+                showToast('Không tìm thấy mẫu báo cáo PDF!', 'error');
+                return;
+            }
+            if (typeof html2pdf === 'undefined') {
+                showToast('Thư viện html2pdf chưa tải xong. Vui lòng thử lại!', 'error');
+                return;
+            }
+
             const modal = document.getElementById('pdf-preview-modal');
             const loading = document.getElementById('pdf-loading');
             const iframe = document.getElementById('pdf-iframe');
+            const downloadBtn = document.getElementById('btn-download-pdf');
+
             modal.classList.remove('hidden');
             modal.classList.add('flex');
             iframe.style.opacity = '0';
             loading.style.display = 'flex';
-            requestAnimationFrame(() => { modal.classList.remove('opacity-0'); modal.querySelector('.bento-card').classList.remove('scale-95'); });
+            requestAnimationFrame(() => {
+                modal.classList.remove('opacity-0');
+                modal.querySelector('.bento-card').classList.remove('scale-95');
+            });
+
+            const tempContainer = document.createElement('div');
+            tempContainer.style.position = 'fixed';
+            tempContainer.style.left = '0';
+            tempContainer.style.top = '0';
+            tempContainer.style.width = '210mm';
+            tempContainer.style.background = '#ffffff';
+            tempContainer.style.zIndex = '-1';
+            tempContainer.style.opacity = '1';
+            tempContainer.style.pointerEvents = 'none';
+
+            const clonedEl = sourceEl.cloneNode(true);
+            clonedEl.id = sourceEl.id + '-clone';
+            clonedEl.style.display = 'block';
+            clonedEl.style.margin = '0 auto';
+            tempContainer.appendChild(clonedEl);
+            document.body.appendChild(tempContainer);
+
+            const opt = {
+                margin: [8, 8, 8, 8],
+                filename,
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    useCORS: true,
+                    backgroundColor: '#ffffff',
+                    scrollX: 0,
+                    scrollY: 0,
+                    logging: false
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
 
             setTimeout(() => {
-                const element = document.getElementById('pdf-export-container');
-                const opt = {
-                    margin: [10, 10, 10, 10],
-                    filename: 'Bao_Cao_Quy_Tien_Mat.pdf',
-                    image: { type: 'jpeg', quality: 0.98 },
-                    html2canvas: { scale: 2, backgroundColor: '#ffffff' },
-                    jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
-                };
-                html2pdf().set(opt).from(element).outputPdf('datauristring').then(pdfAsString => {
-                    iframe.src = pdfAsString;
+                html2pdf().set(opt).from(clonedEl).outputPdf('blob').then(blob => {
+                    if (currentPdfBlobUrl) URL.revokeObjectURL(currentPdfBlobUrl);
+                    currentPdfBlobUrl = URL.createObjectURL(blob);
+
+                    iframe.src = currentPdfBlobUrl;
+                    downloadBtn.href = currentPdfBlobUrl;
+                    downloadBtn.download = opt.filename;
+                    downloadBtn.onclick = null;
+
                     loading.style.display = 'none';
                     iframe.style.opacity = '1';
-                    document.getElementById('btn-download-pdf').onclick = () => { html2pdf().set(opt).from(element).save(); return false; };
+                    tempContainer.remove();
+                }).catch(err => {
+                    console.error('Lỗi xuất PDF:', err);
+                    tempContainer.remove();
+                    loading.style.display = 'none';
+                    closePDFModal();
+                    showToast('Không thể tạo file PDF. Vui lòng thử lại!', 'error');
                 });
-            }, 400);
+            }, 250);
+        }
+
+        function triggerPrint() {
+            updatePrintView();
+            renderPdfToPreview(document.getElementById('pdf-export-container'), 'Bao_Cao_Quy_Tien_Mat.pdf');
+        }
+
+        function triggerPrintSavings() {
+            updateSavingsPrintView();
+            renderPdfToPreview(document.getElementById('pdf-savings-container'), 'So_Giao_Dich_Tiet_Kiem.pdf');
+        }
+
+        function updateSavingsPrintView() {
+            const now = new Date();
+            document.getElementById('printSavingsDateStr').innerText = now.toLocaleString('vi-VN');
+            document.getElementById('printSavingsModeStr').innerText = calcTarget === 'today' ? 'Tính đến hôm nay' : 'Tính đến đáo hạn';
+
+            const conf = appData.savings.config;
+            document.getElementById('printSavingsDurationStr').innerText = `${conf.duration || 12} tháng`;
+            document.getElementById('printSavingsRatesStr').innerText = `6T đầu: ${conf.rate1}%/năm • Từ T7: ${conf.rate2}%/năm`;
+
+            const res = calculateSavingsTimeline();
+            let principal = 0, interest = 0, balance = 0;
+            if (res && res.monthlyData.length > 0) {
+                const lastActive = [...res.monthlyData].reverse().find(d => !d.isFuture) || res.monthlyData[res.monthlyData.length - 1];
+                principal = lastActive.accumulatedPrincipal;
+                interest = lastActive.totalInterest;
+                balance = lastActive.balance;
+            } else {
+                principal = Math.max(0, getSavingsNetPrincipal());
+                balance = principal;
+            }
+
+            document.getElementById('printSavingsPrincipalStr').innerText = formatVND(principal);
+            document.getElementById('printSavingsInterestStr').innerText = formatVND(interest);
+            document.getElementById('printSavingsBalanceStr').innerText = formatVND(balance);
+            document.getElementById('printSavingsWordsStr').innerText = docso(balance);
+
+            const filterVal = document.getElementById('tx-filter-note')?.value || '';
+            let txs = [...appData.savings.transactions];
+            if (filterVal) txs = txs.filter(t => t.note === filterVal);
+
+            const tbody = document.getElementById('printSavingsTxBody');
+            if (txs.length === 0) {
+                tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Chưa có giao dịch tiết kiệm</td></tr>`;
+            } else {
+                tbody.innerHTML = txs.map((tx, i) => {
+                    const isWithdraw = tx.type === 'withdraw';
+                    const typeLabel = isWithdraw ? 'Rút vốn' : (tx.note === 'Tiền pk theo ca' ? 'Phòng khám' : 'Gửi tiền');
+                    return `<tr>
+                        <td style="text-align:center;">${i + 1}</td>
+                        <td style="text-align:center;">${formatDate(tx.date)}</td>
+                        <td style="text-align:center;">${typeLabel}</td>
+                        <td>${tx.note || ''}</td>
+                        <td style="text-align:right;">${isWithdraw ? '-' : '+'}${Number(tx.amount || 0).toLocaleString('vi-VN')} ₫</td>
+                    </tr>`;
+                }).join('');
+            }
         }
 
         function closePDFModal() {
             const modal = document.getElementById('pdf-preview-modal');
             modal.classList.add('opacity-0');
             modal.querySelector('.bento-card').classList.add('scale-95');
-            setTimeout(() => { modal.classList.add('hidden'); modal.classList.remove('flex'); document.getElementById('pdf-iframe').src = ''; }, 300);
+            setTimeout(() => {
+                modal.classList.add('hidden');
+                modal.classList.remove('flex');
+                document.getElementById('pdf-iframe').src = '';
+                if (currentPdfBlobUrl) {
+                    URL.revokeObjectURL(currentPdfBlobUrl);
+                    currentPdfBlobUrl = null;
+                }
+            }, 300);
         }
 
         function printFromPreview() {
             const iframe = document.getElementById('pdf-iframe');
-            if (iframe && iframe.contentWindow) iframe.contentWindow.print();
+            if (iframe && iframe.contentWindow) {
+                iframe.contentWindow.focus();
+                iframe.contentWindow.print();
+            }
         }
 
         function updatePrintView() {
