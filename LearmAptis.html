@@ -215,7 +215,7 @@
         </div>
     </aside>
 
-    <!-- HEADER CHÍNH (Đã lược bỏ nút "AI Sẵn Sàng" cho gọn gàng & responsive hơn) -->
+    <!-- HEADER CHÍNH -->
     <header id="main-app-header" class="aptis-gradient border-b border-slate-800/90 text-white shadow-lg sticky top-0 z-40">
         <div class="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8">
             <div class="flex items-center justify-between py-2.5 sm:py-3.5 gap-2 sm:gap-3">
@@ -311,7 +311,8 @@
                         </div>
                         <div class="p-5 sm:p-6">
                             <h3 class="font-extrabold text-base sm:text-lg text-white mb-2">Thi Thử Speaking Trọn Bộ</h3>
-                            <p class="text-xs sm:text-sm text-slate-400 mb-5 leading-relaxed">Hệ thống sẽ tự động tạo đề thi Speaking</p>                            <div class="space-y-2.5 text-xs text-slate-300 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
+                            <p class="text-xs sm:text-sm text-slate-400 mb-5 leading-relaxed">Hệ thống sẽ tự động tạo đề thi Speaking</p>
+                            <div class="space-y-2.5 text-xs text-slate-300 bg-slate-950/60 p-4 rounded-2xl border border-slate-800">
                                 <div class="flex justify-between items-center gap-2"><span class="text-slate-400">Part 1:</span><span class="font-bold text-indigo-300 bg-indigo-500/15 px-2.5 py-0.5 rounded-md shrink-0" id="avail-sp-1">0 câu</span></div>
                                 <div class="flex justify-between items-center gap-2"><span class="text-slate-400">Part 2:</span><span class="font-bold text-white shrink-0" id="avail-sp-2">0 bộ</span></div>
                                 <div class="flex justify-between items-center gap-2"><span class="text-slate-400">Part 3:</span><span class="font-bold text-white shrink-0" id="avail-sp-3">0 bộ</span></div>
@@ -693,7 +694,6 @@
                 <button onclick="closeSinglePracticeModal()" class="px-4 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-slate-300 hover:bg-slate-800 transition">Đóng</button>
                 <div class="flex items-center gap-2">
                     <button id="pm-ai-grade-btn" onclick="gradeCurrentPracticeWithAI()" class="hidden px-4 py-2.5 rounded-xl text-xs sm:text-sm font-extrabold text-white bg-gradient-to-r from-sky-600 to-indigo-600 hover:from-sky-500 hover:to-indigo-500 transition shadow-lg flex items-center gap-2"><i class="fa-solid fa-wand-magic-sparkles"></i> Chấm Điểm Tất Cả</button>
-                    <button id="pm-save-btn" onclick="saveSinglePracticeAnswer()" class="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-bold text-white bg-emerald-600 hover:bg-emerald-500 transition shadow-md flex items-center gap-2"><i class="fa-solid fa-floppy-disk"></i> Lưu Bài</button>
                 </div>
             </div>
         </div>
@@ -810,7 +810,6 @@
                     return parsed.count;
                 }
             } catch { /* ignore */ }
-            // Reset khi sang ngày mới
             localStorage.setItem(LS_AI_DAILY_USAGE, JSON.stringify({ date: today, count: 0 }));
             return 0;
         }
@@ -1043,7 +1042,6 @@
                     if (!response.ok) throw new Error(result?.error?.message || `Lỗi Gemini API (${response.status})`);
                     const text = result?.candidates?.[0]?.content?.parts?.[0]?.text;
                     if (!text) throw new Error("AI không trả về nội dung.");
-                    // Tăng bộ đếm số lượt chấm AI thành công trong ngày
                     incrementDailyAICount();
                     return text;
                 } catch (err) { lastError = err; }
@@ -1111,7 +1109,6 @@
                     </div>
                 </div>` : '';
 
-            // Hiển thị song song 2 bản nâng cấp: (B1 & B2) nếu dưới B1, hoặc (B1+ & B2) nếu đạt B1 trở lên
             let upgradesHTML = '';
             if (firstUpgradeText || secondUpgradeText) {
                 const leftLabel = belowB1 ? 'Bản Nâng Cấp B1' : 'Bản Nâng Cấp B1+';
@@ -1787,7 +1784,27 @@ ${detail}`;
         }
 
         // =====================================================================
-        // 8. LUYỆN TẬP: PART 3 TỪNG TIN NHẮN, PART 4 TỪNG EMAIL & SPEAKING PART 2/3/4 TỪNG CÂU
+        // 8. CÁC HÀM TOÀN CỤC NHẬN DỮ LIỆU TỪ Ô TRẢ LỜI (FIX LỖI MODULE SCOPE)
+        // =====================================================================
+        window.updatePracticeAnswerText = function(val) {
+            singlePracticeAnswer.text = val;
+            const wcEl = document.getElementById('pm-single-wc');
+            if (wcEl) wcEl.textContent = `${countWords(val)} từ`;
+        };
+        window.updatePracticeAnswerMessage = function(idx, val) {
+            if (!Array.isArray(singlePracticeAnswer.messages)) singlePracticeAnswer.messages = ['', '', ''];
+            singlePracticeAnswer.messages[idx] = val;
+            const wcEl = document.getElementById(`pm-p3-wc-${idx}`);
+            if (wcEl) wcEl.textContent = `${countWords(val)} từ`;
+        };
+        window.updatePracticeAnswerEmail = function(type, val) {
+            singlePracticeAnswer[type] = val;
+            const wcEl = document.getElementById(type === 'informal' ? 'pm-p4-inf-wc' : 'pm-p4-for-wc');
+            if (wcEl) wcEl.textContent = `${countWords(val)} từ`;
+        };
+
+        // =====================================================================
+        // 9. LUYỆN TẬP: PART 3 TỪNG TIN NHẮN, PART 4 TỪNG EMAIL & SPEAKING PART 2/3/4 TỪNG CÂU
         // =====================================================================
         window.openSinglePracticeModal = function(qId, tab = 'do') {
             const q = questionBank.find(i => i.id === qId); if (!q) return;
@@ -1810,9 +1827,7 @@ ${detail}`;
             document.getElementById('sp-modal-topic').textContent = q.part === 1 ? COMMON_TOPIC_LABEL : `Topic: ${q.topic}`;
             const aiGradeBtn = document.getElementById('pm-ai-grade-btn');
             aiGradeBtn.classList.remove('hidden');
-            aiGradeBtn.innerHTML = q.skill === 'speaking'
-                ? `<i class="fa-solid fa-wand-magic-sparkles"></i> Chấm Điểm Tất Cả`
-                : `<i class="fa-solid fa-wand-magic-sparkles"></i> Chấm Điểm Tất Cả`;
+            aiGradeBtn.innerHTML = `<i class="fa-solid fa-wand-magic-sparkles"></i> Chấm Điểm Tất Cả`;
             document.getElementById('pm-ai-feedback-container').classList.add('hidden');
             document.getElementById('pm-ai-feedback-container').innerHTML = '';
 
@@ -1833,7 +1848,7 @@ ${detail}`;
                             </div>
                         </div>
                         <p class="text-sm font-bold text-white bg-slate-900/90 p-3 rounded-xl border border-slate-800">${escapeHTML(m)}</p>
-                        <textarea oninput="singlePracticeAnswer.messages[${idx}] = this.value; document.getElementById('pm-p3-wc-${idx}').textContent = countWords(this.value)+' từ';" rows="3" placeholder="Nhập câu trả lời cho tin nhắn ${idx+1}..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-500"></textarea>
+                        <textarea oninput="updatePracticeAnswerMessage(${idx}, this.value)" rows="3" placeholder="Nhập câu trả lời cho tin nhắn ${idx+1}..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-500"></textarea>
                         <div id="pm-p3-ai-${idx}" class="hidden pt-1"></div>
                     </div>`).join('')}</div>`;
             } else if (q.skill === 'writing' && q.part === 4) {
@@ -1848,7 +1863,7 @@ ${detail}`;
                             </div>
                         </div>
                         <p class="text-xs text-slate-300 bg-slate-900 p-2.5 rounded-xl border border-slate-800">${escapeHTML(q.data?.informalPrompt || '')}</p>
-                        <textarea oninput="singlePracticeAnswer.informal = this.value; document.getElementById('pm-p4-inf-wc').textContent = countWords(this.value)+' từ';" rows="7" placeholder="Nhập Informal Email gửi bạn..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-500"></textarea>
+                        <textarea oninput="updatePracticeAnswerEmail('informal', this.value)" rows="7" placeholder="Nhập Informal Email gửi bạn..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-sky-500"></textarea>
                         <div id="pm-p4-ai-informal" class="hidden pt-1"></div>
                     </div>
                     <div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-2.5">
@@ -1860,20 +1875,24 @@ ${detail}`;
                             </div>
                         </div>
                         <p class="text-xs text-slate-300 bg-slate-900 p-2.5 rounded-xl border border-slate-800">${escapeHTML(q.data?.formalPrompt || '')}</p>
-                        <textarea oninput="singlePracticeAnswer.formal = this.value; document.getElementById('pm-p4-for-wc').textContent = countWords(this.value)+' từ';" rows="7" placeholder="Nhập Formal Email gửi quản lý..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
+                        <textarea oninput="updatePracticeAnswerEmail('formal', this.value)" rows="7" placeholder="Nhập Formal Email gửi quản lý..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white focus:outline-none focus:border-indigo-500"></textarea>
                         <div id="pm-p4-ai-formal" class="hidden pt-1"></div>
                     </div>
                 </div>`;
             } else if (q.skill === 'writing') {
                 const fullText = getQuestionFullText(q);
                 qContent.innerHTML = `<div class="bg-emerald-500/10 border-l-4 border-emerald-500 p-4 rounded-r-2xl text-white font-bold text-sm whitespace-pre-line leading-relaxed">${escapeHTML(fullText)}</div>`;
-                ansArea.innerHTML = `<textarea oninput="singlePracticeAnswer.text = this.value" rows="5" placeholder="Nhập câu trả lời của bạn..." class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 text-sm text-white focus:outline-none focus:border-sky-500"></textarea>`;
+                ansArea.innerHTML = `
+                    <div class="space-y-2">
+                        <textarea oninput="updatePracticeAnswerText(this.value)" rows="5" placeholder="Nhập câu trả lời của bạn..." class="w-full bg-slate-950 border border-slate-700 rounded-2xl p-3.5 text-sm text-white focus:outline-none focus:border-sky-500"></textarea>
+                        <div class="text-right"><span id="pm-single-wc" class="text-xs font-bold text-sky-400">0 từ</span></div>
+                    </div>`;
             } else if (q.skill === 'speaking' && q.part >= 2) {
                 renderPracticeSpeakingSubQuestion();
             } else {
                 const promptText = getQuestionFullText(q);
                 qContent.innerHTML = `<div class="bg-indigo-500/10 border-l-4 border-indigo-500 p-4 rounded-r-2xl flex items-start justify-between gap-3"><p class="text-white font-bold text-sm whitespace-pre-line leading-relaxed">${escapeHTML(promptText)}</p><button onclick="speakText('${escapeAttr(promptText)}')" class="w-9 h-9 rounded-xl bg-indigo-500/20 text-indigo-300 shrink-0"><i class="fa-solid fa-volume-high"></i></button></div>`;
-                ansArea.innerHTML = `<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3"><div class="flex items-center gap-3"><button id="pm-record-btn" onclick="togglePracticeRecording()" class="relative w-12 h-12 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-lg shadow shrink-0"><i class="fa-solid fa-microphone"></i></button><canvas id="audio-visualizer-practice" class="h-10 flex-1 rounded-xl bg-slate-900 border border-slate-800"></canvas><button type="button" onclick="gradeCurrentPracticeWithAI()" class="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 text-xs font-bold shrink-0"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Chấm AI</button></div><div id="pm-audio-box" class="hidden"><audio id="pm-audio-player" controls class="h-8 w-full"></audio></div><textarea id="pm-speaking-text" oninput="singlePracticeAnswer.text = this.value" rows="3" placeholder="Văn bản nhận diện giọng nói hoặc ghi chú để AI chấm điểm..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"></textarea></div>`;
+                ansArea.innerHTML = `<div class="bg-slate-950 border border-slate-800 rounded-2xl p-4 space-y-3"><div class="flex items-center gap-3"><button id="pm-record-btn" onclick="togglePracticeRecording()" class="relative w-12 h-12 rounded-full bg-red-600 hover:bg-red-500 text-white flex items-center justify-center text-lg shadow shrink-0"><i class="fa-solid fa-microphone"></i></button><canvas id="audio-visualizer-practice" class="h-10 flex-1 rounded-xl bg-slate-900 border border-slate-800"></canvas><button type="button" onclick="gradeCurrentPracticeWithAI()" class="px-3 py-2 rounded-xl bg-indigo-600/20 hover:bg-indigo-600/30 border border-indigo-500/30 text-indigo-300 text-xs font-bold shrink-0"><i class="fa-solid fa-wand-magic-sparkles mr-1"></i>Chấm AI</button></div><div id="pm-audio-box" class="hidden"><audio id="pm-audio-player" controls class="h-8 w-full"></audio></div><textarea id="pm-speaking-text" oninput="updatePracticeAnswerText(this.value)" rows="3" placeholder="Văn bản nhận diện giọng nói hoặc ghi chú để AI chấm điểm..." class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-sm text-white"></textarea></div>`;
             }
 
             const sampleBox = document.getElementById('pm-sample-box');
@@ -1990,7 +2009,7 @@ ${detail}`;
             }
         };
 
-        // Chấm AI từng tin nhắn Part 3
+        // Chấm AI từng tin nhắn Part 3 (ĐÃ SỬA LỖI BIẾN)
         window.gradePart3MessageWithAI = async function(idx) {
             const q = currentPracticeQuestion; if (!q) return;
             const msgPrompt = q.data?.messages?.[idx] || '';
@@ -2000,9 +2019,27 @@ ${detail}`;
             box.classList.remove('hidden');
             box.innerHTML = `<div class="p-3 rounded-xl bg-slate-900 border border-sky-500/30 text-sky-300 text-xs flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin"></i> AI đang chấm Tin nhắn ${idx+1}...</div>`;
             try {
+                const res = await callGeminiAPI(buildAptisSinglePrompt(`Writing Part 3 - Tin nhắn ${idx+1}`, msgPrompt, userReply, 10), true);
+                box.innerHTML = formatAIResponseHTML(res);
+                showToast(`Đã chấm xong Tin nhắn ${idx+1}!`, "success");
+            } catch (err) { box.innerHTML = `<div class="p-3 rounded-xl bg-red-500/15 text-red-300 text-xs">${escapeHTML(err.message)}</div>`; }
+        };
+
+        // Chấm AI từng email Part 4 (BỔ SUNG HÀM CÒN THIẾU)
+        window.gradePart4EmailWithAI = async function(type) {
+            const q = currentPracticeQuestion; if (!q) return;
+            const isInf = type === 'informal';
+            const label = isInf ? 'Writing Part 4 - Informal Email' : 'Writing Part 4 - Formal Email';
+            const prompt = `Notice: ${q.data?.context || ''}\nYêu cầu: ${isInf ? (q.data?.informalPrompt || '') : (q.data?.formalPrompt || '')}`;
+            const answer = (singlePracticeAnswer[type] || '').trim();
+            if (!answer) { showToast(`Vui lòng nhập nội dung cho ${isInf ? 'Informal' : 'Formal'} Email!`, "warning"); return; }
+            const box = document.getElementById(`pm-p4-ai-${type}`);
+            box.classList.remove('hidden');
+            box.innerHTML = `<div class="p-3 rounded-xl bg-slate-900 border border-sky-500/30 text-sky-300 text-xs flex items-center gap-2"><i class="fa-solid fa-spinner fa-spin"></i> AI đang chấm ${isInf ? 'Informal' : 'Formal'} Email...</div>`;
+            try {
                 const res = await callGeminiAPI(buildAptisSinglePrompt(label, prompt, answer, 10), true);
                 box.innerHTML = formatAIResponseHTML(res);
-                showToast(`Đã chấm xong ${isInf?'Informal':'Formal'} Email!`, "success");
+                showToast(`Đã chấm xong ${isInf ? 'Informal' : 'Formal'} Email!`, "success");
             } catch (err) { box.innerHTML = `<div class="p-3 rounded-xl bg-red-500/15 text-red-300 text-xs">${escapeHTML(err.message)}</div>`; }
         };
 
@@ -2025,8 +2062,31 @@ ${detail}`;
                 const res = await callGeminiAPI(buildAptisSinglePrompt(label, getQuestionFullText(q), combinedAnswer, 10), true);
                 currentPracticeAIFeedback = res;
                 box.innerHTML = `<div class="p-4 rounded-2xl bg-slate-950 border border-sky-500/40 ai-glow">${formatAIResponseHTML(res)}</div>`;
-                showToast(`AI đã chấm xong toàn bộ ${label}!`, "success");
+                await saveSinglePracticeAnswer(false);
+                showToast(`AI đã chấm xong & tự động lưu bài ${label}!`, "success");
             } catch (err) { box.innerHTML = `<div class="p-4 rounded-2xl bg-red-500/15 text-red-300 text-xs">${escapeHTML(err.message)}</div>`; }
+        };
+
+        window.saveSinglePracticeAnswer = async function(switchToHistory = true) {
+            const q = currentPracticeQuestion; if (!q) return;
+            let content = singlePracticeAnswer.text || '';
+            if (q.skill === 'writing' && q.part === 3) content = (singlePracticeAnswer.messages || []).map((m,i)=>`Tin nhắn ${i+1}: ${m||'(trống)'}`).join('\n\n');
+            else if (q.skill === 'writing' && q.part === 4) content = `INFORMAL EMAIL:\n${singlePracticeAnswer.informal||'(trống)'}\n\nFORMAL EMAIL:\n${singlePracticeAnswer.formal||'(trống)'}`;
+            else if (q.skill === 'speaking' && q.part >= 2) {
+                content = (q.data?.questions || []).map((qt, i) => `Câu ${i+1}: ${singlePracticeAnswer.subAnswers?.[i]?.text || '(trống)'}`).join('\n\n');
+            }
+            const parsed = parseAIJSON(currentPracticeAIFeedback);
+            const score = parsed ? extractScore50(parsed, 30) : 0;
+            const cefr = parsed?.cefrLevel || (score ? (score>=42?'C':score>=32?'B2':'B1') : 'Chưa chấm');
+            const rec = { mode: 'single_practice', questionId: q.id, examTitle: `${q.topic} (Part ${q.part})`, questionPrompt: getQuestionFullText(q), skill: q.skill, part: q.part, content, aiFeedback: currentPracticeAIFeedback, score, cefrLevel: cefr, submittedAtMs: Date.now(), dateStr: new Date().toLocaleString('vi-VN') };
+            if (currentUser) await addDoc(submissionsCollectionRef, { ...rec, submittedAt: serverTimestamp() });
+            else allSubmissions.unshift({ id: 'sub-' + Date.now(), ...rec });
+            if (switchToHistory) {
+                showToast("Đã lưu bài luyện tập!", "success");
+                switchPracticeModalTab('history');
+            } else {
+                renderSingleQuestionHistory(q.id);
+            }
         };
 
         window.saveSinglePracticeAnswer = async function() {
@@ -2067,7 +2127,7 @@ ${detail}`;
         window.closeSinglePracticeModal = function() { stopRecordingIfActive(); document.getElementById('single-practice-modal').classList.add('hidden'); };
 
         // =====================================================================
-        // 9. LỊCH SỬ (XEM LẠI & XÓA) + THỐNG KÊ
+        // 10. LỊCH SỬ (XEM LẠI & XÓA) + THỐNG KÊ
         // =====================================================================
         window.renderHistoryTable = function() {
             const tbody = document.getElementById('history-table-body');
@@ -2177,7 +2237,7 @@ ${detail}`;
         }
 
         // =====================================================================
-        // 10. TIỆN ÍCH CHUNG
+        // 11. TIỆN ÍCH CHUNG
         // =====================================================================
         window.switchMainPortal = function(portal) {
             document.getElementById('portal-student').classList.toggle('hidden', portal !== 'student');
@@ -2226,7 +2286,6 @@ ${detail}`;
             populateTopicDropdown();
             refreshAllQuestionViews();
             initFirebase();
-            // Hiển thị thông báo chào mừng / hướng dẫn nhập Key nếu chưa cấu hình
             if (getSavedGeminiKey().length <= 10) {
                 setTimeout(() => showWelcomeGuideModal(false), 600);
             }
