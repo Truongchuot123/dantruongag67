@@ -910,6 +910,56 @@
         </div>
     </main>
 
+    <!-- MODAL CHỈNH SỬA GIAO DỊCH BIẾN ĐỘNG SỐ DƯ -->
+    <div id="edit-session-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="bento-card rounded-3xl w-full max-w-lg max-h-[90vh] flex flex-col overflow-hidden animate-scale-in bg-white">
+            <div class="px-6 py-4 border-b border-slate-200 flex justify-between items-center bg-slate-50/80">
+                <h3 class="text-base font-extrabold text-slate-900 flex items-center gap-2">
+                    <i class="fa-solid fa-pen-to-square text-amber-500"></i> Chỉnh Sửa Giao Dịch
+                </h3>
+                <button type="button" onclick="closeModal('edit-session-modal')" class="w-8 h-8 rounded-lg hover:bg-slate-200 text-slate-400 hover:text-slate-800 flex items-center justify-center transition">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-6 overflow-y-auto space-y-4 flex-grow">
+                <input type="hidden" id="edit-session-id">
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Loại giao dịch</label>
+                        <select id="edit-session-type" class="modern-input w-full px-3.5 py-2.5 rounded-xl text-sm font-bold">
+                            <option value="in">Nạp / Kiểm kê quỹ</option>
+                            <option value="out">Rút tiền mặt</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ngày giao dịch</label>
+                        <input type="date" id="edit-session-date" class="modern-input w-full px-3.5 py-2.5 rounded-xl text-sm font-mono-num">
+                    </div>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Số tiền (VNĐ)</label>
+                    <input type="text" id="edit-session-amount" oninput="formatCurrencyInput(this)" placeholder="0" class="modern-input w-full px-4 py-2.5 rounded-xl font-mono-num font-extrabold text-emerald-600 text-lg">
+                    <p id="edit-denom-hint" class="text-[11px] text-slate-400 mt-1 hidden">Tự động tính lại khi bạn thay đổi số tờ mệnh giá bên dưới.</p>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">Ghi chú</label>
+                    <input type="text" id="edit-session-note" placeholder="Nhập ghi chú..." class="modern-input w-full px-4 py-2.5 rounded-xl text-sm">
+                </div>
+                <div id="edit-session-denoms-wrapper" class="hidden pt-2 border-t border-slate-200 space-y-2">
+                    <div class="flex justify-between items-center">
+                        <label class="text-[11px] font-bold text-slate-500 uppercase tracking-wider">Chi tiết số tờ theo mệnh giá</label>
+                        <span id="edit-denom-total-badge" class="text-xs font-extrabold text-emerald-600 font-mono-num">0 ₫</span>
+                    </div>
+                    <div id="edit-session-denoms-grid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
+                </div>
+            </div>
+            <div class="px-6 py-4 border-t border-slate-200 bg-slate-50/80 flex gap-3">
+                <button type="button" onclick="closeModal('edit-session-modal')" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-xs font-bold text-slate-700 transition">Hủy</button>
+                <button type="button" onclick="saveEditedCounterSession()" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-xs font-extrabold text-white shadow-lg shadow-emerald-600/20 btn-press transition">Lưu Thay Đổi</button>
+            </div>
+        </div>
+    </div>
+
     <!-- MODAL CHUYỂN TIỀN MẶT SANG TIẾT KIỆM -->
     <div id="transfer-savings-modal" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-sm hidden items-center justify-center p-4">
         <div class="bento-card rounded-3xl w-full max-w-md p-6 space-y-5 animate-scale-in bg-white">
@@ -1502,6 +1552,98 @@
             showToast("Đã xóa bản ghi");
         }
 
+        // ================= CHỈNH SỬA GIAO DỊCH BIẾN ĐỘNG SỐ DƯ =================
+        let editingSessionDenoms = {};
+
+        function openEditCounterSessionModal(id) {
+            const session = appData.counter.sessions.find(s => s.id === id);
+            if (!session) return showToast("Không tìm thấy giao dịch!", "error");
+
+            document.getElementById('edit-session-id').value = session.id;
+            document.getElementById('edit-session-type').value = session.type === 'out' ? 'out' : 'in';
+            document.getElementById('edit-session-date').value = session.date || new Date().toISOString().split('T')[0];
+            document.getElementById('edit-session-note').value = session.note || '';
+
+            const counts = session.counts || {};
+            let hasCounts = Object.keys(counts).some(d => (counts[d] || 0) > 0);
+            editingSessionDenoms = { ...counts };
+
+            let amt = session.amount || 0;
+            if (!amt && hasCounts) {
+                for (let d in counts) amt += parseInt(d) * (counts[d] || 0);
+            }
+            document.getElementById('edit-session-amount').value = amt > 0 ? amt.toLocaleString('vi-VN') : '';
+
+            const denomsWrapper = document.getElementById('edit-session-denoms-wrapper');
+            const denomsGrid = document.getElementById('edit-session-denoms-grid');
+            const hint = document.getElementById('edit-denom-hint');
+
+            if (hasCounts) {
+                denomsWrapper.classList.remove('hidden');
+                hint.classList.remove('hidden');
+                const sorted = getSortedDenoms();
+                denomsGrid.innerHTML = sorted.map(denom => {
+                    const qty = editingSessionDenoms[denom] || '';
+                    return `
+                        <div class="p-2 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between gap-1.5">
+                            <span class="text-[11px] font-bold text-slate-700 font-mono-num whitespace-nowrap">${(denom >= 1000 ? (denom / 1000) + 'k' : denom)}</span>
+                            <input type="number" min="0" value="${qty}" placeholder="0" oninput="onEditDenomChange(${denom}, this.value)" class="w-14 text-center modern-input rounded-lg py-1 text-xs font-mono-num font-extrabold text-emerald-700">
+                        </div>`;
+                }).join('');
+                updateEditDenomTotal();
+            } else {
+                denomsWrapper.classList.add('hidden');
+                hint.classList.add('hidden');
+                denomsGrid.innerHTML = '';
+            }
+
+            openModal('edit-session-modal');
+        }
+
+        function onEditDenomChange(denom, val) {
+            const count = parseInt(val);
+            if (isNaN(count) || count <= 0) delete editingSessionDenoms[denom];
+            else editingSessionDenoms[denom] = count;
+            updateEditDenomTotal();
+        }
+
+        function updateEditDenomTotal() {
+            let total = 0;
+            for (let d in editingSessionDenoms) {
+                total += parseInt(d) * (editingSessionDenoms[d] || 0);
+            }
+            document.getElementById('edit-denom-total-badge').innerText = formatVND(total);
+            document.getElementById('edit-session-amount').value = total > 0 ? total.toLocaleString('vi-VN') : '';
+        }
+
+        function saveEditedCounterSession() {
+            const id = document.getElementById('edit-session-id').value;
+            const session = appData.counter.sessions.find(s => s.id === id);
+            if (!session) return showToast("Không tìm thấy giao dịch!", "error");
+
+            const newType = document.getElementById('edit-session-type').value;
+            const newDate = document.getElementById('edit-session-date').value;
+            const newNote = document.getElementById('edit-session-note').value.trim();
+            const newAmount = parseVND(document.getElementById('edit-session-amount').value);
+
+            if (newAmount <= 0) return showToast("Vui lòng nhập số tiền lớn hơn 0!", "error");
+
+            session.type = newType;
+            session.date = newDate;
+            session.note = newNote;
+            session.amount = newAmount;
+
+            const denomsWrapper = document.getElementById('edit-session-denoms-wrapper');
+            if (!denomsWrapper.classList.contains('hidden')) {
+                session.counts = { ...editingSessionDenoms };
+            }
+
+            saveData();
+            closeModal('edit-session-modal');
+            updateCounterUI();
+            showToast("Đã cập nhật giao dịch!");
+        }
+
         function confirmClearCounter() {
             showCustomConfirm(
                 "Xóa Lịch Sử Tiền Mặt?",
@@ -1616,9 +1758,14 @@
                                     </p>
                                 </div>
                             </div>
-                            <button onclick="deleteCounterSession('${s.id}')" class="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 opacity-0 group-hover:opacity-100 transition shrink-0">
-                                <i class="fa-solid fa-trash-can text-xs"></i>
-                            </button>
+                            <div class="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition shrink-0">
+                                <button type="button" onclick="openEditCounterSessionModal('${s.id}')" title="Chỉnh sửa" class="text-slate-400 hover:text-amber-600 p-2 rounded-lg hover:bg-amber-50 transition">
+                                    <i class="fa-solid fa-pen text-xs"></i>
+                                </button>
+                                <button type="button" onclick="deleteCounterSession('${s.id}')" title="Xóa" class="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition">
+                                    <i class="fa-solid fa-trash-can text-xs"></i>
+                                </button>
+                            </div>
                         </div>
                         ${denomBadgesHtml}
                     </div>`;

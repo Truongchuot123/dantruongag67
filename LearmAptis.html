@@ -788,10 +788,10 @@
             <div class="bg-slate-900/95 px-4 sm:px-6 py-3.5 border-t border-slate-800 flex flex-wrap items-center justify-between gap-2 shrink-0">
                 <div class="flex items-center gap-2 text-[11px] text-slate-400">
                     <i class="fa-solid fa-shield-check text-emerald-400"></i>
-                    <span>Báo cáo được tạo tự động bởi Hệ thống Chấm bài AI Aptis ESOL</span>
+                    <span>dantruongag.id.vn</span>
                 </div>
                 <button onclick="closeSubmissionModal()" class="px-5 py-2.5 rounded-xl bg-sky-600 hover:bg-sky-500 text-white text-xs sm:text-sm font-bold transition shadow-lg shadow-sky-900/30">
-                    Hoàn tất &amp; Đóng
+                    Hoàn tất
                 </button>
             </div>
         </div>
@@ -1562,7 +1562,7 @@
             const errorAnalysisHTML = `
                 <section id="${uidPrefix}-errors" class="space-y-3">
                     <h4 class="text-xs sm:text-sm font-extrabold uppercase tracking-wider text-white flex items-center gap-2">
-                        <i class="fa-solid fa-bug text-rose-400"></i> Tổng Hợp Phân Tích Lỗi Chi Tiết (${allErrors.length})
+                        <i class="fa-solid fa-bug text-rose-400"></i> Tổng Hợp Phân Tích Lỗi (${allErrors.length})
                     </h4>
                     ${allErrors.length === 0 ? `
                         <div class="p-5 rounded-2xl bg-emerald-500/10 border border-emerald-500/25 text-xs sm:text-sm text-emerald-300 font-semibold flex items-center gap-2.5">
@@ -2808,7 +2808,7 @@ ${detail}`;
             const skillBadgeEl = document.getElementById('modal-sub-skill-badge');
 
             titleEl.textContent = sub.examTitle || sub.questionTitle || 'Chi tiết bài làm Aptis';
-            metaEl.textContent = `${sub.dateStr || ''} • ${sub.mode === 'mock_exam' ? 'Thi thử trọn bộ' : 'Luyện tập Part ' + (sub.part || 1)}`;
+            metaEl.textContent = `${sub.dateStr || ''} • ${sub.mode === 'mock_exam' ? 'Thi thử' : 'Luyện tập Part ' + (sub.part || 1)}`;
             if (skillBadgeEl) {
                 skillBadgeEl.textContent = (sub.skill || 'WRITING').toUpperCase();
                 skillBadgeEl.className = sub.skill === 'speaking'
